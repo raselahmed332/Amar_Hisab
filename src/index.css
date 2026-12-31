@@ -758,6 +758,30 @@
     box-shadow: var(--ah-shadow-sm);
   }
 
+  /* Full-width shop-style segmented tabs: green selected, light other */
+  .segment-shop {
+    display: flex;
+    width: 100%;
+    padding: 4px;
+    gap: 4px;
+    background: var(--ah-surface-3);
+    border-radius: 14px;
+  }
+
+  .segment-shop .segment-item {
+    padding: 0.55rem 0.7rem;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .segment-shop .segment-item-active {
+    background: var(--ah-brand);
+    color: var(--ah-brand-contrast);
+    box-shadow: var(--ah-shadow-sm);
+  }
+
   /* =========================================================================
      DATA DISPLAY
      ========================================================================= */

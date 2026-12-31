@@ -351,6 +351,12 @@ export default function LoanDashboardView({ currentUser, loans, onLoansChange, c
 
   const list = tab === "given" ? given : taken;
 
+  const statusCounts = useMemo(() => ({
+    active: list.filter((l) => statusOf(l) !== "paid").length,
+    closed: list.filter((l) => statusOf(l) === "paid").length,
+    all: list.length,
+  }), [list]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return list.filter((l) => {
@@ -411,11 +417,12 @@ export default function LoanDashboardView({ currentUser, loans, onLoansChange, c
       </div>
 
       <Segmented
+        className="segment-shop"
         value={tab}
         onChange={setTab}
         options={[
-          { value: "given", label: `${loanTypeMeta("given").label} (${given.length})` },
-          { value: "taken", label: `${loanTypeMeta("taken").label} (${taken.length})` },
+          { value: "given", label: loanTypeMeta("given").label },
+          { value: "taken", label: loanTypeMeta("taken").label },
         ]}
       />
 
@@ -457,7 +464,7 @@ export default function LoanDashboardView({ currentUser, loans, onLoansChange, c
               setFilters((prev) => (prev ? { ...prev, status: "all" } : prev));
             }}
           >
-            {f.label}
+            {f.label} ({statusCounts[f.value]})
           </Chip>
         ))}
       </div>
