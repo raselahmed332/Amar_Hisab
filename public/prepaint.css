@@ -1,0 +1,10 @@
+html,
+body {
+  margin: 0;
+  background-color: #f1f5f3;
+}
+
+.dark html,
+.dark body {
+  background-color: #080e0c;
+}

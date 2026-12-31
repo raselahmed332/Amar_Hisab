@@ -1,0 +1,63 @@
+name: Deploy frontend to GitHub Pages
+
+# Auto-deploys the React frontend on every push to main. The Google Apps
+# Script backend is deployed separately from the Apps Script editor.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Tests gate the deploy: a red suite must never reach GitHub Pages.
+      - name: Run frontend tests
+        run: npm test
+
+      - name: Run backend tests
+        run: node --test "backend/tests/**/*.test.js"
+
+      - name: Build
+        run: npm run build
+        env:
+          # GitHub Pages project site base path (repo: Amar_Hisab).
+          VITE_BASE_PATH: /Amar_Hisab/
+          # Public Apps Script Web App endpoint (not a secret).
+          VITE_API_URL: https://script.google.com/macros/s/AKfycby3ugTMzMKwbVTjSvDsqrkYTOv6PmmOu4OrKNf5QGaoP6NOz_A0He7GL18a79tsx7KNPw/exec
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
