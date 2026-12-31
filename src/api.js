@@ -11,6 +11,7 @@ import { loadApiCache, saveApiCache } from "./utils/offlineDb.js";
 // Apps Script /exec endpoint, not a secret; credentials travel in the request
 // body over HTTPS and are never put in the URL.
 const TOKEN_KEY = "hisab_token";
+export const OFFLINE_SESSION_TOKEN = "offline-local-auth";
 const API_URL_KEY = "hisab_api_url";
 
 export function isValidApiUrl(value) {
@@ -240,9 +241,23 @@ function canUseOfflineCache(error) {
 }
 
 async function callApi(action, params = [], options = {}) {
-  const apiUrl = getApiUrl_();
   const usesCache = options && options.cache === true;
   const cacheUser = usesCache ? resolveCacheUsername(options, params) : "";
+  // Offline-password session: the placeholder token is not a server session.
+  // Sending it (e.g. getLoans/getSavingsPlans after offline login, or
+  // validateSession when connectivity returns) returns AUTH_REQUIRED and
+  // force-logged the user out. Serve encrypted cache instead; uncached
+  // actions fail as offline/transport, never as an auth failure.
+  if (action !== "login" && localStorage.getItem(TOKEN_KEY) === OFFLINE_SESSION_TOKEN) {
+    if (usesCache && cacheUser) {
+      try {
+        const cached = await loadApiCache(cacheUser, action, params);
+        if (cached) return { ...cached.data, offline: true, cachedAt: cached.cachedAt };
+      } catch { /* fall through to offline error */ }
+    }
+    throw new ApiError("অফলাইন সেশনে সার্ভারের ডেটা পাওয়া যাবে না। অনলাইনে লগইন করুন।", "OFFLINE_SESSION", 0, true);
+  }
+  const apiUrl = getApiUrl_();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 25000);
   try {
