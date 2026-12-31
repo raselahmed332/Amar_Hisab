@@ -30,11 +30,23 @@ export function canRestoreMaster(currentUser, preview) {
 // Admin who explicitly checked the opt-in on a backup with a master
 // snapshot; in every other case the key is absent (never false-but-present
 // from the file, never set for a non-admin).
-export function buildRestoreBackup(preview, currentUser, restoreMasterChecked) {
+export function buildRestoreBackup(preview, currentUser, restoreMasterChecked, remapChecked = false) {
   const backup = { ...preview };
   delete backup.restoreMaster;
+  // Same anti-smuggling rule for spreadsheet remapping: only an Admin who
+  // explicitly checked the remap opt-in may set it. The backend re-checks
+  // the Admin role and still refuses currency/WalletID mismatches.
+  delete backup.allowSpreadsheetRemap;
   if (restoreMasterChecked && canRestoreMaster(currentUser, preview)) {
     backup.restoreMaster = true;
   }
+  if (remapChecked && isAdminUser(currentUser)) {
+    backup.allowSpreadsheetRemap = true;
+  }
   return backup;
+}
+
+// Remap opt-in is Admin-only (backend enforces too).
+export function canRemapSpreadsheet(currentUser) {
+  return isAdminUser(currentUser);
 }

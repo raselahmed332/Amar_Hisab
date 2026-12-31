@@ -74,19 +74,27 @@ function barStyle(tone) {
   }
 }
 
-export default function SyncStatusBar({ online = true, syncing = false, summary, lastSyncAt = "", onSync }) {
+export default function SyncStatusBar({ online = true, syncing = false, summary, lastSyncAt = "", onSync, offlineSession = false }) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const state = { ...EMPTY_SUMMARY, ...(summary || {}) };
   const hasWork = state.pending > 0 || state.failed > 0;
   const justSynced = !!lastSyncAt && Date.now() - Date.parse(lastSyncAt) < 6000;
 
+  // Offline-password session + connectivity back + pending work: the queue
+  // cannot sync until a real online login, so say exactly that instead of
+  // a misleading "waiting to sync" / sync button that cannot work.
+  const needsOnlineLogin = online && offlineSession && hasWork;
   if (online && !syncing && !hasWork && !justSynced) return null;
 
   let tone = "info";
   let icon = "refresh-cw";
   let text = "";
 
-  if (!online) {
+  if (needsOnlineLogin) {
+    tone = "warning";
+    icon = "circle-alert";
+    text = `ইন্টারনেট ফিরেছে, কিন্তু আপনি অফলাইন সেশনে আছেন। ${state.pending + state.failed}টি পরিবর্তন সিঙ্ক করতে logout করে online login করুন — পরিবর্তনগুলো ডিভাইসে নিরাপদে থাকবে।`;
+  } else if (!online) {
     tone = "warning";
     icon = "circle-alert";
     text = state.pending > 0
@@ -125,7 +133,7 @@ export default function SyncStatusBar({ online = true, syncing = false, summary,
           name={icon}
           className={syncing && online ? "animate-spin" : ""}
         />
-        <span className="flex-1 min-w-0 truncate">{text}</span>
+        <span className="flex-1 min-w-0">{text}</span>
         {state.failed > 0 && (
           <button
             type="button"
@@ -135,7 +143,7 @@ export default function SyncStatusBar({ online = true, syncing = false, summary,
             বিস্তারিত
           </button>
         )}
-        {online && hasWork && !syncing && (
+        {online && hasWork && !syncing && !offlineSession && (
           <button
             type="button"
             onClick={onSync}

@@ -30,6 +30,7 @@ import {
   getSyncQueueSummary,
   retryFailedSyncOps,
   pruneApiCache,
+  getOfflineCredentialRecord,
 } from "./utils/offlineDb.js";
 import {
   applyOptimisticDelete,
@@ -50,7 +51,7 @@ import {
   metaHasMoreOlder, oldestCursor, applySummaryDeltas, calculateWindowedBalancesAfter,
 } from "./utils/fastLogin.js";
 import { amountToCentsOrZero, centsToAmount } from "./utils/money.js";
-import { api, session, sendApiRequest, setApiCacheUser, onAuthFailure, AUTH_FAILURE_CODES } from "./api.js";
+import { api, session, sendApiRequest, setApiCacheUser, onAuthFailure, AUTH_FAILURE_CODES, isOfflineSession } from "./api.js";
 import { setAccounts as setAccountsRegistry, resetAccounts } from "./utils/accounts.js";
 import { Icon } from "./ui/Icon.jsx";
 import { loadCurrencies } from "./utils/currency.js";
@@ -139,6 +140,7 @@ export default function App() {
   // Unsynced-work logout dialog: { pending, failed } while open, else null.
   const [logoutPrompt, setLogoutPrompt] = useState(null);
   const [logoutBusy, setLogoutBusy] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [transactions, setTransactions] = useState([]);
   const [usersList, setUsersList] = useState([]);
   const [wallets, setWallets] = useState([]);
@@ -844,7 +846,7 @@ export default function App() {
 
   const runQueuedSync = useCallback(async (options = {}) => {
     const username = currentUser?.username;
-    if (!username) return [];
+    if (!username || isOfflineSession()) return []; // needs online login first
     setSyncRunning(true);
     try {
       const results = await flushSyncQueue(
@@ -886,6 +888,31 @@ export default function App() {
     };
   }, [currentUser?.username, refreshSyncSummary]);
 
+  // 7-day offline credential expiry while the session stays open: without
+  // this an offline session opened on day 6 would run forever. At expiry,
+  // sign out (queue stays encrypted on device for the next online login).
+  useEffect(() => {
+    if (!currentUser?.username || !isOfflineSession()) return undefined;
+    let timer;
+    let cancelled = false;
+    getOfflineCredentialRecord(currentUser.username, 0).then((record) => {
+      if (cancelled) return;
+      const expiresAt = Number(record?.expiresAt || 0);
+      if (!expiresAt) return;
+      const delay = expiresAt - Date.now();
+      if (delay <= 0) {
+        showAlert("অফলাইন লগইনের ৭ দিন শেষ। অনলাইনে লগইন করুন।", "warning");
+        forceLogout();
+        return;
+      }
+      timer = setTimeout(() => {
+        showAlert("অফলাইন লগইনের ৭ দিন শেষ। অনলাইনে লগইন করুন।", "warning");
+        forceLogout();
+      }, Math.min(delay, 2147483647));
+    }).catch(() => {});
+    return () => { cancelled = true; if (timer) clearTimeout(timer); };
+  }, [currentUser?.username, forceLogout, showAlert]);
+
   // Honour a persisted backoff: when an entry is waiting on nextAttemptAt,
   // schedule one drain for that moment instead of polling the server.
   useEffect(() => {
@@ -901,6 +928,10 @@ export default function App() {
   const handleManualSync = useCallback(async () => {
     const username = currentUser?.username;
     if (!username) return;
+    if (isOfflineSession()) {
+      showAlert("আপনি অফলাইন সেশনে আছেন। সিঙ্ক করতে logout করে online login করুন।", "warning");
+      return;
+    }
     if (!isOnline) {
       showAlert("ইন্টারনেট সংযোগ নেই। সংযোগ ফিরলে স্বয়ংক্রিয়ভাবে সিঙ্ক হবে।", "warning");
       return;
@@ -1928,6 +1959,7 @@ export default function App() {
         summary={syncSummary}
         lastSyncAt={lastSyncAt}
         onSync={handleManualSync}
+        offlineSession={isOfflineSession()}
       />
 
       <div
@@ -2560,7 +2592,7 @@ export default function App() {
 
       {/* Bottom Nav */}
       <nav
-        className="app-bottom-nav fixed bottom-0 left-0 right-0 max-w-[480px] md:max-w-[1000px] mx-auto flex justify-around items-center pt-2 z-40"
+        className="app-bottom-nav fixed bottom-0 left-0 right-0 max-w-[480px] md:max-w-[1000px] mx-auto flex items-stretch pt-2 z-40 overflow-x-auto"
         style={{
           background: "var(--ah-nav)",
           borderTop: "1px solid var(--ah-nav-border)",
@@ -2625,7 +2657,47 @@ export default function App() {
             onClick={() => setActiveTab("reports")}
           />
         )}
+        {(canManageUsers || canManageWallets || canManageSettings || can("VIEW_AUDIT_LOG") || can("BACKUP_RESTORE")) && (
+          <NavItem
+            icon="sliders-horizontal"
+            label="আরও"
+            active={["users", "wallets", "settings", "auditlog", "backup"].includes(activeTab)}
+            onClick={() => setMoreOpen(true)}
+          />
+        )}
       </nav>
+
+      {/* Admin/management pages reachable without VIEW_DASHBOARD (they were
+          Dashboard-shortcut-only before). Each entry keeps its own gate. */}
+      <Popup open={moreOpen} title="আরও" onClose={() => setMoreOpen(false)} maxWidth="max-w-sm">
+        <div className="space-y-2">
+          {canManageUsers && (
+            <button type="button" className="btn btn-secondary btn-block" onClick={() => { setMoreOpen(false); setActiveTab("users"); }}>
+              <Icon name="users" /> ইউজার ম্যানেজমেন্ট
+            </button>
+          )}
+          {canManageWallets && (
+            <button type="button" className="btn btn-secondary btn-block" onClick={() => { setMoreOpen(false); setActiveTab("wallets"); }}>
+              <Icon name="vault" /> Wallet ম্যানেজমেন্ট
+            </button>
+          )}
+          {canManageSettings && (
+            <button type="button" className="btn btn-secondary btn-block" onClick={() => { setMoreOpen(false); setActiveTab("settings"); }}>
+              <Icon name="settings" /> সেটিংস
+            </button>
+          )}
+          {can("VIEW_AUDIT_LOG") && (
+            <button type="button" className="btn btn-secondary btn-block" onClick={() => { setMoreOpen(false); setActiveTab("auditlog"); }}>
+              <Icon name="history" /> Audit Log
+            </button>
+          )}
+          {can("BACKUP_RESTORE") && (
+            <button type="button" className="btn btn-secondary btn-block" onClick={() => { setMoreOpen(false); setActiveTab("backup"); }}>
+              <Icon name="cloud-download" /> Backup &amp; Restore
+            </button>
+          )}
+        </div>
+      </Popup>
     </div>
   );
 }
@@ -2636,7 +2708,7 @@ function NavItem({ icon, label, active, onClick }) {
   return (
     <button
       onClick={onClick}
-      className="flex flex-col items-center gap-1 px-2 min-w-[58px]"
+      className="flex flex-1 basis-0 min-w-0 flex-col items-center gap-1 px-0.5"
       style={{ color: active ? "var(--ah-brand)" : "var(--ah-text-3)" }}
     >
       <span
@@ -2645,7 +2717,7 @@ function NavItem({ icon, label, active, onClick }) {
       >
         <Icon name={icon} />
       </span>
-      <span className="text-[12px] font-semibold leading-none">{label}</span>
+      <span className="text-[12px] font-semibold leading-none max-w-full truncate">{label}</span>
     </button>
   );
 }

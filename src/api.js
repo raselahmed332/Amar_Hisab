@@ -12,6 +12,9 @@ import { loadApiCache, saveApiCache } from "./utils/offlineDb.js";
 // body over HTTPS and are never put in the URL.
 const TOKEN_KEY = "hisab_token";
 export const OFFLINE_SESSION_TOKEN = "offline-local-auth";
+export function isOfflineSession() {
+  try { return localStorage.getItem(TOKEN_KEY) === OFFLINE_SESSION_TOKEN; } catch { return false; }
+}
 const API_URL_KEY = "hisab_api_url";
 
 export function isValidApiUrl(value) {

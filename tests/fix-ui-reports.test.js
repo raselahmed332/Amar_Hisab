@@ -51,7 +51,7 @@ test("backup: old labels, encrypted flow + Admin master-restore kept", () => {
   assert.match(backup, /Download Encrypted Backup/);
   assert.match(backup, /encryptBackup/);
   assert.match(backup, /canRestoreMaster\(currentUser, preview\)/);
-  assert.match(backup, /buildRestoreBackup\(preview, currentUser, restoreMasterChecked\)/);
+  assert.match(backup, /buildRestoreBackup\(preview, currentUser, restoreMasterChecked, remapChecked\)/);
   assert.match(backup, /মাস্টার ডেটাও রিস্টোর করুন \(শুধু Admin\)/);
   assert.match(backup, /const showPreview = \(parsed\) => \{\s*setRestoreMasterChecked\(false\);/);
 });

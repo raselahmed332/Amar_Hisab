@@ -612,6 +612,13 @@ const UserRow = memo(function UserRow({ user, wallets, currentUser, can, onRefre
       return;
     }
 
+    const ok = await confirm({
+      title: "PIN reset করবেন?",
+      message: `${user.FullName || user.Username}-এর ডিভাইসে unsynced offline পরিবর্তন থাকলে সেগুলো পুরোনো PIN-এ আটকে যাবে এবং নতুন PIN দিয়ে সিঙ্ক করা যাবে না। নিশ্চিত তো?`,
+      confirmLabel: "হ্যাঁ, PIN reset করুন",
+      danger: true,
+    });
+    if (!ok) return;
     setSavingPin(true);
     try {
       const res = await api.resetPin(user.Username, normalized, currentUser.username);
@@ -833,6 +840,12 @@ const UserRow = memo(function UserRow({ user, wallets, currentUser, can, onRefre
         <form onSubmit={handleResetPin} className="space-y-3">
           <div className="text-xs text-ink-2">
             নতুন PIN লিখুন ({PIN_LENGTH_TEXT} অক্ষর)।
+          </div>
+          <div className="rounded-xl border border-[var(--ah-warning)] bg-[var(--ah-warning-soft)] p-3 text-[13px] text-ink-2">
+            <strong>সতর্কতা:</strong> এই ইউজারের ডিভাইসে unsynced (সিঙ্ক না হওয়া)
+            offline পরিবর্তন থাকলে সেগুলো পুরোনো PIN দিয়ে এনক্রিপ্ট করা আছে।
+            PIN reset-এর পর নতুন PIN দিয়ে সেগুলো আর সিঙ্ক/খোলা যাবে না — পুরোনো
+            PIN ছাড়া recovery সম্ভব নয়। আগে ইউজারকে online login করে sync করতে বলুন।
           </div>
           <Input
             type="password"

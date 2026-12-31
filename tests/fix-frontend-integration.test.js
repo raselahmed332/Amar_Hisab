@@ -201,7 +201,7 @@ test("BackupRestoreView: admin-only checkbox, default off, extra confirm before 
   const confirmAt = src.indexOf("মাস্টার ডেটাও রিস্টোর করবেন?");
   const importAt = src.indexOf("onImport(backup)");
   assert.ok(confirmAt > -1 && importAt > confirmAt, "confirm dialog precedes onImport");
-  assert.match(src, /buildRestoreBackup\(preview, currentUser, restoreMasterChecked\)/);
+  assert.match(src, /buildRestoreBackup\(preview, currentUser, restoreMasterChecked, remapChecked\)/);
   // A fresh preview resets the opt-in so it cannot carry between files.
   assert.match(src, /const showPreview = \(parsed\) => \{\s*setRestoreMasterChecked\(false\);/);
 });

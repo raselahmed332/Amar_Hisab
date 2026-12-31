@@ -1345,16 +1345,40 @@ function importBackup(backup, adminUsername) {
     if (!String(w.SpreadsheetID || '').trim()) return err_("V2 restore blocked: target wallet spreadsheet is missing (" + wid + ").", "WALLET_SPREADSHEET_MISSING");
   }
 
-  // Optional strict target verification: if backup carries wallet registry rows, require SpreadsheetID match.
+  // Strict target verification: if backup carries wallet registry rows,
+  // require SpreadsheetID match — UNLESS a full Admin explicitly opted in
+  // to remapping (disaster recovery into a brand-new Drive setup, where
+  // the same WalletIDs exist but point at newly provisioned spreadsheets).
+  // Remap never creates wallets and never changes WalletID/currency: data
+  // is written to the target registry's spreadsheet for that WalletID.
+  // The flag must come from the Admin UI checkbox; a non-Admin (or a
+  // smuggled flag without Admin role) still gets TARGET_MISMATCH.
+  var allowSpreadsheetRemap = parsed.allowSpreadsheetRemap === true && isFullAdmin;
+  var remappedWalletIds = [];
+  var targetSpreadsheetByWallet = {};
+  requestedWalletIds.forEach(function (wid) {
+    var tw = getWalletById_(wid);
+    if (tw) targetSpreadsheetByWallet[wid] = {
+      SpreadsheetID: String(tw.SpreadsheetID || ''),
+      DriveFileID: String(tw.DriveFileID || ''),
+      FolderID: String(tw.FolderID || '')
+    };
+  });
   var backupWallets = Array.isArray(parsed.wallets) ? parsed.wallets : [];
   for (var bw=0; bw<backupWallets.length; bw++) {
     var bwr = backupWallets[bw];
     if (!bwr || !bwr.WalletID) continue;
     if (requestedWalletIds.indexOf(String(bwr.WalletID)) === -1) continue;
     var liveW = getWalletById_(String(bwr.WalletID));
+    if (bwr.Currency && String(bwr.Currency) !== String(liveW.Currency)) {
+      return err_("V2 restore blocked: backup wallet currency (" + bwr.Currency + ") does not match target wallet " + bwr.WalletID + " (" + liveW.Currency + "). Remap cannot change currency.", "TARGET_MISMATCH");
+    }
     var backupSpreadsheetId = String(bwr.SpreadsheetID || '').trim();
     if (backupSpreadsheetId && String(liveW.SpreadsheetID || '').trim() !== backupSpreadsheetId) {
-      return err_("V2 restore blocked: backup wallet SpreadsheetID does not match target master registry for " + bwr.WalletID + ". Restore into the correct V2 target.", "TARGET_MISMATCH");
+      if (!allowSpreadsheetRemap) {
+        return err_("V2 restore blocked: backup wallet SpreadsheetID does not match target master registry for " + bwr.WalletID + ". Restore into the correct V2 target, or (Admin only) confirm spreadsheet remapping for a new Drive setup.", "TARGET_MISMATCH");
+      }
+      remappedWalletIds.push(String(bwr.WalletID));
     }
   }
 
@@ -1527,7 +1551,28 @@ function importBackup(backup, adminUsername) {
   if (!acquired) return err_('Restore busy. Please try again.', 'LOCK_TIMEOUT');
   try {
     // Snapshot + replace per wallet (scoped only).
-    if (restoreMaster) restoreMasterControlPlane_(parsed, snapshots);
+    if (restoreMaster) {
+      restoreMasterControlPlane_(parsed, snapshots);
+      if (allowSpreadsheetRemap && remappedWalletIds.length) {
+        // Master restore just rewrote WalletRegistry with the backup's old
+        // SpreadsheetIDs. Point remapped wallets back at THIS setup's
+        // spreadsheets so wallet data lands in the new Drive files and
+        // the registry stays usable after restore.
+        var regSheet = ensureSheetWithHeaders_(ss_(), 'WalletRegistry', WALLET_HEADERS);
+        var regLast = regSheet.getLastRow();
+        if (regLast >= 2) {
+          var regIds = regSheet.getRange(2, 1, regLast - 1, 1).getValues();
+          for (var ri = 0; ri < regIds.length; ri++) {
+            var rwid = String(regIds[ri][0] || '');
+            var target = targetSpreadsheetByWallet[rwid];
+            if (target && remappedWalletIds.indexOf(rwid) !== -1) {
+              regSheet.getRange(ri + 2, 4, 1, 3).setValues([[target.SpreadsheetID, target.DriveFileID, target.FolderID]]);
+            }
+          }
+        }
+        cacheClear_('wallets');
+      }
+    }
     else if (accountsVal.restoreTypes) {
       var typeSheet = ensureSheetWithHeaders_(ss_(), 'AccountTypes', ACCOUNT_TYPE_HEADERS);
       snapshots.push(_backupSheetSnapshot_(typeSheet, ACCOUNT_TYPE_HEADERS));
@@ -1624,7 +1669,7 @@ function importBackup(backup, adminUsername) {
     cacheRemove_('user', adminUsername); cacheClear_('currencies'); cacheClear_('accountTypes');
     cacheClear_('walletAccess'); cacheRemove_('schema', 'v2');
     if (typeof invalidateAccounts_ === 'function') invalidateAccounts_(); else cacheClear_('financialAccounts');
-    logAudit(adminUsername, restoreMaster ? 'V2 backup restored (full master + wallets)' : 'V2 backup restored (scoped)', '', JSON.stringify({ wallets: requestedWalletIds, txCount: parsed.transactions.length, masterRestored: restoreMaster }));
+    logAudit(adminUsername, restoreMaster ? 'V2 backup restored (full master + wallets)' : 'V2 backup restored (scoped)', '', JSON.stringify({ wallets: requestedWalletIds, txCount: parsed.transactions.length, masterRestored: restoreMaster, remappedWalletIds: remappedWalletIds }));
     return {
       status:'SUCCESS',
       message: restoreMaster
@@ -1633,6 +1678,7 @@ function importBackup(backup, adminUsername) {
       restoredWalletIds: requestedWalletIds,
       restoredTransactions: parsed.transactions.length,
       masterRestored: restoreMaster,
+      remappedWalletIds: remappedWalletIds,
       preview: parsed.preview || {
         wallets: requestedWalletIds.length,
         transactions: parsed.transactions.length,

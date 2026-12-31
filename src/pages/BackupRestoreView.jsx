@@ -11,7 +11,7 @@ import {
 import { Button, PageHeader, SectionCard } from "../ui/index.jsx";
 import Popup from "../components/Popup.jsx";
 import { useConfirm } from "../components/ConfirmDialog.jsx";
-import { canRestoreMaster, buildRestoreBackup } from "../utils/backupRestore.js";
+import { canRestoreMaster, canRemapSpreadsheet, buildRestoreBackup } from "../utils/backupRestore.js";
 
 function downloadJson(filename, value) {
   const blob = new Blob([JSON.stringify(value, null, 2)], { type: "application/json" });
@@ -37,6 +37,7 @@ export default function BackupRestoreView({ currentUser, showAlert, onImport, ca
   const [decrypting, setDecrypting] = useState(false);
   // Master restore opt-in: Admin-only, default unchecked, reset per preview.
   const [restoreMasterChecked, setRestoreMasterChecked] = useState(false);
+  const [remapChecked, setRemapChecked] = useState(false);
 
   const fetchBackup = async () => {
     const res = await api.getBackupData(currentUser.username);
@@ -99,6 +100,7 @@ export default function BackupRestoreView({ currentUser, showAlert, onImport, ca
 
   const showPreview = (parsed) => {
     setRestoreMasterChecked(false);
+    setRemapChecked(false);
     if (!parsed || parsed.version !== "2.0-v2" || parsed.model !== "master+per-wallet") {
       setPreview(null);
       showAlert("Invalid V2 backup manifest. Expected version 2.0-v2 and model master+per-wallet.", "error");
@@ -161,10 +163,21 @@ export default function BackupRestoreView({ currentUser, showAlert, onImport, ca
       });
       if (!ok) return;
     }
-    // Strips any restoreMaster smuggled in the file; Admin opt-in only.
-    const backup = buildRestoreBackup(preview, currentUser, restoreMasterChecked);
+    if (remapChecked && canRemapSpreadsheet(currentUser)) {
+      const ok = await confirm({
+        title: "নতুন Drive setup-এ remap করে রিস্টোর করবেন?",
+        message:
+          "সতর্কতা: ব্যাকআপের পুরোনো SpreadsheetID বাদ দিয়ে, একই WalletID-র বর্তমান (নতুন) ওয়ালেট স্প্রেডশিটে ডেটা রিস্টোর হবে। WalletID ও currency মিলতে হবে; না মিললে রিস্টোর বন্ধ থাকবে। বর্তমান ডেটার নতুন ব্যাকআপ আছে তো?",
+        confirmLabel: "হ্যাঁ, remap করে রিস্টোর করুন",
+        danger: true,
+      });
+      if (!ok) return;
+    }
+    // Strips any restoreMaster/remap flag smuggled in the file; Admin opt-in only.
+    const backup = buildRestoreBackup(preview, currentUser, restoreMasterChecked, remapChecked);
     setPreview(null);
     setRestoreMasterChecked(false);
+    setRemapChecked(false);
     onImport(backup);
   };
 
@@ -295,9 +308,21 @@ export default function BackupRestoreView({ currentUser, showAlert, onImport, ca
               </span>
             </label>
           )}
+          {canRemapSpreadsheet(currentUser) && (
+            <label className="flex items-start gap-2 rounded-xl border border-[var(--ah-warning)] bg-[var(--ah-warning-soft)] p-3 cursor-pointer">
+              <input type="checkbox" checked={remapChecked} onChange={(e) => setRemapChecked(e.target.checked)} className="mt-0.5 shrink-0" />
+              <span className="text-[13px] text-ink-2">
+                <strong>নতুন Drive setup — Spreadsheet remap (শুধু Admin)</strong>
+                <br />
+                শুধু তখনই চালু করুন যখন এই ব্যাকআপ অন্য/নতুন Drive setup থেকে এসেছে এবং
+                SpreadsheetID মিলছে না (TARGET_MISMATCH)। একই WalletID-র বর্তমান ওয়ালেট
+                স্প্রেডশিটে ডেটা যাবে; WalletID/currency না মিললে রিস্টোর হবে না।
+              </span>
+            </label>
+          )}
           <div className="flex gap-2 pt-1">
             <Button icon="rotate-ccw" onClick={confirmRestore}>Confirm Restore</Button>
-            <Button variant="secondary" onClick={() => { setPreview(null); setRestoreMasterChecked(false); }}>Cancel</Button>
+            <Button variant="secondary" onClick={() => { setPreview(null); setRestoreMasterChecked(false); setRemapChecked(false); }}>Cancel</Button>
           </div>
         </SectionCard>
       )}
