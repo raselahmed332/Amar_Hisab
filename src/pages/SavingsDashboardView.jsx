@@ -5,7 +5,7 @@ import { fmtDate, fmtUpdated } from "../utils/dates.js";
 import { formatMoney } from "../utils/currency.js";
 import { accountName } from "../utils/accounts.js";
 import { compareSavingsPlansNewestFirst } from "../utils/savingsPlans.js";
-import { Badge, Button, Chip, EmptyState, ErrorState, LoadingState, PageHeader, Segmented, toneStyle } from "../ui/index.jsx";
+import { Badge, Button, Chip, EmptyState, ErrorState, LoadingState, PageHeader, Segmented, UpdatingIndicator, toneStyle } from "../ui/index.jsx";
 
 const TYPE_META = {
   GROUP: { label: "গ্রুপ সঞ্চয়", short: "গ্রুপ", icon: "users-round" },
@@ -150,27 +150,41 @@ export default function SavingsDashboardView({ currentUser, onOpenDetails, canCr
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("active");
   const [tab, setTab] = useState("ALL");
+  const [updating, setUpdating] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     if (!currentUser) return;
+    let active = true;
+    let hasCache = false;
     setLoading(true);
     setError("");
+    api.getSavingsPlansCached(currentUser.username, "ALL", { includeClosed: true })
+      .then((cached) => {
+        if (!active || !cached) return;
+        hasCache = true;
+        setPlans(cached.plans || []);
+        setLoading(false);
+        setUpdating(true);
+      }).catch(() => {});
     api
       .getSavingsPlans(currentUser.username, "ALL", { includeClosed: true })
       .then((res) => {
+        if (!active) return;
         if (res.status === "ERROR") {
-          setError(res.message || "Failed to load savings");
-          setPlans([]);
+          if (!hasCache) { setError(res.message || "Failed to load savings"); setPlans([]); }
         } else {
           setPlans(res.plans || []);
         }
       })
       .catch((err) => {
+        if (!active || hasCache) return;
         setError(String(err));
         setPlans([]);
       })
-      .finally(() => setLoading(false));
-  }, [currentUser]);
+      .finally(() => { if (active) { setLoading(false); setUpdating(false); } });
+    return () => { active = false; };
+  }, [currentUser, refreshKey]);
 
   const userMap = useMemo(() => {
     const map = {};
@@ -267,9 +281,10 @@ export default function SavingsDashboardView({ currentUser, onOpenDetails, canCr
         </div>
       </div>
 
-      {loading ? (
+      {updating ? <UpdatingIndicator /> : null}
+      {loading && plans.length === 0 ? (
         <LoadingState label="সঞ্চয় লোড হচ্ছে..." />
-      ) : error ? (
+      ) : error && plans.length === 0 ? (
         <ErrorState text={error} />
       ) : counts[tab] === 0 ? (
         <EmptyState

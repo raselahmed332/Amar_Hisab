@@ -231,6 +231,18 @@ function resolveCacheUsername(options = {}, params = []) {
   return "";
 }
 
+// Cache-first read for pages that render instantly from the encrypted cache
+// and refresh in the background. Returns the cached response data or null;
+// never touches the network and never throws.
+export async function readApiCache(action, params = [], username) {
+  const cacheUser = resolveCacheUsername({ username }, params);
+  if (!cacheUser) return null;
+  try {
+    const cached = await loadApiCache(cacheUser, action, params);
+    return cached ? { ...cached.data, offline: true, cachedAt: cached.cachedAt } : null;
+  } catch { return null; }
+}
+
 // A cache fallback is only allowed for connectivity/transport problems. An
 // explicit backend rejection (permission denied, invalid request, dead
 // session, ...) must reach the caller so the backend stays authoritative.
@@ -388,6 +400,7 @@ export const api = {
 
   // Loans / Hawlat
   getLoans: (username, type, opts) => callApi("getLoans", [username, type, opts], { cache: true, username }),
+  getLoansCached: (username, type, opts) => readApiCache("getLoans", [username, type, opts], username),
   getLoanDetails: (username, loanId) => callApi("getLoanDetails", [username, loanId], { cache: true, username }),
   getPersonActiveLoans: (username, identity) => callApi("getPersonActiveLoans", [username, identity], { cache: true, username }),
   addLoan: (data) => callApi("addLoan", [data]),
@@ -404,6 +417,7 @@ export const api = {
 
   // Savings
   getSavingsPlans: (username, type, opts) => callApi("getSavingsPlans", [username, type, opts], { cache: true, username }),
+  getSavingsPlansCached: (username, type, opts) => readApiCache("getSavingsPlans", [username, type, opts], username),
   getSavingsPlanDetails: (planId, username) => callApi("getSavingsPlanDetails", [planId, username], { cache: true, username }),
   createSavingsPlan: (data) => callApi("createSavingsPlan", [data]),
   updateSavingsPlan: (data, adminUsername) => callApi("updateSavingsPlan", [data, adminUsername]),
@@ -424,6 +438,7 @@ export const api = {
 
   // Shop credit ledger
   getShopLedgers: () => callApi("getShopLedgers", [null], { cache: true }),
+  getShopLedgersCached: () => readApiCache("getShopLedgers", [null]),
   getShopLedgerDetails: (shopId) => callApi("getShopLedgerDetails", [shopId, null], { cache: true }),
   getShopLedgerReport: (shopId, month) => callApi("getShopLedgerReport", [shopId, month, null], { cache: true }),
   createShopLedger: (data) => callApi("createShopLedger", [data, null]),

@@ -14,6 +14,7 @@ import {
   LoadingState,
   PageHeader,
   Segmented,
+  UpdatingIndicator,
   toneStyle,
 } from "../ui/index.jsx";
 import { createClientId } from "../utils/ids.js";
@@ -167,6 +168,7 @@ export default function ShopCreditLedgerDashboardView({ wallets, can, showAlert,
   const [sortBy, setSortBy] = useState("outstanding-desc");
   const [modal, setModal] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [updating, setUpdating] = useState(false);
   const closeModal = () => { if (!busy) setModal(null); };
 
   const canView = can("VIEW_SHOP_LEDGER");
@@ -179,15 +181,27 @@ export default function ShopCreditLedgerDashboardView({ wallets, can, showAlert,
   const loadShops = async () => {
     setLoading(true);
     setLoadError("");
+    let hasCache = false;
+    try {
+      const cached = await api.getShopLedgersCached();
+      if (cached && cached.status === "SUCCESS") {
+        hasCache = true;
+        setShops(cached.shops || []);
+        setReconciliationRequired(cached.reconciliationRequired || []);
+        setLoading(false);
+        setUpdating(true);
+      }
+    } catch { /* cache is best-effort */ }
     try {
       const response = await api.getShopLedgers();
       if (response.status !== "SUCCESS") throw new Error(response.message || "দোকানের খাতা লোড হয়নি।");
       setShops(response.shops || []);
       setReconciliationRequired(response.reconciliationRequired || []);
     } catch (error) {
-      setLoadError(error.message || "দোকানের খাতা লোড হয়নি।");
+      if (!hasCache) setLoadError(error.message || "দোকানের খাতা লোড হয়নি।");
     } finally {
       setLoading(false);
+      setUpdating(false);
     }
   };
 
@@ -339,7 +353,8 @@ export default function ShopCreditLedgerDashboardView({ wallets, can, showAlert,
           <option value="name-asc">নাম অনুযায়ী</option>
         </Select>
       </div>
-      {loading ? <LoadingState label="দোকানের খাতা লোড হচ্ছে..." /> : null}
+      {updating ? <UpdatingIndicator /> : null}
+      {loading && shops.length === 0 ? <LoadingState label="দোকানের খাতা লোড হচ্ছে..." /> : null}
       {!loading && loadError ? (
         <ErrorState
           title="দোকানের খাতা লোড হয়নি"
@@ -347,7 +362,7 @@ export default function ShopCreditLedgerDashboardView({ wallets, can, showAlert,
           onRetry={loadShops}
         />
       ) : null}
-      {!loading && !loadError && filteredShops.length === 0 ? (
+      {!loading && !updating && !loadError && filteredShops.length === 0 ? (
         <EmptyState
           icon={query ? "search" : "store"}
           title={query ? "কোনো দোকান পাওয়া যায়নি" : "কোনো দোকানের খাতা নেই"}

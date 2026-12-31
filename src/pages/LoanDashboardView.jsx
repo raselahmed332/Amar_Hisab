@@ -12,7 +12,7 @@ import { LOAN_ADD_PERMISSIONS } from "../utils/permissions.js";
 import { parseServerTimestamp } from "../utils/timestamps.js";
 import Popup from "../components/Popup.jsx";
 import {
-  AppDateField, Badge, Button, Card, Chip, EmptyState, ErrorState, Input, LoadingState, PageHeader, Segmented, toneStyle,
+  AppDateField, Badge, Button, Card, Chip, EmptyState, ErrorState, Input, LoadingState, PageHeader, Segmented, UpdatingIndicator, toneStyle,
 } from "../ui/index.jsx";
 
 // Same quick status filter as the savings page: active / closed / all. A loan
@@ -290,11 +290,24 @@ export default function LoanDashboardView({ currentUser, loans, onLoansChange, c
   // reported outstanding commitments as zero on every summary card.
   const [loadError, setLoadError] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [updating, setUpdating] = useState(false);
 
   useEffect(() => {
     let active = true;
+    let hasCache = false;
     setLoading(true);
     setLoadError(null);
+    // Cache-first: show encrypted cached loans instantly, refresh behind it.
+    Promise.all([
+      api.getLoansCached(currentUser.username, "given", {}),
+      api.getLoansCached(currentUser.username, "taken", {}),
+    ]).then(([g, t]) => {
+      if (!active || !g || !t) return;
+      hasCache = true;
+      onLoansChange([...(g.loans || []), ...(t.loans || [])]);
+      setLoading(false);
+      setUpdating(true);
+    }).catch(() => {});
     Promise.all([
       api.getLoans(currentUser.username, "given", {}),
       api.getLoans(currentUser.username, "taken", {}),
@@ -304,17 +317,19 @@ export default function LoanDashboardView({ currentUser, loans, onLoansChange, c
       const takenOk = takenRes && (takenRes.status === "SUCCESS" || Array.isArray(takenRes.loans));
       if (givenOk && takenOk) {
         onLoansChange([...(givenRes.loans || []), ...(takenRes.loans || [])]);
-      } else {
+      } else if (!hasCache) {
         const msg = (givenRes && givenRes.status === "ERROR" && givenRes.message)
           || (takenRes && takenRes.status === "ERROR" && takenRes.message)
           || "";
         setLoadError(msg || "হাওলাত লোড করা যায়নি।");
       }
       setLoading(false);
+      setUpdating(false);
     }).catch((err) => {
       if (!active) return;
-      setLoadError(String((err && err.message) || err || "হাওলাত লোড করা যায়নি।"));
+      if (!hasCache) setLoadError(String((err && err.message) || err || "হাওলাত লোড করা যায়নি।"));
       setLoading(false);
+      setUpdating(false);
     });
     return () => { active = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -469,6 +484,7 @@ export default function LoanDashboardView({ currentUser, loans, onLoansChange, c
         ))}
       </div>
 
+      {updating ? <UpdatingIndicator /> : null}
       {loading ? <LoadingState label="লোড হচ্ছে..." /> : null}
 
       {!loading && loadError ? (
@@ -511,7 +527,7 @@ export default function LoanDashboardView({ currentUser, loans, onLoansChange, c
         />
       ) : null}
 
-      {!loading && filtered.length > 0 ? (
+      {filtered.length > 0 ? (
         <div className="space-y-2.5">
           {filtered.map((l) => (
             <LoanCard key={l.id} loan={l} onSelect={onSelect} creatorName={userMap[l.createdBy] || l.createdBy} />

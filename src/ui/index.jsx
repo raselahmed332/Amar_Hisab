@@ -36,6 +36,15 @@ export function InlineLoading({ label = "লোড হচ্ছে..." }) {
   );
 }
 
+// Small background-refresh hint shown while cached data is already on screen.
+export function UpdatingIndicator() {
+  return (
+    <div className="flex items-center gap-1.5 text-[13px] text-ink-3" role="status">
+      <Icon name="refresh-cw" className="animate-spin text-[12px]" /> আপডেট হচ্ছে…
+    </div>
+  );
+}
+
 export function EmptyState({ icon = "inbox", title, text, action }) {
   return (
     <div className="empty">
