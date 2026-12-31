@@ -10,6 +10,13 @@ import { isEntryDue } from "./syncBackoff.js";
 
 export function isNetworkOfflineError(error) {
   if (!error) return false;
+  // An offline-password session has no server token, so api.js refuses server
+  // calls with OFFLINE_SESSION even when the device is back online. That is a
+  // "queue it / keep it pending" condition, never a rejection: without this,
+  // a write made after connectivity returned was not queued, and the auto
+  // sync drain marked already-queued entries as failed.
+  const code = String((error && (error.code || error.result?.code || error.body?.code)) || "");
+  if (code === "OFFLINE_SESSION") return true;
   const message = String(error && error.message ? error.message : error).toLowerCase();
   const normalizedName = String(error && error.name ? error.name : "").toLowerCase();
   return (
@@ -78,7 +85,7 @@ function isDuplicateRequestError(error) {
 
 const AUTH_FAILURE_CODES = new Set(["SESSION_EXPIRED", "INVALID_SESSION", "AUTH_REQUIRED"]);
 const RETRYABLE_CODES = new Set([
-  "NETWORK", "NETWORK_ERROR", "OFFLINE", "TIMEOUT", "RATE_LIMITED",
+  "NETWORK", "NETWORK_ERROR", "OFFLINE", "OFFLINE_SESSION", "TIMEOUT", "RATE_LIMITED",
   "SERVER_ERROR", "SERVICE_UNAVAILABLE", "UNAVAILABLE", "INTERNAL_ERROR",
 ]);
 
