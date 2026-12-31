@@ -23,7 +23,7 @@ function StepIndicator({ step }) {
               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-colors ${done ? "bg-[var(--ah-brand)] border-[var(--ah-brand)] text-white" : active ? "bg-[var(--ah-brand)] border-[var(--ah-brand)] text-white shadow-md" : "bg-[var(--ah-surface)] border-[var(--ah-border-strong)] text-ink-3"}`}>
                 {done ? <Icon name="check" /> : n}
               </div>
-              <span className={`mt-1 text-[9px] font-semibold whitespace-nowrap ${active ? "text-[var(--ah-success)]" : "text-ink-3"}`}>{label}</span>
+              <span className={`mt-1 text-[11px] font-semibold whitespace-nowrap ${active ? "text-[var(--ah-success)]" : "text-ink-3"}`}>{label}</span>
             </div>
             {n < 3 && <div className={`flex-1 h-0.5 mx-1.5 -mt-4 rounded ${done ? "bg-[var(--ah-success)]" : "bg-[var(--ah-surface-3)]"}`}></div>}
           </div>
@@ -262,14 +262,14 @@ export default function SavingsForm({ can, wallets, currentUser, onSave, onCance
                           <div className="w-9 h-9 shrink-0 rounded-lg bg-[var(--ah-success-soft)] text-[var(--ah-success)] flex items-center justify-center"><Icon name={m.icon} /></div>
                           <div>
                             <div className="text-xs font-bold text-ink">{m.label}</div>
-                            <div className="text-[10px] text-ink-3 mt-0.5">{m.desc}</div>
+                            <div className="text-[12px] text-ink-3 mt-0.5">{m.desc}</div>
                           </div>
                         </button>
                       );
                     })}
                   </div>
                 )}
-                {errors.type && <div className="text-[10px] text-[var(--ah-danger)] mt-1">{errors.type}</div>}
+                {errors.type && <div className="text-[12px] text-[var(--ah-danger)] mt-1">{errors.type}</div>}
               </div>
 
               <Field label="পরিকল্পনার নাম" error={errors.name}>
@@ -294,7 +294,7 @@ export default function SavingsForm({ can, wallets, currentUser, onSave, onCance
 
               <div className="bg-[var(--ah-surface-2)] border border-[var(--ah-border)] rounded-xl px-3 py-2 flex items-center justify-between">
                 <span className="text-xs font-semibold text-ink-3">Currency</span>
-                <span className="text-xs font-bold text-ink">{currency || "—"} <span className="text-[10px] font-medium text-ink-3">(Auto)</span></span>
+                <span className="text-xs font-bold text-ink">{currency || "—"} <span className="text-[12px] font-medium text-ink-3">(Auto)</span></span>
               </div>
 
               <Field label="শুরুর তারিখ" error={errors.startDate}>
@@ -310,7 +310,7 @@ export default function SavingsForm({ can, wallets, currentUser, onSave, onCance
                 {derivedRounds ? (
                   <Field label="রাউন্ড">
                     <div className="w-full border border-[var(--ah-border)] border-[var(--ah-border-strong)] rounded-xl px-3 py-2 text-sm bg-[var(--ah-surface-2)] dark:bg-[var(--ah-header-2)] text-ink-3">
-                      {derivedRounds} <span className="text-[10px]">(সদস্য সংখ্যা)</span>
+                      {derivedRounds} <span className="text-[12px]">(সদস্য সংখ্যা)</span>
                     </div>
                   </Field>
                 ) : (
@@ -320,7 +320,7 @@ export default function SavingsForm({ can, wallets, currentUser, onSave, onCance
                 )}
               </div>
               {members.length === 0 && (
-                <div className="text-[10px] text-ink-3 -mt-1">সদস্য যোগ করলে রাউন্ড স্বয়ংক্রিয়ভাবে সদস্য সংখ্যার সমান হয়ে যাবে।</div>
+                <div className="text-[12px] text-ink-3 -mt-1">সদস্য যোগ করলে রাউন্ড স্বয়ংক্রিয়ভাবে সদস্য সংখ্যার সমান হয়ে যাবে।</div>
               )}
 
                   <Field label="ফ্রিকোয়েন্সি">
@@ -338,9 +338,9 @@ export default function SavingsForm({ can, wallets, currentUser, onSave, onCance
                   {members.length > 0 && (
                     <div className="flex flex-wrap gap-1.5">
                       {members.map((m, i) => (
-                        <span key={i} className="inline-flex items-center gap-1.5 text-[11px] font-semibold bg-[var(--ah-surface-3)] text-ink-2 px-2.5 py-1 rounded-full">
+                        <span key={i} className="inline-flex items-center gap-1.5 text-[13px] font-semibold bg-[var(--ah-surface-3)] text-ink-2 px-2.5 py-1 rounded-full">
                           {i + 1}. {m}
-                          <button type="button" onClick={() => removeMember(i)} className="text-ink-3 hover:text-[var(--ah-danger)]"><Icon name="x" className="text-[10px]" /></button>
+                          <button type="button" onClick={() => removeMember(i)} className="text-ink-3 hover:text-[var(--ah-danger)]"><Icon name="x" className="text-[12px]" /></button>
                         </span>
                       ))}
                     </div>
@@ -388,7 +388,7 @@ export default function SavingsForm({ can, wallets, currentUser, onSave, onCance
                 <div className="w-9 h-9 rounded-full bg-[var(--ah-brand)] text-white flex items-center justify-center text-sm"><Icon name={meta.icon} /></div>
                 <div>
                   <div className="font-bold text-ink">{name}</div>
-                  <div className="text-[10px] text-ink-3">{meta.label}</div>
+                  <div className="text-[12px] text-ink-3">{meta.label}</div>
                 </div>
               </div>
               <div className="border-t border-[var(--ah-border)] pt-2 space-y-1.5">

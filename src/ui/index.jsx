@@ -30,8 +30,8 @@ export function LoadingState({ label = "লোড হচ্ছে..." }) {
 // the full-page LoadingState would be too tall.
 export function InlineLoading({ label = "লোড হচ্ছে..." }) {
   return (
-    <div className="flex items-center justify-center gap-2 py-4 text-[11px] text-ink-3">
-      <Icon name="loader-circle" className="text-[10px]" /> {label}
+    <div className="flex items-center justify-center gap-2 py-4 text-[13px] text-ink-3">
+      <Icon name="loader-circle" className="text-[12px]" /> {label}
     </div>
   );
 }
@@ -57,9 +57,9 @@ export function InlineEmptyState({ icon = "inbox", children }) {
         className="w-8 h-8 rounded-full flex items-center justify-center"
         style={{ background: "var(--ah-surface-3)", color: "var(--ah-text-3)" }}
       >
-        <Icon name={icon} className="text-[10px]" />
+        <Icon name={icon} className="text-[12px]" />
       </div>
-      <p className="text-[11px] text-ink-3">{children}</p>
+      <p className="text-[13px] text-ink-3">{children}</p>
     </div>
   );
 }
@@ -128,10 +128,10 @@ export function SectionCard({
           </div>
           <div className="min-w-0 flex-1">
             <h4 className="text-sm font-bold text-ink leading-tight truncate">{title}</h4>
-            {subtitle && <p className="text-[11px] text-ink-3 leading-tight mt-0.5">{subtitle}</p>}
+            {subtitle && <p className="text-[13px] text-ink-3 leading-tight mt-0.5">{subtitle}</p>}
           </div>
           {typeof count === "number" && (
-            <span className="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--ah-surface-3)] text-ink-2 tabular-nums">
+            <span className="shrink-0 text-[12px] font-bold px-2 py-0.5 rounded-full bg-[var(--ah-surface-3)] text-ink-2 tabular-nums">
               {count}
             </span>
           )}
@@ -263,7 +263,7 @@ export function DetailCell({ label, value, full }) {
   return (
     <div className={full ? "col-span-2" : ""}>
       <div className="section-sub uppercase tracking-wide">{label}</div>
-      <div className="text-[11px] font-semibold text-ink mt-0.5 break-words">{value}</div>
+      <div className="text-[13px] font-semibold text-ink mt-0.5 break-words">{value}</div>
     </div>
   );
 }
@@ -345,7 +345,7 @@ export function AppDateField({
         onClick={() => !disabled && setOpen(true)}
       >
         <span className={current ? "text-ink" : "text-ink-3"}>{labelText}</span>
-        <Icon name="calendar-days" className="text-[12px] text-ink-3" />
+        <Icon name="calendar-days" className="text-[14px] text-ink-3" />
       </button>
 
       <Popup open={open} title={label || "তারিখ নির্বাচন"} onClose={() => setOpen(false)} maxWidth="max-w-xs">
@@ -359,7 +359,7 @@ export function AppDateField({
             >
               <Icon name="chevron-left" />
             </button>
-            <div className="text-[13px] font-bold text-ink">
+            <div className="text-[15px] font-bold text-ink">
               {viewMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
             </div>
             <button
@@ -372,7 +372,7 @@ export function AppDateField({
             </button>
           </div>
 
-          <div className="grid grid-cols-7 gap-1 text-center text-[8px] font-bold uppercase tracking-wide text-ink-3">
+          <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase tracking-wide text-ink-3">
             {weekdayNames.map((day) => (
               <div key={day} className="py-0.5">{day}</div>
             ))}
@@ -392,7 +392,7 @@ export function AppDateField({
                   disabled={disabledDay}
                   onClick={() => pickDate(dayDate)}
                   className={[
-                    "w-8 h-8 mx-auto rounded-lg text-[10px] font-semibold transition-colors",
+                    "w-8 h-8 mx-auto rounded-lg text-[12px] font-semibold transition-colors",
                     sameMonth ? "text-ink" : "text-ink-3 opacity-60",
                     isSelected ? "bg-[var(--ah-brand)] text-white shadow-sm" : "hover:bg-[var(--ah-surface-2)]",
                     isToday && !isSelected ? "ring-1 ring-[var(--ah-brand)] ring-inset" : "",
@@ -474,7 +474,7 @@ export function AppMonthField({
         onClick={() => !disabled && setOpen(true)}
       >
         <span className={valid ? "text-ink" : "text-ink-3"}>{labelText}</span>
-        <Icon name="calendar-days" className="text-[12px] text-ink-3" />
+        <Icon name="calendar-days" className="text-[14px] text-ink-3" />
       </button>
 
       <Popup open={open} title={label || "মাস নির্বাচন"} onClose={() => setOpen(false)} maxWidth="max-w-xs">
@@ -488,7 +488,7 @@ export function AppMonthField({
             >
               <Icon name="chevron-left" />
             </button>
-            <div className="text-[13px] font-bold text-ink">Year: {viewYear}</div>
+            <div className="text-[15px] font-bold text-ink">Year: {viewYear}</div>
             <button
               type="button"
               onClick={() => setViewYear((year) => year + 1)}
@@ -509,7 +509,7 @@ export function AppMonthField({
                   type="button"
                   onClick={() => pickMonth(index)}
                   className={[
-                    "py-2 rounded-lg text-[11px] font-semibold transition-colors",
+                    "py-2 rounded-lg text-[13px] font-semibold transition-colors",
                     isSelected
                       ? "bg-[var(--ah-brand)] text-white shadow-sm"
                       : "text-ink hover:bg-[var(--ah-surface-2)]",
@@ -681,10 +681,10 @@ export function FormHeader({ title, subtitle, icon, tone = "brand", onCancel }) 
         </button>
       ) : null}
       <div className="min-w-0 flex-1">
-        <h3 className="font-bold text-[15px] flex items-center gap-2 text-ink">
+        <h3 className="font-bold text-[17px] flex items-center gap-2 text-ink">
           {icon ? (
             <span
-              className="w-7 h-7 rounded-lg flex items-center justify-center text-[12px] shrink-0"
+              className="w-7 h-7 rounded-lg flex items-center justify-center text-[14px] shrink-0"
               style={{ background: "var(--ah-surface-3)", color }}
             >
               <Icon name={icon} />

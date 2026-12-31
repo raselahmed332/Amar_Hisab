@@ -171,7 +171,7 @@ export default function Select({
         className={`select-trigger ${triggerClassName}`}
       >
         <span className="truncate">{label || "Select..."}</span>
-        <Icon name="chevron-down" className={`text-[10px] text-ink-3 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
+        <Icon name="chevron-down" className={`text-[12px] text-ink-3 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && menuStyle && createPortal(
         <div

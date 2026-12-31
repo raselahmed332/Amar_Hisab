@@ -133,7 +133,7 @@ export default function MoveMoneyForm({ wallets, currentUser, onSave, onCancel, 
             <label className="label">Amount</label>
             <div className="relative flex items-center">
               <input type="number" step={amountInputProps(fromWallet?.Currency).step} value={fromAmount} onChange={(e) => { setFromAmount(e.target.value); if (sameCurrency) setToAmount(e.target.value); }} placeholder={amountInputProps(fromWallet?.Currency).placeholder} className="input pr-12 py-1.5 text-xs font-semibold" required />
-              <span className="absolute right-2 text-[10px] font-bold text-ink-3">{fromWallet?.Currency}</span>
+              <span className="absolute right-2 text-[12px] font-bold text-ink-3">{fromWallet?.Currency}</span>
             </div>
           </div>
         </div>
@@ -156,7 +156,7 @@ export default function MoveMoneyForm({ wallets, currentUser, onSave, onCancel, 
                 </Select>
               ) : (
                 <div className="flex items-center gap-1.5 border border-[var(--ah-border)] rounded-lg px-2 py-1.5 text-xs bg-[var(--ah-surface-3)] text-ink-3">
-                  <Icon name="lock" className="text-[10px]" />
+                  <Icon name="lock" className="text-[12px]" />
                   <span className="truncate">{fromWallet ? `${fromWallet.WalletName} (${fromWallet.Currency})` : "Select source wallet first"}</span>
                 </div>
               )}
@@ -172,14 +172,14 @@ export default function MoveMoneyForm({ wallets, currentUser, onSave, onCancel, 
               <label className="label">Amount Received</label>
               <div className="relative flex items-center">
                 <input type="number" step={amountInputProps(toWallet?.Currency).step} value={toAmount} onChange={(e) => setToAmount(e.target.value)} placeholder={amountInputProps(toWallet?.Currency).placeholder} className="input pr-12 py-1.5 text-xs font-semibold" required />
-                <span className="absolute right-2 text-[10px] font-bold text-ink-3">{toWallet?.Currency}</span>
+                <span className="absolute right-2 text-[12px] font-bold text-ink-3">{toWallet?.Currency}</span>
               </div>
             </div>
           )}
         </div>
 
         {!sameWallet && fromWallet && toWallet && !sameCurrency && (
-          <div className="card-warning p-2.5 text-[11px] text-[var(--ah-warning)]">
+          <div className="card-warning p-2.5 text-[13px] text-[var(--ah-warning)]">
             <Icon name="triangle-alert" className="me-1" />
             ভিন্ন কারেন্সি — কোনো স্বয়ংক্রিয় কনভার্সন হবে না, "Amount Received" নিজে দিন।
           </div>

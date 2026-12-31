@@ -69,7 +69,7 @@ export function ConfirmProvider({ children }) {
               className="flex items-center justify-between px-5 py-4"
               style={{ borderBottom: "1px solid var(--ah-border)" }}
             >
-              <h3 className="font-bold text-[15px]" style={{ color: "var(--ah-text)" }}>
+              <h3 className="font-bold text-[17px]" style={{ color: "var(--ah-text)" }}>
                 {state.title}
               </h3>
               <button
@@ -97,14 +97,14 @@ export function ConfirmProvider({ children }) {
                 </div>
                 <div className="min-w-0">
                   <div
-                    className="text-[13px] font-medium leading-relaxed whitespace-pre-line"
+                    className="text-[15px] font-medium leading-relaxed whitespace-pre-line"
                     style={{ color: "var(--ah-text-2)" }}
                   >
                     {state.message}
                   </div>
                   {state.detail && (
                     <div
-                      className="mt-1.5 text-[11px] font-semibold"
+                      className="mt-1.5 text-[13px] font-semibold"
                       style={{ color: "var(--ah-text-3)" }}
                     >
                       {state.detail}

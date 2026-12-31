@@ -1845,13 +1845,13 @@ export default function App() {
           </span>
           <span className="min-w-0">
             <span
-              className="block text-[15px] font-bold leading-tight truncate"
+              className="block text-[17px] font-bold leading-tight truncate"
               style={{ color: "var(--ah-header-text)" }}
             >
               মাই হিসাব
             </span>
             <span
-              className="block text-[10px] leading-tight truncate"
+              className="block text-[12px] leading-tight truncate"
               style={{ color: "var(--ah-header-text-2)" }}
             >
               মাই পার্সোনাল হিসাব
@@ -1894,7 +1894,7 @@ export default function App() {
             }}
           >
             <span
-              className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold"
+              className="w-7 h-7 rounded-full flex items-center justify-center text-[13px] font-bold"
               style={{ background: "var(--ah-brand)", color: "#fff" }}
             >
               {String(currentUser.fullName || currentUser.username || "U")
@@ -1902,7 +1902,7 @@ export default function App() {
                 .toUpperCase()}
             </span>
             <span
-              className="text-[11px] font-semibold max-w-[90px] truncate"
+              className="text-[13px] font-semibold max-w-[90px] truncate"
               style={{ color: "var(--ah-header-text)" }}
             >
               {currentUser.fullName || currentUser.username}
@@ -1915,7 +1915,7 @@ export default function App() {
         <button
           type="button"
           onClick={() => setActiveTab("profile")}
-          className="px-3 py-2 text-left text-[11px] font-medium"
+          className="px-3 py-2 text-left text-[13px] font-medium"
           style={{ background: "var(--ah-warning-soft, #fef3c7)", color: "var(--ah-warning, #92400e)" }}
         >
           Your PIN is shorter than the new 6-character minimum. Tap here to change it in your profile.
@@ -1937,7 +1937,7 @@ export default function App() {
           borderBottom: "1px solid var(--ah-border)",
         }}
       >
-        <span className="text-[11px] text-ink-2 font-medium">
+        <span className="text-[13px] text-ink-2 font-medium">
           {new Date().toLocaleDateString("bn-BD", {
             year: "numeric",
             month: "long",
@@ -1967,8 +1967,8 @@ export default function App() {
       )}
 
       {dataRefreshing && (
-        <div className="px-3 py-1 text-[11px] text-ink-3 flex items-center gap-1.5">
-          <Icon name="refresh-cw" className="animate-spin text-[10px]" /> আপডেট হচ্ছে…
+        <div className="px-3 py-1 text-[13px] text-ink-3 flex items-center gap-1.5">
+          <Icon name="refresh-cw" className="animate-spin text-[12px]" /> আপডেট হচ্ছে…
         </div>
       )}
       <main
@@ -2506,7 +2506,7 @@ export default function App() {
           maxWidth="max-w-md"
         >
           <div className="space-y-3">
-            <p className="text-[13px] leading-relaxed text-ink-2">
+            <p className="text-[15px] leading-relaxed text-ink-2">
               সার্ভারে এখনো পাঠানো হয়নি এমন{" "}
               <strong className="text-ink">
                 {logoutPrompt.pending + logoutPrompt.failed}টি পরিবর্তন
@@ -2533,7 +2533,7 @@ export default function App() {
             >
               ডিভাইসে এনক্রিপ্ট করে রেখে লগআউট
             </button>
-            <p className="text-[11px] leading-relaxed text-ink-3">
+            <p className="text-[13px] leading-relaxed text-ink-3">
               রেখে লগআউট করলে পরিবর্তনগুলো আপনার PIN দিয়ে এনক্রিপ্ট করা থাকবে।
               পরের বার আপনি লগইন করলেই সেগুলো সিঙ্ক হবে; অন্য ব্যবহারকারী দেখতে
               বা পাঠাতে পারবেন না।
@@ -2640,12 +2640,12 @@ function NavItem({ icon, label, active, onClick }) {
       style={{ color: active ? "var(--ah-brand)" : "var(--ah-text-3)" }}
     >
       <span
-        className="w-9 h-7 rounded-lg flex items-center justify-center text-[15px] transition-colors"
+        className="w-9 h-7 rounded-lg flex items-center justify-center text-[17px] transition-colors"
         style={{ background: active ? "var(--ah-brand-soft)" : "transparent" }}
       >
         <Icon name={icon} />
       </span>
-      <span className="text-[10px] font-semibold leading-none">{label}</span>
+      <span className="text-[12px] font-semibold leading-none">{label}</span>
     </button>
   );
 }

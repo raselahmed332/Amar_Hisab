@@ -123,7 +123,7 @@ export default function ShopLedgerPaymentForm({ shop, payment, accounts, onCance
       </Field>
 
       {activeOptions.length === 0 ? (
-        <div className="card-warning p-2.5 text-[11px] text-[var(--ah-warning)]">
+        <div className="card-warning p-2.5 text-[13px] text-[var(--ah-warning)]">
           <Icon name="triangle-alert" className="me-1" />
           এই Wallet-এ কোনো সক্রিয় Account নেই। পেমেন্ট যোগ করার আগে Account সক্রিয় করুন।
         </div>

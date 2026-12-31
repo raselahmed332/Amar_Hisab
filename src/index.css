@@ -133,6 +133,11 @@
     --ah-theme-color: #0a2a21;
   }
 
+  html {
+    /* +2px base font (16px -> 18px): scales all rem text sizes. */
+    font-size: 18px;
+  }
+
   html,
   body,
   #root {

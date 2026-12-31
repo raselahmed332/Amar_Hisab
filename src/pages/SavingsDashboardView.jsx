@@ -47,9 +47,9 @@ function MiniStat({ label, value, strong, tone }) {
           : { background: "var(--ah-surface-inset)", borderColor: "var(--ah-border)" }
       }
     >
-      <div className="text-[9px] font-medium text-ink-2">{label}</div>
+      <div className="text-[11px] font-medium text-ink-2">{label}</div>
       <div
-        className={`text-[11px] tnum mt-0.5 truncate ${strong ? "font-bold text-ink" : "font-semibold text-ink-2"}`}
+        className={`text-[13px] tnum mt-0.5 truncate ${strong ? "font-bold text-ink" : "font-semibold text-ink-2"}`}
         style={style ? { color: style.color } : undefined}
       >
         {value}
@@ -77,7 +77,7 @@ function PlanCard({ plan, onOpen, creatorName }) {
           </div>
           <div className="min-w-0">
             <div className="text-sm font-bold text-ink truncate">{plan.Name}</div>
-            <div className="text-[10px] text-ink-3 truncate">
+            <div className="text-[12px] text-ink-3 truncate">
               {plan.WalletName || plan.WalletID} • {accountName(plan.WalletID, plan.Account)} • {currency}
             </div>
           </div>
@@ -110,7 +110,7 @@ function PlanCard({ plan, onOpen, creatorName }) {
       </div>
 
       <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-[var(--ah-border)]">
-        <div className="text-[10px] text-ink-3 flex items-center gap-2 min-w-0">
+        <div className="text-[12px] text-ink-3 flex items-center gap-2 min-w-0">
           {plan.StartDate && (
             <span className="shrink-0">
               <Icon name="calendar-1" className="me-1" />
@@ -126,13 +126,13 @@ function PlanCard({ plan, onOpen, creatorName }) {
         </div>
         <div className="text-right ml-2 flex items-center justify-end gap-x-2 flex-wrap">
           {creatorName && (
-            <span className="text-[9px] text-ink-3 flex items-center gap-1">
+            <span className="text-[11px] text-ink-3 flex items-center gap-1">
               <Icon name="user-pen" />
               <span className="font-semibold">{creatorName}</span>
             </span>
           )}
           {plan.UpdatedAt && (
-            <span className="text-[9px] text-ink-3 flex items-center gap-1">
+            <span className="text-[11px] text-ink-3 flex items-center gap-1">
               <Icon name="history" />
               <span className="font-semibold">{fmtUpdated(plan.UpdatedAt)}</span>
             </span>

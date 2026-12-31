@@ -200,7 +200,7 @@ export default function LoginScreen({ onLogin, onReady }) {
                 style={{ accentColor: "var(--ah-brand)" }}
               />
               <span>
-                <Icon name="bookmark" className="me-1 text-brand text-[10px]" />
+                <Icon name="bookmark" className="me-1 text-brand text-[12px]" />
                 মনে রাখুন (Remember Username)
               </span>
             </label>
@@ -224,7 +224,7 @@ export default function LoginScreen({ onLogin, onReady }) {
         </div>
 
         <p
-          className="text-center text-[11px] mt-4"
+          className="text-center text-[13px] mt-4"
           style={{ color: "var(--ah-header-text-2)" }}
         >
           আপনার তথ্য সুরক্ষিত ও সম্পূর্ণ আপনার নিয়ন্ত্রণে

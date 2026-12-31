@@ -29,7 +29,7 @@ const ROLE_TONE = {
 function RoleBadge({ role }) {
   const label = normRole(role);
   return (
-    <Badge tone={ROLE_TONE[label] || ROLE_TONE.User} className="text-[9px] tracking-wide">
+    <Badge tone={ROLE_TONE[label] || ROLE_TONE.User} className="text-[11px] tracking-wide">
       {label.toUpperCase()}
     </Badge>
   );
@@ -129,11 +129,11 @@ function Panel({ icon, title, hint, children, className = "" }) {
   return (
     <div className={`card-inset p-3 space-y-2 ${className}`}>
       <div>
-        <div className="text-[11px] font-bold text-ink flex items-center gap-1.5">
-          {icon ? <Icon name={icon} className="text-[10px]" style={{ color: "var(--ah-success)" }} /> : null}
+        <div className="text-[13px] font-bold text-ink flex items-center gap-1.5">
+          {icon ? <Icon name={icon} className="text-[12px]" style={{ color: "var(--ah-success)" }} /> : null}
           {title}
         </div>
-        {hint ? <div className="text-[10px] text-ink-3 mt-0.5">{hint}</div> : null}
+        {hint ? <div className="text-[12px] text-ink-3 mt-0.5">{hint}</div> : null}
       </div>
       {children}
     </div>
@@ -143,14 +143,14 @@ function Panel({ icon, title, hint, children, className = "" }) {
 function NoWalletAccessNotice({ showInactiveNote }) {
   return (
     <div className="card-warning p-2.5">
-      <div className="text-[11px] font-bold text-[var(--ah-warning)] flex items-center gap-1.5">
+      <div className="text-[13px] font-bold text-[var(--ah-warning)] flex items-center gap-1.5">
         <Icon name="triangle-alert" /> No Wallet Access
       </div>
-      <p className="text-[10px] text-[var(--ah-warning)] mt-0.5 leading-snug">
+      <p className="text-[12px] text-[var(--ah-warning)] mt-0.5 leading-snug">
         এই ইউজারের কোন ওয়ালেটে অ্যাক্সেস নেই, তাই আর্থিক ডেটা ও Wallet অ্যাকশন ব্যবহার করা যাবে না — যতক্ষণ না Wallet Access দেওয়া হয়।
       </p>
       {showInactiveNote && (
-        <p className="text-[10px] text-[var(--ah-warning)] mt-1 leading-snug">
+        <p className="text-[12px] text-[var(--ah-warning)] mt-1 leading-snug">
           <Icon name="circle-alert" className="me-1" />
           নিচে Additional Permission সংরক্ষিত থাকলেও Wallet Access ছাড়া সেগুলো নিষ্ক্রিয় থাকে।
         </p>
@@ -164,13 +164,13 @@ function DefaultPermissionsList({ active }) {
     <div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1">
         {DEFAULT_WALLET_ACTIONS.map((p) => (
-          <div key={p} className="flex items-center gap-1.5 text-[11px] text-ink-2">
+          <div key={p} className="flex items-center gap-1.5 text-[13px] text-ink-2">
             <Icon name="circle-check" className={`text-xs ${active ? "text-[var(--ah-success)]" : "text-ink-3 dark:text-ink-2"}`} />
             <span>{PERMISSION_LABELS[p] || p}</span>
           </div>
         ))}
       </div>
-      <div className="text-[10px] text-ink-3 mt-1.5 flex items-center gap-1">
+      <div className="text-[12px] text-ink-3 mt-1.5 flex items-center gap-1">
         <Icon name="lock" /> Automatically enabled with Wallet Access — read-only, নিষ্ক্রিয় করা যাবে না
       </div>
     </div>
@@ -208,17 +208,17 @@ function AdminFullAccessCard() {
   ];
   return (
     <div className="bg-[var(--ah-success-soft)] border border-emerald-200 dark:border-[var(--ah-success-soft)] rounded-xl p-3 space-y-2">
-      <div className="text-[11px] font-bold text-[var(--ah-success)]">
+      <div className="text-[13px] font-bold text-[var(--ah-success)]">
         <Icon name="shield-half" className="me-1.5" />Admin — Full System Access
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1">
         {items.map((it) => (
-          <div key={it} className="flex items-center gap-1.5 text-[11px] text-[var(--ah-success)]">
-            <Icon name="circle-check" className="text-[10px] opacity-70" />{it}
+          <div key={it} className="flex items-center gap-1.5 text-[13px] text-[var(--ah-success)]">
+            <Icon name="circle-check" className="text-[12px] opacity-70" />{it}
           </div>
         ))}
       </div>
-      <p className="text-[10px] text-[var(--ah-success)] leading-snug">
+      <p className="text-[12px] text-[var(--ah-success)] leading-snug">
         Admin-এর পূর্ণ সিস্টেম এক্সেস। আলাদা করে Permission অ্যাসাইন করার প্রয়োজন নেই, তাই এখানে কোন permission checkbox দেখানো হয় না।
       </p>
     </div>
@@ -228,10 +228,10 @@ function AdminFullAccessCard() {
 function AdminOnlyNote() {
   return (
     <div className="bg-[var(--ah-surface)] border border-[var(--ah-border)] rounded-lg p-2.5">
-      <div className="text-[10px] font-bold text-ink-3 flex items-center gap-1.5">
+      <div className="text-[12px] font-bold text-ink-3 flex items-center gap-1.5">
         <Icon name="lock" className="text-[var(--ah-warning)]" /> Admin Only
       </div>
-      <p className="text-[10px] text-ink-3 mt-0.5 leading-snug">
+      <p className="text-[12px] text-ink-3 mt-0.5 leading-snug">
         Role পরিবর্তন, Password/PIN পরিবর্তন এবং Admin তৈরি — শুধুমাত্র Admin এর কাজ। এগুলো checkbox হিসেবে দেওয়া হয় না, ফলে Sub-Admin নিজেকে কখনো Admin বানাতে পারবে না।
       </p>
     </div>
@@ -240,7 +240,7 @@ function AdminOnlyNote() {
 
 function WalletChecklist({ wallets, selected, onToggle }) {
   if (!wallets.length) {
-    return <div className="text-[11px] text-ink-3">কোনো Wallet নেই (আগে Wallet তৈরি করুন)।</div>;
+    return <div className="text-[13px] text-ink-3">কোনো Wallet নেই (আগে Wallet তৈরি করুন)।</div>;
   }
   return (
     <div className="space-y-1">
@@ -250,15 +250,15 @@ function WalletChecklist({ wallets, selected, onToggle }) {
           <label key={w.WalletID} className="flex items-center gap-2 cursor-pointer select-none rounded-lg bg-[var(--ah-surface)] border border-[var(--ah-border)] px-2.5 py-2 hover:border-emerald-300 dark:hover:border-emerald-700 transition-colors">
             <input type="checkbox" checked={checked} onChange={() => onToggle(String(w.WalletID))} className="accent-[var(--ah-brand)]" />
             <span className="text-xs font-medium text-ink">
-              {w.WalletName} <span className="text-[10px] text-ink-3">({w.Currency})</span>
+              {w.WalletName} <span className="text-[12px] text-ink-3">({w.Currency})</span>
               {w.Status && w.Status !== "Active" ? (
-                <span className="text-[10px] font-bold text-[var(--ah-warning)]"> · {w.Status}</span>
+                <span className="text-[12px] font-bold text-[var(--ah-warning)]"> · {w.Status}</span>
               ) : null}
             </span>
           </label>
         );
       })}
-      <div className="text-[10px] text-ink-3 leading-snug pt-1">
+      <div className="text-[12px] text-ink-3 leading-snug pt-1">
         Archived Wallet-এর Access শুধু Admin দিতে বা বাতিল করতে পারে (উপরে Archived
         চিহ্নিত Wallet)। Wallet Restore/Active হলে আগের Access-ই বহাল থাকে।
       </div>
@@ -271,8 +271,8 @@ function PermissionCheckbox({ opt, checked, onToggle, sub }) {
     <label className="flex items-start gap-2 cursor-pointer select-none">
       <input type="checkbox" checked={checked} onChange={() => onToggle(opt)} className="mt-0.5 accent-[var(--ah-brand)]" />
       <span className="min-w-0">
-        <span className="block text-[11px] font-medium text-ink">{PERMISSION_LABELS[opt] || opt}</span>
-        {sub && <span className="block text-[10px] text-ink-3">{sub}</span>}
+        <span className="block text-[13px] font-medium text-ink">{PERMISSION_LABELS[opt] || opt}</span>
+        {sub && <span className="block text-[12px] text-ink-3">{sub}</span>}
       </span>
     </label>
   );
@@ -288,16 +288,16 @@ function PermissionGroup({ group, selected, onToggle }) {
         onClick={() => setOpen(!open)}
         className="w-full flex items-center justify-between px-2.5 py-2 text-left hover:bg-[var(--ah-surface-2)] dark:hover:bg-[var(--ah-surface-3)] transition-colors"
       >
-        <span className="text-[11px] font-bold text-ink">
-          {group.title} <span className="text-[10px] text-ink-3 font-normal">({group.bn})</span>
+        <span className="text-[13px] font-bold text-ink">
+          {group.title} <span className="text-[12px] text-ink-3 font-normal">({group.bn})</span>
         </span>
         <span className="flex items-center gap-1.5">
           {selectedCount > 0 && (
-            <span className="text-[9px] font-semibold bg-[var(--ah-success-soft)] text-[var(--ah-success)] px-1.5 py-0.5 rounded-full min-w-[16px] text-center">
+            <span className="text-[11px] font-semibold bg-[var(--ah-success-soft)] text-[var(--ah-success)] px-1.5 py-0.5 rounded-full min-w-[16px] text-center">
               {selectedCount}
             </span>
           )}
-          <Icon name={open ? "chevron-up" : "chevron-right"} className="text-[10px] text-ink-3 transition-transform" />
+          <Icon name={open ? "chevron-up" : "chevron-right"} className="text-[12px] text-ink-3 transition-transform" />
         </span>
       </button>
       {open && (
@@ -315,7 +315,7 @@ function PermissionGroup({ group, selected, onToggle }) {
             );
           })}
           {group.note && (
-            <div className="text-[10px] text-ink-3 leading-snug pt-1">
+            <div className="text-[12px] text-ink-3 leading-snug pt-1">
               <Icon name="info" className="me-1" />{group.note}
             </div>
           )}
@@ -425,7 +425,7 @@ const ManageUserPanel = memo(function ManageUserPanel({ user, wallets, currentUs
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <div className="text-[11px] font-bold text-ink">
+        <div className="text-[13px] font-bold text-ink">
           {isEditSection ? "Edit User" : "Manage User"} <span className="text-ink-3 font-normal">— {user.FullName || user.Username}</span>
         </div>
         {/* This closes the editor back to the details view, so it is a back
@@ -440,22 +440,22 @@ const ManageUserPanel = memo(function ManageUserPanel({ user, wallets, currentUs
           <div className="space-y-2">
             {canEditName ? (
               <div>
-                <div className="text-[10px] font-bold text-ink-2 mb-1">Full Name</div>
+                <div className="text-[12px] font-bold text-ink-2 mb-1">Full Name</div>
                 <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder={user.Username} />
               </div>
             ) : (
               <div>
-                <div className="text-[10px] font-bold text-ink-3 mb-1">Full Name (read-only)</div>
+                <div className="text-[12px] font-bold text-ink-3 mb-1">Full Name (read-only)</div>
                 <div className="text-xs text-ink">{user.FullName || user.Username}</div>
               </div>
             )}
             <div>
-              <div className="text-[10px] font-bold text-ink-2 mb-1">Username</div>
+              <div className="text-[12px] font-bold text-ink-2 mb-1">Username</div>
               <div className="text-xs text-ink">@{user.Username}</div>
             </div>
             {canEditRole ? (
               <div>
-                <div className="text-[10px] font-bold text-ink-2 mb-1">Role <span className="text-[var(--ah-warning)]">(Admin Only)</span></div>
+                <div className="text-[12px] font-bold text-ink-2 mb-1">Role <span className="text-[var(--ah-warning)]">(Admin Only)</span></div>
                 <Select value={role} onChange={setRole}>
                   <option value="User">User</option>
                   <option value="Sub-Admin">Sub-Admin</option>
@@ -464,7 +464,7 @@ const ManageUserPanel = memo(function ManageUserPanel({ user, wallets, currentUs
               </div>
             ) : (
                 <div>
-                  <div className="text-[10px] font-bold text-ink-3 mb-1">Role (read-only)</div>
+                  <div className="text-[12px] font-bold text-ink-3 mb-1">Role (read-only)</div>
                   <div className="flex items-center gap-1.5"><RoleBadge role={user.Role} /></div>
                 </div>
               )}
@@ -481,10 +481,10 @@ const ManageUserPanel = memo(function ManageUserPanel({ user, wallets, currentUs
           <Panel icon="circle-dot" title="Account Status">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Icon name="circle" className={`text-[9px] ${active ? "text-[var(--ah-success)]" : "text-ink-3"}`} />
+                <Icon name="circle" className={`text-[11px] ${active ? "text-[var(--ah-success)]" : "text-ink-3"}`} />
                 <span className={`text-xs font-bold ${active ? "text-[var(--ah-success)]" : "text-ink-3"}`}>{active ? "Active" : "Inactive"}</span>
               </div>
-              <div className="text-[10px] text-ink-3">Admin-এর Status শুধু Admin পরিবর্তন করতে পারবে।</div>
+              <div className="text-[12px] text-ink-3">Admin-এর Status শুধু Admin পরিবর্তন করতে পারবে।</div>
             </div>
           </Panel>
         </>
@@ -493,7 +493,7 @@ const ManageUserPanel = memo(function ManageUserPanel({ user, wallets, currentUs
           {canManagePerms && (
             <Panel icon="wallet" title="Wallet Access" hint="কোন ওয়ালেটে ইউজার এক্সেস পাবে তা নির্বাচন করুন। Permissions শুধু অ্যাক্সেসযোগ্য ওয়ালেটের ভেতরেই কাজ করে।">
               {walletLocked && !actorAdmin ? (
-                <div className="card-warning p-2.5 text-[10px] text-[var(--ah-warning)] leading-snug">
+                <div className="card-warning p-2.5 text-[12px] text-[var(--ah-warning)] leading-snug">
                   <Icon name="triangle-alert" className="me-1" />
                   এই ইউজারের আরও Wallet Access আছে, কিন্তু সেগুলো আপনার বর্তমান Wallet তালিকার বাইরে ({" "}
                   {outOfScopeWallets.join(", ")} )। এখানে সম্পাদনা করলে সেগুলো হারাবে, তাই Wallet Access
@@ -503,7 +503,7 @@ const ManageUserPanel = memo(function ManageUserPanel({ user, wallets, currentUs
                 <>
                   <WalletChecklist wallets={wallets} selected={walletAccess} onToggle={toggleWallet} />
                   {otherAccess.length > 0 && (
-                    <div className="text-[10px] text-ink-3">
+                    <div className="text-[12px] text-ink-3">
                       এই ইউজারের আরও অ্যাক্সেস আছে (সম্ভবত Archived/Inactive বা আপনার
                       অ্যাক্সেসের বাইরের Wallet), কিন্তু তা আপনার বর্তমান Wallet তালিকায় নেই:{" "}
                       {otherAccess.join(", ")}. এই Access সংরক্ষিত আছে; এখান থেকে বাতিল করা যাবে না।
@@ -511,7 +511,7 @@ const ManageUserPanel = memo(function ManageUserPanel({ user, wallets, currentUs
                   )}
                   {!hasWallet && <NoWalletAccessNotice showInactiveNote={AnyAdditionalGranted({ selected: permissions })} />}
                   {hasWallet && (
-                    <div className="text-[10px] text-ink-3 flex items-center gap-1">
+                    <div className="text-[12px] text-ink-3 flex items-center gap-1">
                       <Icon name="circle-check" className="text-[var(--ah-success)]" />
                       Wallet Access সক্রিয় → Default Wallet Actions + Additional Permissions প্রযোজ্য
                     </div>
@@ -524,7 +524,7 @@ const ManageUserPanel = memo(function ManageUserPanel({ user, wallets, currentUs
           {canManagePerms && (
             <Panel icon="user-shield" title="Additional Permissions" hint="এই Permissions Admin কে স্পষ্টভাবে দিতে হয়। এগুলো ইউজারের অ্যাক্সেসযোগ্য সব ওয়ালেটে প্রযোজ্য। Wallet Access থাকলে Default Wallet Actions স্বয়ংক্রিয়ভাবে প্রযোজ্য হয়।">
               {permLocked ? (
-                <div className="card-warning p-2.5 text-[10px] text-[var(--ah-warning)] leading-snug">
+                <div className="card-warning p-2.5 text-[12px] text-[var(--ah-warning)] leading-snug">
                   <Icon name="triangle-alert" className="me-1" />
                   এই ইউজারের কিছু Permission আপনার অনুমতির বাইরে, তাই Additional Permissions এডিট বন্ধ
                   আছে — আগে Admin এর সাথে যোগাযোগ করুন।
@@ -532,7 +532,7 @@ const ManageUserPanel = memo(function ManageUserPanel({ user, wallets, currentUs
               ) : (
                 <>
                   {!hasWallet && (
-                    <div className="card-warning p-2.5 text-[10px] text-[var(--ah-warning)] leading-snug">
+                    <div className="card-warning p-2.5 text-[12px] text-[var(--ah-warning)] leading-snug">
                       <Icon name="triangle-alert" className="me-1" />
                       Add Income ইত্যাদি Permission দেওয়া থাকলেও Wallet Access না থাকায় সেগুলো নিষ্ক্রিয় থাকবে।
                     </div>
@@ -643,7 +643,7 @@ const UserRow = memo(function UserRow({ user, wallets, currentUser, can, onRefre
             </div>
             <div className="min-w-0">
               <div className="font-bold text-ink truncate">{user.FullName || user.Username}</div>
-              <div className="text-[10px] text-ink-3 truncate">@{user.Username}</div>
+              <div className="text-[12px] text-ink-3 truncate">@{user.Username}</div>
             </div>
           </button>
           <div className="flex items-center gap-1.5 shrink-0">
@@ -665,7 +665,7 @@ const UserRow = memo(function UserRow({ user, wallets, currentUser, can, onRefre
                 }}
                 title={active ? "নিষ্ক্রিয় করতে ক্লিক করুন" : "সক্রিয় করতে ক্লিক করুন"}
                 aria-label={active ? "নিষ্ক্রিয় করুন" : "সক্রিয় করুন"}
-                className="px-2 py-0.5 rounded-full text-[10px] font-bold border transition-colors"
+                className="px-2 py-0.5 rounded-full text-[12px] font-bold border transition-colors"
                 style={active
                   ? { background: "var(--ah-success-soft)", color: "var(--ah-success)", borderColor: "transparent" }
                   : { background: "var(--ah-surface-3)", color: "var(--ah-text-2)", borderColor: "var(--ah-border)" }}
@@ -678,8 +678,8 @@ const UserRow = memo(function UserRow({ user, wallets, currentUser, can, onRefre
           </div>
         </div>
         <div className="mt-1.5 flex items-center justify-between gap-2">
-          <button type="button" onClick={openDetails} className="flex items-center gap-1.5 text-[10px] pl-10 min-w-0 text-left">
-            <Icon name="wallet" className="text-ink-3 dark:text-ink-2 text-[9px]" />
+          <button type="button" onClick={openDetails} className="flex items-center gap-1.5 text-[12px] pl-10 min-w-0 text-left">
+            <Icon name="wallet" className="text-ink-3 dark:text-ink-2 text-[11px]" />
             {/* Admins reach every wallet by role, so their stored WalletAccess is
                 usually empty - showing "No Wallet Access" in amber would be a lie. */}
             {isAdmin ? (
@@ -697,8 +697,8 @@ const UserRow = memo(function UserRow({ user, wallets, currentUser, can, onRefre
             <button onClick={(e) => {
               e.stopPropagation();
               setPinDialogOpen(true);
-            }} title="Reset PIN" aria-label="Reset PIN" className="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors flex items-center gap-1" style={{ background: "var(--ah-warning-soft)", color: "var(--ah-warning)" }}>
-              <Icon name="key-round" className="text-[9px]" /> PIN
+            }} title="Reset PIN" aria-label="Reset PIN" className="shrink-0 px-2 py-0.5 rounded-full text-[12px] font-bold transition-colors flex items-center gap-1" style={{ background: "var(--ah-warning-soft)", color: "var(--ah-warning)" }}>
+              <Icon name="key-round" className="text-[11px]" /> PIN
             </button>
           )}
         </div>
@@ -724,7 +724,7 @@ const UserRow = memo(function UserRow({ user, wallets, currentUser, can, onRefre
           </div>
           <div className="min-w-0 flex-1">
             <div className="font-bold text-sm text-ink truncate">{user.FullName || user.Username}</div>
-            <div className="text-[11px] text-ink-3 truncate">@{user.Username}</div>
+            <div className="text-[13px] text-ink-3 truncate">@{user.Username}</div>
           </div>
           <div className="flex flex-col items-end gap-1">
             <RoleBadge role={user.Role} />
@@ -743,17 +743,17 @@ const UserRow = memo(function UserRow({ user, wallets, currentUser, can, onRefre
         ) : (
           <>
             <div className="card-inset p-3 space-y-2">
-              <div className="text-[11px] font-bold text-ink">
-                <Icon name="wallet" className="me-1.5 text-[var(--ah-success)] text-[10px]" />Wallet Access
+              <div className="text-[13px] font-bold text-ink">
+                <Icon name="wallet" className="me-1.5 text-[var(--ah-success)] text-[12px]" />Wallet Access
               </div>
               {walletCount === 0 ? (
-                <div className="text-[11px] text-[var(--ah-warning)] font-semibold">No Wallet Access</div>
+                <div className="text-[13px] text-[var(--ah-warning)] font-semibold">No Wallet Access</div>
               ) : (
                 <div className="flex flex-wrap gap-1.5">
                   {(user.WalletAccess || []).map((id) => {
                     const w = (wallets || []).find((x) => String(x.WalletID) === String(id));
                     return (
-                      <span key={id} className="text-[10px] font-semibold bg-[var(--ah-surface)] border border-[var(--ah-border)] px-2 py-1 rounded-full text-ink-2">
+                      <span key={id} className="text-[12px] font-semibold bg-[var(--ah-surface)] border border-[var(--ah-border)] px-2 py-1 rounded-full text-ink-2">
                         {w ? `${w.WalletName} (${w.Currency})` : id}
                       </span>
                     );
@@ -763,15 +763,15 @@ const UserRow = memo(function UserRow({ user, wallets, currentUser, can, onRefre
             </div>
 
             <div className="card-inset p-3 space-y-1.5">
-              <div className="text-[11px] font-bold text-ink">
-                <Icon name="list-checks" className="me-1.5 text-[var(--ah-success)] text-[10px]" />Permissions
+              <div className="text-[13px] font-bold text-ink">
+                <Icon name="list-checks" className="me-1.5 text-[var(--ah-success)] text-[12px]" />Permissions
               </div>
               {(user.Permissions || []).length === 0 ? (
-                <div className="text-[11px] text-ink-3">কোনো অতিরিক্ত Permission নেই (Default Wallet Actions স্বয়ংক্রিয়)।</div>
+                <div className="text-[13px] text-ink-3">কোনো অতিরিক্ত Permission নেই (Default Wallet Actions স্বয়ংক্রিয়)।</div>
               ) : (
                 <div className="flex flex-wrap gap-1.5">
                   {(user.Permissions || []).map((p) => (
-                    <span key={p} className="text-[10px] font-semibold bg-[var(--ah-surface)] border border-[var(--ah-border)] px-2 py-1 rounded-full text-ink-2">
+                    <span key={p} className="text-[12px] font-semibold bg-[var(--ah-surface)] border border-[var(--ah-border)] px-2 py-1 rounded-full text-ink-2">
                       {PERMISSION_LABELS[p] || p}
                     </span>
                   ))}
@@ -916,7 +916,7 @@ function AddUserForm({ wallets, currentUser, showAlert, onRefresh, onClose }) {
   return (
     <form onSubmit={handleAddUser} className="space-y-3">
       <div className="card-inset p-3 space-y-2">
-        <div className="text-[11px] font-bold text-ink"><Icon name="id-card" className="me-1.5 text-[10px]" style={{ color: "var(--ah-success)" }} />1. Basic Information</div>
+        <div className="text-[13px] font-bold text-ink"><Icon name="id-card" className="me-1.5 text-[12px]" style={{ color: "var(--ah-success)" }} />1. Basic Information</div>
         <Input type="text" placeholder="Full Name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
         <Input type="text" placeholder="Username" value={newUsername} onChange={(e) => setNewUsername(e.target.value)} required />
         <Input type="password" placeholder={"PIN (min " + MIN_PIN_LENGTH + ", max " + MAX_PIN_LENGTH + " characters)"} value={newPin} onChange={(e) => setNewPin(e.target.value)} required />
@@ -930,23 +930,23 @@ function AddUserForm({ wallets, currentUser, showAlert, onRefresh, onClose }) {
         {!isAdminNew && (
           <>
             <div className="card-inset p-3 space-y-2">
-              <div className="text-[11px] font-bold text-ink"><Icon name="wallet" className="me-1.5 text-[var(--ah-success)] text-[10px]" />2. Wallet Access</div>
-              <div className="text-[10px] text-ink-3">কোন ওয়ালেটে এই ইউজার এক্সেস পাবে তা নির্বাচন করুন। Permissions শুধু অ্যাক্সেসযোগ্য ওয়ালেটের ভেতরেই কাজ করে।</div>
+              <div className="text-[13px] font-bold text-ink"><Icon name="wallet" className="me-1.5 text-[var(--ah-success)] text-[12px]" />2. Wallet Access</div>
+              <div className="text-[12px] text-ink-3">কোন ওয়ালেটে এই ইউজার এক্সেস পাবে তা নির্বাচন করুন। Permissions শুধু অ্যাক্সেসযোগ্য ওয়ালেটের ভেতরেই কাজ করে।</div>
               <WalletChecklist wallets={wallets} selected={walletAccess} onToggle={toggleWallet} />
               {!hasWallet && <NoWalletAccessNotice showInactiveNote={AnyAdditionalGranted({ selected: permissions })} />}
             </div>
 
             <div className="card-inset p-3 space-y-2">
-              <div className="text-[11px] font-bold text-ink"><Icon name="list-checks" className="me-1.5 text-[var(--ah-success)] text-[10px]" />3. Default Wallet Permissions</div>
-              <div className="text-[10px] text-ink-3">Wallet Access থাকলে এই অ্যাকশনগুলো স্বয়ংক্রিয়ভাবে সক্রিয় হয়।</div>
+              <div className="text-[13px] font-bold text-ink"><Icon name="list-checks" className="me-1.5 text-[var(--ah-success)] text-[12px]" />3. Default Wallet Permissions</div>
+              <div className="text-[12px] text-ink-3">Wallet Access থাকলে এই অ্যাকশনগুলো স্বয়ংক্রিয়ভাবে সক্রিয় হয়।</div>
               <DefaultPermissionsList active={hasWallet} />
             </div>
 
             <div className="card-inset p-3 space-y-2">
-              <div className="text-[11px] font-bold text-ink"><Icon name="user-shield" className="me-1.5 text-[var(--ah-success)] text-[10px]" />4. Additional Permissions</div>
-              <div className="text-[10px] text-ink-3">এই Permissions Admin কে স্পষ্টভাবে দিতে হয়। এগুলো ইউজারের অ্যাক্সেসযোগ্য সব ওয়ালেটে প্রযোজ্য।</div>
+              <div className="text-[13px] font-bold text-ink"><Icon name="user-shield" className="me-1.5 text-[var(--ah-success)] text-[12px]" />4. Additional Permissions</div>
+              <div className="text-[12px] text-ink-3">এই Permissions Admin কে স্পষ্টভাবে দিতে হয়। এগুলো ইউজারের অ্যাক্সেসযোগ্য সব ওয়ালেটে প্রযোজ্য।</div>
               {!hasWallet && (
-                <div className="card-warning p-2.5 text-[10px] text-[var(--ah-warning)] leading-snug">
+                <div className="card-warning p-2.5 text-[12px] text-[var(--ah-warning)] leading-snug">
                   <Icon name="triangle-alert" className="me-1" />
                   Add Income ইত্যাদি Permission দেওয়া থাকলেও Wallet Access না থাকায় সেগুলো নিষ্ক্রিয় থাকবে।
                 </div>
@@ -1011,7 +1011,7 @@ export default function UserManagementView({ users, wallets, onRefresh, showAler
 
       <div>
         <div className="section-title mb-2">
-          ইউজার তালিকা <span className="text-[10px] text-ink-3 font-normal">({users.length})</span>
+          ইউজার তালিকা <span className="text-[12px] text-ink-3 font-normal">({users.length})</span>
         </div>
         {/* space-y separates the per-user cards, so each row supplies its own
             border rather than relying on a divider inside a shared container. */}

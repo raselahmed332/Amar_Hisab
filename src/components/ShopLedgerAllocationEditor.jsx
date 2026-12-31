@@ -48,7 +48,7 @@ export default function ShopLedgerAllocationEditor({
               value={row.accountId}
               onChange={(value) => updateRow(index, { accountId: value })}
               className="min-w-0"
-              triggerClassName="px-2 text-[11px]"
+              triggerClassName="px-2 text-[13px]"
               menuClassName="min-w-[10rem] right-0"
               disabled={disabled}
             >
@@ -69,10 +69,10 @@ export default function ShopLedgerAllocationEditor({
                 onChange={(event) => updateRow(index, { amount: event.target.value })}
                 placeholder={amountProps.placeholder}
                 aria-label={`Account ${index + 1} এর পরিমাণ`}
-                className="min-w-0 pl-2 pr-8 text-[11px]"
+                className="min-w-0 pl-2 pr-8 text-[13px]"
                 disabled={disabled}
               />
-              <span className="absolute right-1.5 text-[9px] font-bold text-ink-3 pointer-events-none">
+              <span className="absolute right-1.5 text-[11px] font-bold text-ink-3 pointer-events-none">
                 {currency}
               </span>
             </div>
@@ -85,7 +85,7 @@ export default function ShopLedgerAllocationEditor({
               disabled={disabled}
               onClick={() => removeRow(index)}
             >
-              <Icon name="trash-2" className="text-[10px]" />
+              <Icon name="trash-2" className="text-[12px]" />
             </button>
           </div>
         </div>
@@ -101,14 +101,14 @@ export default function ShopLedgerAllocationEditor({
           Account যোগ করুন
         </button>
         <div className="text-right">
-          <div className="text-[10px] text-ink-3">মোট পেমেন্ট</div>
+          <div className="text-[12px] text-ink-3">মোট পেমেন্ট</div>
           <div className={`text-xs font-bold tnum ${overLimit ? "text-danger" : "text-ink"}`}>
             {money(total, currency)}
           </div>
         </div>
       </div>
       {overLimit ? (
-        <div className="text-[10px] font-semibold text-danger">
+        <div className="text-[12px] font-semibold text-danger">
           <Icon name="triangle-alert" className="me-1" />
           বর্তমান বাকির চেয়ে বেশি পেমেন্ট করা যাবে না।
         </div>

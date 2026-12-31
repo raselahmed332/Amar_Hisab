@@ -257,9 +257,9 @@ function EditWalletRow({ wallet, walletSummaries, currentUser, can, onRefresh, s
           <div className="min-w-0">
             <div className="font-bold text-ink truncate">
               {wallet.WalletName}{" "}
-              <span className="text-[10px] text-ink-3 font-normal">({wallet.WalletID})</span>
+              <span className="text-[12px] text-ink-3 font-normal">({wallet.WalletID})</span>
             </div>
-            <div className="text-[10px] text-ink-3">
+            <div className="text-[12px] text-ink-3">
               {wallet.Currency}{wallet.SheetName ? ` • ${wallet.SheetName}` : ''}
             </div>
           </div>
@@ -272,7 +272,7 @@ function EditWalletRow({ wallet, walletSummaries, currentUser, can, onRefresh, s
               disabled={saving}
               title={active ? 'নিষ্ক্রিয় করতে ক্লিক করুন' : 'সক্রিয় করতে ক্লিক করুন'}
               aria-label={active ? 'নিষ্ক্রিয় করুন' : 'সক্রিয় করুন'}
-              className="px-2 py-0.5 rounded-full text-[10px] font-bold border transition-colors disabled:opacity-50"
+              className="px-2 py-0.5 rounded-full text-[12px] font-bold border transition-colors disabled:opacity-50"
               style={active
                 ? { background: "var(--ah-success-soft)", color: "var(--ah-success)", borderColor: "transparent" }
                 : { background: "var(--ah-surface-3)", color: "var(--ah-text-2)", borderColor: "var(--ah-border)" }}
@@ -287,7 +287,7 @@ function EditWalletRow({ wallet, walletSummaries, currentUser, can, onRefresh, s
               type="button"
               onClick={handleRetryProvisioning}
               disabled={saving}
-              className="px-2 py-0.5 rounded-full text-[10px] font-bold border transition-colors disabled:opacity-50"
+              className="px-2 py-0.5 rounded-full text-[12px] font-bold border transition-colors disabled:opacity-50"
               style={{ background: "var(--ah-warning-soft)", color: "var(--ah-warning)", borderColor: "transparent" }}
             >
               Retry provisioning
@@ -312,7 +312,7 @@ function EditWalletRow({ wallet, walletSummaries, currentUser, can, onRefresh, s
           </div>
           <div className="min-w-0 flex-1">
             <div className="font-bold text-sm text-ink truncate">{wallet.WalletName}</div>
-            <div className="text-[11px] text-ink-3">{wallet.WalletID}</div>
+            <div className="text-[13px] text-ink-3">{wallet.WalletID}</div>
           </div>
           <Badge tone={active ? "success" : "neutral"}>{wallet.Status}</Badge>
         </div>
@@ -325,7 +325,7 @@ function EditWalletRow({ wallet, walletSummaries, currentUser, can, onRefresh, s
         </div>
 
         <div className="flex items-center justify-between gap-2">
-          <div className="text-[10px] font-bold uppercase tracking-wide text-ink-3">Balance</div>
+          <div className="text-[12px] font-bold uppercase tracking-wide text-ink-3">Balance</div>
           <BalanceRevealToggle
             revealed={balance.revealed}
             secondsLeft={balance.secondsLeft}
@@ -338,7 +338,7 @@ function EditWalletRow({ wallet, walletSummaries, currentUser, can, onRefresh, s
             const m = accountMeta(id);
             return (
               <div key={id} className="rounded-xl p-2.5" style={{ background: "var(--ah-success-soft)" }}>
-                <div className="text-[10px] text-ink-2 font-semibold flex items-center gap-1">
+                <div className="text-[12px] text-ink-2 font-semibold flex items-center gap-1">
                   <Icon name={m.icon} style={{ color: "var(--ah-success)" }} /> Current {m.name}
                 </div>
                 <div className="text-sm font-bold tnum text-ink mt-1">
@@ -359,17 +359,17 @@ function EditWalletRow({ wallet, walletSummaries, currentUser, can, onRefresh, s
         </div>
 
         <div className="card-inset p-3">
-          <div className="text-[10px] font-bold uppercase tracking-wide text-ink-3 mb-2">
+          <div className="text-[12px] font-bold uppercase tracking-wide text-ink-3 mb-2">
             <Icon name="users" className="me-1.5" style={{ color: "var(--ah-success)" }} />
             যাদের এই Wallet-এ অ্যাক্সেস আছে
             <span className="text-ink-3 font-normal">({walletUsers.length})</span>
           </div>
           {walletUsers.length === 0 ? (
-            <div className="text-[11px] text-ink-3">কোনো ইউজারের অ্যাক্সেস নেই</div>
+            <div className="text-[13px] text-ink-3">কোনো ইউজারের অ্যাক্সেস নেই</div>
           ) : (
             <div className="flex flex-wrap gap-1.5">
               {walletUsers.map(u => (
-                <span key={u.Username} className="text-[10px] font-semibold bg-[var(--ah-surface)] border border-[var(--ah-border)] px-2 py-1 rounded-full text-ink-2">
+                <span key={u.Username} className="text-[12px] font-semibold bg-[var(--ah-surface)] border border-[var(--ah-border)] px-2 py-1 rounded-full text-ink-2">
                   {u.FullName || u.Username}
                 </span>
               ))}
@@ -406,7 +406,7 @@ function EditWalletRow({ wallet, walletSummaries, currentUser, can, onRefresh, s
       <Popup open={editing} title="Edit Wallet" onClose={saving ? undefined : () => setEditing(false)}>
         <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Wallet Name" />
         {isProvisioning ? (
-          <div className="text-[11px] rounded-lg px-2.5 py-1.5" style={{ background: "var(--ah-warning-soft)", color: "var(--ah-warning)" }}>
+          <div className="text-[13px] rounded-lg px-2.5 py-1.5" style={{ background: "var(--ah-warning-soft)", color: "var(--ah-warning)" }}>
             Status: {wallet.Status}. Use “Retry provisioning” to finish setup — this wallet cannot be set Active directly.
           </div>
         ) : (
@@ -416,7 +416,7 @@ function EditWalletRow({ wallet, walletSummaries, currentUser, can, onRefresh, s
             <option value="Inactive">Inactive</option>
           </Select>
         )}
-        <div className="text-[10px] text-ink-3 px-1">Currency: {wallet.Currency} (তৈরির সময় নির্ধারিত, পরিবর্তনযোগ্য নয়)</div>
+        <div className="text-[12px] text-ink-3 px-1">Currency: {wallet.Currency} (তৈরির সময় নির্ধারিত, পরিবর্তনযোগ্য নয়)</div>
         <Button block onClick={handleSave} disabled={saving}>
           {saving ? <><Icon name="loader-circle" />Saving...</> : 'Save'}
         </Button>
@@ -557,7 +557,7 @@ function AddWalletForm({ currentUser, showAlert, onRefresh, onWalletCreated, onC
         {options.map(c => <option key={c} value={c}>{c}</option>)}
       </Select>
       <div
-        className="text-[10px] rounded-lg px-2.5 py-1.5"
+        className="text-[12px] rounded-lg px-2.5 py-1.5"
         style={{ background: "var(--ah-warning-soft)", color: "var(--ah-warning)" }}
       >
         <Icon name="triangle-alert" className="me-1" />
@@ -619,7 +619,7 @@ function AddWalletForm({ currentUser, showAlert, onRefresh, onWalletCreated, onC
                 ))}
               </Select>
               {eligibleTypes.length === 0 ? (
-                <div className="text-[10px] text-[var(--ah-danger)] mt-1">এই কারেন্সির জন্য কোনো সক্রিয় Account Type নেই।</div>
+                <div className="text-[12px] text-[var(--ah-danger)] mt-1">এই কারেন্সির জন্য কোনো সক্রিয় Account Type নেই।</div>
               ) : null}
             </div>
             <div>
@@ -639,7 +639,7 @@ function AddWalletForm({ currentUser, showAlert, onRefresh, onWalletCreated, onC
           <span>Total opening balance</span>
           <span className="tnum">{formatMoney(openingTotalCents / 1000, currency)}</span>
         </div>
-        <div className="text-[10px] text-ink-3 px-1">
+        <div className="text-[12px] text-ink-3 px-1">
           শুরুর ব্যালেন্স প্রতিটি অ্যাকাউন্টে একবারই সংরক্ষিত হবে।
         </div>
       </section>
@@ -693,7 +693,7 @@ export default function WalletManagementView({ currentUser, can, showAlert, wall
 
       <div>
         <div className="section-title mb-2">
-          সব Wallet <span className="text-[10px] text-ink-3 font-normal">({allWallets ? allWallets.length : 0})</span>
+          সব Wallet <span className="text-[12px] text-ink-3 font-normal">({allWallets ? allWallets.length : 0})</span>
         </div>
         {allWallets === null ? <LoadingState label="লোড হচ্ছে..." /> : null}
         {loadError ? <ErrorState text={loadError} onRetry={load} /> : null}

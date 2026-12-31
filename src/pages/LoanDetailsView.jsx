@@ -30,7 +30,7 @@ function TotalTile({ label, value, tone }) {
           : { background: "var(--ah-surface-inset)", borderColor: "var(--ah-border)" }
       }
     >
-      <div className="text-[9px] font-medium text-ink-2">{label}</div>
+      <div className="text-[11px] font-medium text-ink-2">{label}</div>
       <div className="text-sm font-bold tnum mt-0.5" style={style ? { color: style.color } : undefined}>
         {value}
       </div>
@@ -213,7 +213,7 @@ export default function LoanDetailsView({ loan: initialLoan, wallets, currentUse
           <div className="flex-1 min-w-0">
             <div className="font-bold text-base text-ink truncate">{loan.personName}</div>
             <div className="text-xs text-ink-3 mt-0.5 flex items-center gap-1.5 min-w-0">
-              <Icon name="phone" className="text-[10px] me-1" />
+              <Icon name="phone" className="text-[12px] me-1" />
               <span className="truncate">{loan.phone || "নাম্বার নেই"}</span>
               <Badge className="shrink-0" tone={isGiven ? "danger" : "success"}>{meta.short}</Badge>
             </div>
@@ -254,24 +254,24 @@ export default function LoanDetailsView({ loan: initialLoan, wallets, currentUse
       >
         <div className="flex items-center justify-between py-1.5">
           <div>
-            <div className="text-[11px] font-semibold text-ink">প্রথম হাওলাত</div>
-            <div className="text-[10px] text-ink-3">{fmtDate(loan.loanDate)}</div>
+            <div className="text-[13px] font-semibold text-ink">প্রথম হাওলাত</div>
+            <div className="text-[12px] text-ink-3">{fmtDate(loan.loanDate)}</div>
           </div>
           <span className="text-xs font-bold tnum text-ink">{formatMoney(Number(loan.originalAmount || loan.amount) || 0, loan.currency)}</span>
         </div>
 
         {additions.length === 0 ? (
-          <div className="py-2 text-[11px] text-ink-3">কোনো অতিরিক্ত টাকা যোগ হয়নি।</div>
+          <div className="py-2 text-[13px] text-ink-3">কোনো অতিরিক্ত টাকা যোগ হয়নি।</div>
         ) : (
           <div className="divide-y divide-[var(--ah-border)]">
             {additions.map((ad) => (
               <div key={ad.id} className="flex items-center justify-between gap-2 py-2">
                 <div className="flex-1 min-w-0 pr-2">
-                  <div className="text-[11px] font-semibold text-ink">{meta.additionLabel}</div>
-                  <div className="text-[10px] text-ink-3 truncate">
+                  <div className="text-[13px] font-semibold text-ink">{meta.additionLabel}</div>
+                  <div className="text-[12px] text-ink-3 truncate">
                     {fmtDate(ad.date)} • {ad.walletName || "—"} ({ad.account ? accountName(ad.walletId, ad.account) : "—"})
                   </div>
-                  {ad.note ? <div className="text-[10px] text-ink-3 truncate">{ad.note}</div> : null}
+                  {ad.note ? <div className="text-[12px] text-ink-3 truncate">{ad.note}</div> : null}
                 </div>
                 <div className="text-right flex items-center gap-1 flex-shrink-0">
                   <span className="text-xs font-bold tnum" style={{ color: "var(--ah-warning)" }}>
@@ -290,15 +290,15 @@ export default function LoanDetailsView({ loan: initialLoan, wallets, currentUse
         )}
 
         <div className="border-t border-[var(--ah-border)] mt-2 pt-2 space-y-1.5">
-          <div className="flex justify-between text-[11px]">
+          <div className="flex justify-between text-[13px]">
             <span className="text-ink-3">মোট হাওলাত</span>
             <span className="font-bold tnum text-ink">{formatMoney(loanTotal, loan.currency)}</span>
           </div>
-          <div className="flex justify-between text-[11px]">
+          <div className="flex justify-between text-[13px]">
             <span className="font-medium" style={{ color: "var(--ah-success)" }}>{meta.repaidLabel}</span>
             <span className="font-bold tnum" style={{ color: "var(--ah-success)" }}>{formatMoney(loan.repaid, loan.currency)}</span>
           </div>
-          <div className="flex justify-between text-[11px]">
+          <div className="flex justify-between text-[13px]">
             <span className="font-medium" style={{ color: "var(--ah-warning)" }}>বাকি</span>
             <span className="font-bold tnum" style={{ color: "var(--ah-warning)" }}>{formatMoney(remaining, loan.currency)}</span>
           </div>
@@ -327,14 +327,14 @@ export default function LoanDetailsView({ loan: initialLoan, wallets, currentUse
       </div>
 
       {remaining <= 0 ? (
-        <div className="text-center text-[11px] font-semibold rounded-xl p-2.5" style={{ background: "var(--ah-success-soft)", color: "var(--ah-success)" }}>
+        <div className="text-center text-[13px] font-semibold rounded-xl p-2.5" style={{ background: "var(--ah-success-soft)", color: "var(--ah-success)" }}>
           <Icon name="circle-check" className="me-1" />
           এই হাওলাত সম্পূর্ণ ফেরত হয়েছে।
         </div>
       ) : null}
 
       {remaining > 0 && loan.dueDate && loan.dueDate < todayStr() ? (
-        <div className="text-center text-[11px] font-semibold rounded-xl p-2.5" style={{ background: "var(--ah-danger-soft)", color: "var(--ah-danger)" }}>
+        <div className="text-center text-[13px] font-semibold rounded-xl p-2.5" style={{ background: "var(--ah-danger-soft)", color: "var(--ah-danger)" }}>
           <Icon name="triangle-alert" className="me-1" />
           ডিউ তারিখ অতিক্রান্ত — হাওলাত ওভারডিউ।
         </div>
@@ -367,7 +367,7 @@ export default function LoanDetailsView({ loan: initialLoan, wallets, currentUse
                     }`}
                   />
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] text-ink-3 font-medium">{fmtDate(item.date)}</span>
+                    <span className="text-[13px] text-ink-3 font-medium">{fmtDate(item.date)}</span>
                     <Badge tone={item.initial ? "neutral" : item.addition ? "warning" : "success"}>{item.title}</Badge>
                   </div>
                   <div
@@ -376,12 +376,12 @@ export default function LoanDetailsView({ loan: initialLoan, wallets, currentUse
                   >
                     {formatMoney(item.amount, item.currency)}
                   </div>
-                  <div className="text-[10px] text-ink-3 mt-0.5">
+                  <div className="text-[12px] text-ink-3 mt-0.5">
                     Wallet: <span className="font-semibold">{item.walletName || "—"}</span> • Account:{" "}
                     <span className="font-semibold">{item.account ? accountName(item.walletId, item.account) : "—"}</span>
                   </div>
                   {item.payment?.note ? (
-                    <div className="text-[10px] text-ink-3 mt-0.5 truncate">{item.payment.note}</div>
+                    <div className="text-[12px] text-ink-3 mt-0.5 truncate">{item.payment.note}</div>
                   ) : null}
                   {item.payment && canManageLoanTxns && !isCancelled ? (
                     <div className="flex items-center gap-2 mt-1.5">

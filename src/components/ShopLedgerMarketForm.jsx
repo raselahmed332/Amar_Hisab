@@ -174,13 +174,13 @@ export default function ShopLedgerMarketForm({
       <div>
         <div className="flex items-center justify-between mb-1">
           <span className="label mb-0">পণ্যের তালিকা</span>
-          <span className="text-[10px] text-ink-3">মোট {products.length} টি</span>
+          <span className="text-[12px] text-ink-3">মোট {products.length} টি</span>
         </div>
         <div className="space-y-2">
           {products.map((product, index) => (
             <div key={index} className="card-inset p-2">
               <div className="grid grid-cols-[18px_minmax(0,1fr)_42px_60px_66px_22px] items-center gap-1">
-                <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[var(--ah-brand-soft)] text-[8px] font-bold text-[var(--ah-brand)]">
+                <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[var(--ah-brand-soft)] text-[10px] font-bold text-[var(--ah-brand)]">
                   {index + 1}
                 </span>
                 <Input
@@ -189,7 +189,7 @@ export default function ShopLedgerMarketForm({
                   placeholder="পণ্যের নাম"
                   aria-label="পণ্যের নাম"
                   maxLength={100}
-                  className="min-w-0 px-2 text-[11px]"
+                  className="min-w-0 px-2 text-[13px]"
                   required
                 />
                 <Input
@@ -201,14 +201,14 @@ export default function ShopLedgerMarketForm({
                   onChange={(event) => updateProduct(index, { quantity: event.target.value })}
                   placeholder="পরিমাণ"
                   aria-label="পরিমাণ"
-                  className="min-w-0 px-1 text-center text-[11px]"
+                  className="min-w-0 px-1 text-center text-[13px]"
                   required
                 />
                 <Select
                   value={product.unit}
                   onChange={(value) => updateProduct(index, { unit: value })}
                   className="min-w-0"
-                  triggerClassName="px-1 text-[10px] gap-1"
+                  triggerClassName="px-1 text-[12px] gap-1"
                   menuClassName="min-w-[7rem] right-0"
                 >
                   {SHOP_LEDGER_UNITS.map((unit) => (
@@ -225,10 +225,10 @@ export default function ShopLedgerMarketForm({
                     onChange={(event) => updateProduct(index, { total: event.target.value })}
                     placeholder={amountProps.placeholder}
                     aria-label="মোট দাম"
-                    className="min-w-0 pl-1 pr-5 text-center text-[11px]"
+                    className="min-w-0 pl-1 pr-5 text-center text-[13px]"
                     required
                   />
-                  <span className="absolute right-1 text-[8px] font-bold text-ink-3 pointer-events-none">{currency}</span>
+                  <span className="absolute right-1 text-[10px] font-bold text-ink-3 pointer-events-none">{currency}</span>
                 </div>
                 <button
                   type="button"
@@ -238,7 +238,7 @@ export default function ShopLedgerMarketForm({
                   aria-label="পণ্য বাদ দিন"
                   onClick={() => removeProduct(index)}
                 >
-                  <Icon name="trash-2" className="text-[10px]" />
+                  <Icon name="trash-2" className="text-[12px]" />
                 </button>
               </div>
             </div>

@@ -156,8 +156,8 @@ export default function TransactionsView({ transactions, transactionBalances, wa
       </div>
 
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-[11px] text-ink-3 min-w-0">
-          <Icon name="calendar-days" className="text-[10px] shrink-0" />
+        <div className="flex items-center gap-1.5 text-[13px] text-ink-3 min-w-0">
+          <Icon name="calendar-days" className="text-[12px] shrink-0" />
           <span className="truncate">{dateRangeLabel(dateRange)}</span>
         </div>
         <button
@@ -169,7 +169,7 @@ export default function TransactionsView({ transactions, transactionBalances, wa
               : { background: "var(--ah-brand)", borderColor: "var(--ah-brand)", color: "var(--ah-brand-contrast)" }
           }
         >
-          <Icon name="sliders-horizontal" className="text-[9px]" /> তারিখ
+          <Icon name="sliders-horizontal" className="text-[11px]" /> তারিখ
         </button>
       </div>
 
@@ -269,7 +269,7 @@ export default function TransactionsView({ transactions, transactionBalances, wa
         ))}
       </div>
 
-      <div className="text-[11px] text-ink-3 px-1">
+      <div className="text-[13px] text-ink-3 px-1">
         {filteredTxns.length > 0
           ? `Showing ${(page - 1) * PER_PAGE + 1}–${Math.min(page * PER_PAGE, filteredTxns.length)} of ${filteredTxns.length}`
           : ""}
@@ -290,7 +290,7 @@ export default function TransactionsView({ transactions, transactionBalances, wa
       </div>
 
       {isWindowed(transactionsMeta) && (
-        <div className="text-[11px] text-ink-3 px-1">
+        <div className="text-[13px] text-ink-3 px-1">
           সাম্প্রতিক লেনদেন লোড হয়েছে — সার্চ/ফিল্টার এখন লোড করা লেনদেনের মধ্যে চলবে।
           পুরোনো খুঁজতে নিচের বোতামে আরও লোড করুন।
         </div>

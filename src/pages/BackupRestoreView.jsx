@@ -198,7 +198,7 @@ export default function BackupRestoreView({ currentUser, showAlert, onImport, ca
             </Button>
           </>
         ) : (
-          <p className="text-[11px] text-ink-3">You do not have permission to download backups.</p>
+          <p className="text-[13px] text-ink-3">You do not have permission to download backups.</p>
         )}
 
         {allowed ? (
@@ -207,13 +207,13 @@ export default function BackupRestoreView({ currentUser, showAlert, onImport, ca
             <input type="file" accept="application/json,.json" onChange={handleImport} className="hidden" />
           </label>
         ) : (
-          <p className="text-[11px] text-ink-3">You do not have permission to restore backups.</p>
+          <p className="text-[13px] text-ink-3">You do not have permission to restore backups.</p>
         )}
       </SectionCard>
 
       <Popup open={encryptOpen} onClose={() => { if (!downloading) setEncryptOpen(false); }} title="Encrypt backup" maxWidth="max-w-sm">
         <div className="space-y-3">
-          <p className="text-[11px] text-ink-3">
+          <p className="text-[13px] text-ink-3">
             The backup is encrypted with AES-256-GCM using this passphrase. You will need the same passphrase to restore.
             It cannot be recovered if lost.
           </p>
@@ -236,7 +236,7 @@ export default function BackupRestoreView({ currentUser, showAlert, onImport, ca
 
       <Popup open={!!pendingEnvelope} onClose={() => { if (!decrypting) setPendingEnvelope(null); }} title="Encrypted backup" maxWidth="max-w-sm">
         <div className="space-y-3">
-          <p className="text-[11px] text-ink-3">Enter the passphrase used when this backup was created.</p>
+          <p className="text-[13px] text-ink-3">Enter the passphrase used when this backup was created.</p>
           <div>
             <label className="label" htmlFor="restore-pass">Passphrase</label>
             <input id="restore-pass" type="password" autoComplete="current-password" value={restorePassphrase} onChange={(e) => setRestorePassphrase(e.target.value)} className="input" />
@@ -287,7 +287,7 @@ export default function BackupRestoreView({ currentUser, showAlert, onImport, ca
                 onChange={(e) => setRestoreMasterChecked(e.target.checked)}
                 className="mt-0.5 shrink-0"
               />
-              <span className="text-[11px] text-ink-2">
+              <span className="text-[13px] text-ink-2">
                 <strong className="text-danger">মাস্টার ডেটাও রিস্টোর করুন (শুধু Admin)</strong>
                 <br />
                 সতর্কতা: চালু করলে ব্যবহারকারী, PIN হ্যাশ, অনুমতি ও ওয়ালেট তালিকাসহ পুরো মাস্টার
@@ -304,7 +304,7 @@ export default function BackupRestoreView({ currentUser, showAlert, onImport, ca
 
       <div className="card card-warning p-3 flex items-start gap-2">
         <Icon name="triangle-alert" className="mt-0.5 text-warning" />
-        <span className="text-[11px] text-ink-2">
+        <span className="text-[13px] text-ink-2">
           V2 restore is scoped and safety-checked: the manifest must match this V2 master+per-wallet target and only wallets in your access scope are restored.
           Master control-plane sheets are not overwritten unless an Admin explicitly restores a complete master snapshot. Keep a fresh backup before restoring.
         </span>

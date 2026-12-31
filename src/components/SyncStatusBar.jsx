@@ -116,7 +116,7 @@ export default function SyncStatusBar({ online = true, syncing = false, summary,
   return (
     <>
       <div
-        className="px-3 py-2 flex items-center gap-2 text-[11px] font-semibold"
+        className="px-3 py-2 flex items-center gap-2 text-[13px] font-semibold"
         style={barStyle(tone)}
         role="status"
         aria-live="polite"
@@ -156,25 +156,25 @@ export default function SyncStatusBar({ online = true, syncing = false, summary,
         onClose={() => setDetailsOpen(false)}
         maxWidth="max-w-lg"
       >
-        <p className="text-[11px] text-ink-2">
+        <p className="text-[13px] text-ink-2">
           সার্ভার এই পরিবর্তনগুলো গ্রহণ করেনি, তাই সেগুলো মুছে ফেলা হয়নি। তালিকাটি
           দেখে সংশোধন করে আবার চেষ্টা করুন।
         </p>
         <div className="space-y-2 mt-3">
           {(state.failedItems || []).length === 0 && (
-            <div className="text-[11px] text-ink-3">কোনো বিস্তারিত পাওয়া যায়নি।</div>
+            <div className="text-[13px] text-ink-3">কোনো বিস্তারিত পাওয়া যায়নি।</div>
           )}
           {(state.failedItems || []).map((item) => (
             <div key={item.id} className="card-inset p-2.5">
-              <div className="text-[11px] font-bold text-ink">
+              <div className="text-[13px] font-bold text-ink">
                 {operationLabel(item.operation)}
               </div>
-              <div className="text-[10px] text-ink-2 mt-0.5 break-words">
+              <div className="text-[12px] text-ink-2 mt-0.5 break-words">
                 {item.error}
                 {item.code ? ` (${item.code})` : ""}
               </div>
               {item.createdAt ? (
-                <div className="text-[9px] text-ink-3 mt-1">{clockTime(item.createdAt)}</div>
+                <div className="text-[11px] text-ink-3 mt-1">{clockTime(item.createdAt)}</div>
               ) : null}
             </div>
           ))}

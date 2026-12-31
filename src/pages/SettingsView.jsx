@@ -88,15 +88,15 @@ function CategoriesManager({ currentUser, can, showAlert }) {
         <div className="grid grid-cols-2 gap-2.5 items-start">
           {groups.map(({ type: t, tone, items }) => (
             <div key={t} className="min-w-0">
-              <div className="flex items-center gap-1.5 mb-1.5"><span className={`text-xs font-bold px-2 py-1 rounded-full ${tone}`}>{t}</span><span className="text-[11px] text-ink-3 tabular-nums">{items.length}</span></div>
-              {items.length === 0 ? <div className="text-[11px] text-ink-3 py-1 px-1">No categories</div> : (
+              <div className="flex items-center gap-1.5 mb-1.5"><span className={`text-xs font-bold px-2 py-1 rounded-full ${tone}`}>{t}</span><span className="text-[13px] text-ink-3 tabular-nums">{items.length}</span></div>
+              {items.length === 0 ? <div className="text-[13px] text-ink-3 py-1 px-1">No categories</div> : (
                 <ul className="rounded-xl border border-[var(--ah-border)] overflow-hidden divide-y divide-[var(--ah-border)]">
                   {items.map((c) => (
                     <li key={c.CategoryID} className="flex items-center gap-1.5 px-2 py-1.5 text-xs bg-[var(--ah-surface)]">
-                      <span className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${tone}`}><Icon name={t === 'Expense' ? 'arrow-up' : 'arrow-down'} className="text-[8px]" /></span>
+                      <span className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${tone}`}><Icon name={t === 'Expense' ? 'arrow-up' : 'arrow-down'} className="text-[10px]" /></span>
                       <span className="flex-1 min-w-0 font-semibold text-ink truncate">{c.Name}</span>
-                      <button onClick={() => { setEditingCategory(c); setEditName(c.Name); }} aria-label={`Edit ${c.Name}`} className="shrink-0 w-5 h-5 rounded text-ink-3 hover:text-[var(--ah-info)] hover:bg-[var(--ah-info-soft)] transition-colors flex items-center justify-center"><Icon name="pencil" className="text-[9px]" /></button>
-                      <button onClick={() => handleDelete(c.CategoryID)} aria-label={`Delete ${c.Name}`} className="shrink-0 w-5 h-5 rounded text-ink-3 hover:text-[var(--ah-danger)] hover:bg-[var(--ah-danger-soft)] transition-colors flex items-center justify-center"><Icon name="trash-2" className="text-[9px]" /></button>
+                      <button onClick={() => { setEditingCategory(c); setEditName(c.Name); }} aria-label={`Edit ${c.Name}`} className="shrink-0 w-5 h-5 rounded text-ink-3 hover:text-[var(--ah-info)] hover:bg-[var(--ah-info-soft)] transition-colors flex items-center justify-center"><Icon name="pencil" className="text-[11px]" /></button>
+                      <button onClick={() => handleDelete(c.CategoryID)} aria-label={`Delete ${c.Name}`} className="shrink-0 w-5 h-5 rounded text-ink-3 hover:text-[var(--ah-danger)] hover:bg-[var(--ah-danger-soft)] transition-colors flex items-center justify-center"><Icon name="trash-2" className="text-[11px]" /></button>
                     </li>
                   ))}
                 </ul>
@@ -118,7 +118,7 @@ function CategoriesManager({ currentUser, can, showAlert }) {
       <Popup open={editingCategory !== null} onClose={() => { if (!savingEdit) setEditingCategory(null); }} title={editingCategory ? `Edit ${editingCategory.Name}` : ''} maxWidth="max-w-xs">
         <div className="space-y-3">
           <div><label className={LABEL_CLS} htmlFor="edit-cat-name">Category name</label><input id="edit-cat-name" value={editName} onChange={(e) => setEditName(e.target.value)} maxLength={60} className={INPUT_CLS} /></div>
-          <div className="rounded-xl bg-[var(--ah-surface-2)] border border-[var(--ah-border)] px-3 py-2.5 flex items-center justify-between gap-3"><span className="text-[11px] text-ink-2">Type</span><span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${editingCategory?.Type === 'Expense' ? 'bg-[var(--ah-danger-soft)] text-[var(--ah-danger)]' : 'bg-[var(--ah-success-soft)] text-[var(--ah-success)]'}`}>{editingCategory?.Type || ''}</span></div>
+          <div className="rounded-xl bg-[var(--ah-surface-2)] border border-[var(--ah-border)] px-3 py-2.5 flex items-center justify-between gap-3"><span className="text-[13px] text-ink-2">Type</span><span className={`text-[12px] font-bold px-2 py-0.5 rounded-md ${editingCategory?.Type === 'Expense' ? 'bg-[var(--ah-danger-soft)] text-[var(--ah-danger)]' : 'bg-[var(--ah-success-soft)] text-[var(--ah-success)]'}`}>{editingCategory?.Type || ''}</span></div>
           <button onClick={handleSaveEdit} disabled={savingEdit} className="btn btn-primary w-full">{savingEdit ? <Icon name="loader-circle" /> : <Icon name="check" />} Save</button>
         </div>
       </Popup>
@@ -244,7 +244,7 @@ function CurrenciesManager({ currentUser, can, showAlert }) {
           </div>
           <div className="grid grid-cols-[96px_1fr] items-center gap-2">
             <div><label className={LABEL_CLS} htmlFor="cur-decimals">Decimals</label><input id="cur-decimals" type="number" min="0" max="3" step="1" value={decimals} onChange={(e) => { setDecimals(e.target.value); if (addError) setAddError(''); }} className={`${INPUT_CLS} text-center`} /></div>
-            <div className="text-[10px] text-ink-3 leading-tight pt-3">Decimals: 0, 2 or 3 (JPY 0, BDT 2, KWD 3).</div>
+            <div className="text-[12px] text-ink-3 leading-tight pt-3">Decimals: 0, 2 or 3 (JPY 0, BDT 2, KWD 3).</div>
           </div>
           <label className="flex items-center justify-between gap-3 rounded-xl bg-[var(--ah-surface-2)] border border-[var(--ah-border)] px-3 py-2.5 cursor-pointer">
             <span className="text-xs text-ink-2">Loan enabled</span>
@@ -261,12 +261,12 @@ function CurrenciesManager({ currentUser, can, showAlert }) {
             const active = c.status !== 'Inactive';
             return (
               <li key={c.code} className="flex items-center gap-2 px-3 py-1.5 bg-[var(--ah-surface)]">
-                <span className={`w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-black shrink-0 ${active ? 'bg-[var(--ah-success-soft)] text-[var(--ah-success)]' : 'bg-[var(--ah-surface-3)] text-ink-3'}`}>{(c.symbol || c.code).slice(0, 3)}</span>
-                <div className="min-w-0 flex-1"><div className="text-xs font-bold text-ink leading-tight truncate">{c.code}</div><div className="text-[10px] text-ink-3 truncate">{c.decimals} decimals{c.loanEnabled ? ' • loan' : ''}</div></div>
+                <span className={`w-8 h-8 rounded-full flex items-center justify-center text-[13px] font-black shrink-0 ${active ? 'bg-[var(--ah-success-soft)] text-[var(--ah-success)]' : 'bg-[var(--ah-surface-3)] text-ink-3'}`}>{(c.symbol || c.code).slice(0, 3)}</span>
+                <div className="min-w-0 flex-1"><div className="text-xs font-bold text-ink leading-tight truncate">{c.code}</div><div className="text-[12px] text-ink-3 truncate">{c.decimals} decimals{c.loanEnabled ? ' • loan' : ''}</div></div>
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <button type="button" disabled={pendingToggle === c.code} aria-pressed={active} onClick={() => toggleStatus(c)} className={`inline-flex items-center justify-center min-w-[46px] text-[10px] font-bold px-1.5 py-0.5 rounded-md transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-60 ${active ? 'bg-[var(--ah-success-soft)] text-[var(--ah-success)]' : 'bg-[var(--ah-surface-3)] text-ink-3'}`}>{pendingToggle === c.code ? <Icon name="loader-circle" className="text-[10px]" /> : (active ? 'Active' : 'Inactive')}</button>
-                  <button onClick={() => openEdit(c)} aria-label={`Edit ${c.code}`} className="w-6 h-6 rounded-lg text-ink-3 hover:text-[var(--ah-info)] hover:bg-[var(--ah-info-soft)] transition-colors flex items-center justify-center"><Icon name="pencil" className="text-[10px]" /></button>
-                  <button onClick={() => handleDelete(c.code)} aria-label={`Delete ${c.code}`} className="w-6 h-6 rounded-lg text-ink-3 hover:text-[var(--ah-danger)] hover:bg-[var(--ah-danger-soft)] transition-colors flex items-center justify-center"><Icon name="trash-2" className="text-[10px]" /></button>
+                  <button type="button" disabled={pendingToggle === c.code} aria-pressed={active} onClick={() => toggleStatus(c)} className={`inline-flex items-center justify-center min-w-[46px] text-[12px] font-bold px-1.5 py-0.5 rounded-md transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-60 ${active ? 'bg-[var(--ah-success-soft)] text-[var(--ah-success)]' : 'bg-[var(--ah-surface-3)] text-ink-3'}`}>{pendingToggle === c.code ? <Icon name="loader-circle" className="text-[12px]" /> : (active ? 'Active' : 'Inactive')}</button>
+                  <button onClick={() => openEdit(c)} aria-label={`Edit ${c.code}`} className="w-6 h-6 rounded-lg text-ink-3 hover:text-[var(--ah-info)] hover:bg-[var(--ah-info-soft)] transition-colors flex items-center justify-center"><Icon name="pencil" className="text-[12px]" /></button>
+                  <button onClick={() => handleDelete(c.code)} aria-label={`Delete ${c.code}`} className="w-6 h-6 rounded-lg text-ink-3 hover:text-[var(--ah-danger)] hover:bg-[var(--ah-danger-soft)] transition-colors flex items-center justify-center"><Icon name="trash-2" className="text-[12px]" /></button>
                 </div>
               </li>
             );
@@ -281,8 +281,8 @@ function CurrenciesManager({ currentUser, can, showAlert }) {
             <div><label className={LABEL_CLS} htmlFor="edit-cur-decimals">Decimals</label><input id="edit-cur-decimals" type="number" min="0" max="3" step="1" value={editDecimals} onChange={(e) => setEditDecimals(e.target.value)} className={`${INPUT_CLS} text-center`} /></div>
           </div>
           <div className="rounded-xl bg-[var(--ah-surface-2)] border border-[var(--ah-border)] p-3 space-y-2.5">
-            <div className="flex items-center justify-between gap-3"><span className="text-[11px] text-ink-2">Active</span><button onClick={() => setEditActive(!editActive)} role="switch" aria-checked={editActive} className={`w-9 h-5 rounded-full p-0.5 transition-colors shrink-0 ${editActive ? 'bg-[var(--ah-success)]' : 'bg-[var(--ah-border-strong)]'}`}><span className={`block w-4 h-4 rounded-full bg-[var(--ah-surface)] shadow transition-transform ${editActive ? 'translate-x-4' : ''}`}></span></button></div>
-            <div className="flex items-center justify-between gap-3"><span className="text-[11px] text-ink-2">Loan enabled</span><button onClick={() => setEditLoan(!editLoan)} role="switch" aria-checked={editLoan} className={`w-9 h-5 rounded-full p-0.5 transition-colors shrink-0 ${editLoan ? 'bg-[var(--ah-warning)]' : 'bg-[var(--ah-border-strong)]'}`}><span className={`block w-4 h-4 rounded-full bg-[var(--ah-surface)] shadow transition-transform ${editLoan ? 'translate-x-4' : ''}`}></span></button></div>
+            <div className="flex items-center justify-between gap-3"><span className="text-[13px] text-ink-2">Active</span><button onClick={() => setEditActive(!editActive)} role="switch" aria-checked={editActive} className={`w-9 h-5 rounded-full p-0.5 transition-colors shrink-0 ${editActive ? 'bg-[var(--ah-success)]' : 'bg-[var(--ah-border-strong)]'}`}><span className={`block w-4 h-4 rounded-full bg-[var(--ah-surface)] shadow transition-transform ${editActive ? 'translate-x-4' : ''}`}></span></button></div>
+            <div className="flex items-center justify-between gap-3"><span className="text-[13px] text-ink-2">Loan enabled</span><button onClick={() => setEditLoan(!editLoan)} role="switch" aria-checked={editLoan} className={`w-9 h-5 rounded-full p-0.5 transition-colors shrink-0 ${editLoan ? 'bg-[var(--ah-warning)]' : 'bg-[var(--ah-border-strong)]'}`}><span className={`block w-4 h-4 rounded-full bg-[var(--ah-surface)] shadow transition-transform ${editLoan ? 'translate-x-4' : ''}`}></span></button></div>
           </div>
           <button onClick={handleSaveEdit} disabled={savingEdit} className="w-full btn btn-primary">{savingEdit ? <Icon name="loader-circle" /> : <Icon name="check" />} Save</button>
         </div>
@@ -294,7 +294,7 @@ function CurrenciesManager({ currentUser, can, showAlert }) {
 
 function CurrencyToggles({ selected, onChange, disabled }) {
   const active = useMemo(() => getActiveCurrencies().map((c) => c.code), []);
-  if (active.length === 0) return <div className="text-[11px] text-ink-3">No active currencies configured.</div>;
+  if (active.length === 0) return <div className="text-[13px] text-ink-3">No active currencies configured.</div>;
   const toggle = (code) => {
     if (disabled) return;
     const has = selected.includes(code);
@@ -305,7 +305,7 @@ function CurrencyToggles({ selected, onChange, disabled }) {
       {active.map((code) => {
         const on = selected.includes(code);
         return (
-          <button key={code} type="button" onClick={() => toggle(code)} className={`px-2 py-1 rounded-md text-[10px] font-bold border transition-colors ${on ? 'bg-[var(--ah-brand-soft)] text-[var(--ah-brand)] border-[var(--ah-brand)]/20' : 'bg-[var(--ah-surface)] text-ink-3 border-[var(--ah-border)]'}`}>
+          <button key={code} type="button" onClick={() => toggle(code)} className={`px-2 py-1 rounded-md text-[12px] font-bold border transition-colors ${on ? 'bg-[var(--ah-brand-soft)] text-[var(--ah-brand)] border-[var(--ah-brand)]/20' : 'bg-[var(--ah-surface)] text-ink-3 border-[var(--ah-border)]'}`}>
             {code}
           </button>
         );
@@ -414,12 +414,12 @@ function AccountTypesManager({ currentUser, can, showAlert }) {
             const active = t.Status === 'Active';
             return (
               <li key={t.AccountTypeID} className="flex items-center gap-2 px-3 py-1.5 bg-[var(--ah-surface)]">
-                <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${active ? 'bg-[var(--ah-brand-soft)] text-[var(--ah-brand)]' : 'bg-[var(--ah-surface-3)] text-ink-3'}`}><Icon name={t.Icon || 'wallet'} className="text-[11px]" /></span>
-                <div className="min-w-0 flex-1"><div className="text-xs font-bold text-ink truncate">{t.Name}</div><div className="text-[10px] text-ink-3 truncate">{t.Code}{(t.ApplicableCurrencies || []).length ? ` • ${t.ApplicableCurrencies.join(', ')}` : ' • all currencies'}</div></div>
+                <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${active ? 'bg-[var(--ah-brand-soft)] text-[var(--ah-brand)]' : 'bg-[var(--ah-surface-3)] text-ink-3'}`}><Icon name={t.Icon || 'wallet'} className="text-[13px]" /></span>
+                <div className="min-w-0 flex-1"><div className="text-xs font-bold text-ink truncate">{t.Name}</div><div className="text-[12px] text-ink-3 truncate">{t.Code}{(t.ApplicableCurrencies || []).length ? ` • ${t.ApplicableCurrencies.join(', ')}` : ' • all currencies'}</div></div>
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <button type="button" disabled={pendingToggle === t.AccountTypeID} aria-pressed={active} onClick={() => toggleStatus(t)} className={`inline-flex items-center justify-center min-w-[46px] text-[10px] font-bold px-1.5 py-0.5 rounded-md transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-60 ${active ? 'bg-[var(--ah-success-soft)] text-[var(--ah-success)]' : 'bg-[var(--ah-surface-3)] text-ink-3'}`}>{pendingToggle === t.AccountTypeID ? <Icon name="loader-circle" className="text-[10px]" /> : (active ? 'Active' : 'Inactive')}</button>
-                  <button onClick={() => openEdit(t)} aria-label={`Edit ${t.Name}`} className="w-6 h-6 rounded-lg text-ink-3 hover:text-[var(--ah-info)] hover:bg-[var(--ah-info-soft)] transition-colors flex items-center justify-center"><Icon name="pencil" className="text-[10px]" /></button>
-                  <button onClick={() => handleDelete(t)} aria-label={`Delete ${t.Name}`} className="w-6 h-6 rounded-lg text-ink-3 hover:text-[var(--ah-danger)] hover:bg-[var(--ah-danger-soft)] transition-colors flex items-center justify-center"><Icon name="trash-2" className="text-[10px]" /></button>
+                  <button type="button" disabled={pendingToggle === t.AccountTypeID} aria-pressed={active} onClick={() => toggleStatus(t)} className={`inline-flex items-center justify-center min-w-[46px] text-[12px] font-bold px-1.5 py-0.5 rounded-md transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-60 ${active ? 'bg-[var(--ah-success-soft)] text-[var(--ah-success)]' : 'bg-[var(--ah-surface-3)] text-ink-3'}`}>{pendingToggle === t.AccountTypeID ? <Icon name="loader-circle" className="text-[12px]" /> : (active ? 'Active' : 'Inactive')}</button>
+                  <button onClick={() => openEdit(t)} aria-label={`Edit ${t.Name}`} className="w-6 h-6 rounded-lg text-ink-3 hover:text-[var(--ah-info)] hover:bg-[var(--ah-info-soft)] transition-colors flex items-center justify-center"><Icon name="pencil" className="text-[12px]" /></button>
+                  <button onClick={() => handleDelete(t)} aria-label={`Delete ${t.Name}`} className="w-6 h-6 rounded-lg text-ink-3 hover:text-[var(--ah-danger)] hover:bg-[var(--ah-danger-soft)] transition-colors flex items-center justify-center"><Icon name="trash-2" className="text-[12px]" /></button>
                 </div>
               </li>
             );
@@ -555,7 +555,7 @@ function FinancialAccountsManager({ currentUser, can, showAlert, wallets }) {
     <SectionCard icon="landmark" tone="info" title="Wallet Accounts" subtitle="Accounts in each wallet" count={accounts ? accounts.length : undefined}>
       <div>
         <label className={LABEL_CLS} htmlFor="wallet">Wallet</label>
-        {walletList.length === 0 ? <div className="text-[11px] text-ink-3 py-1">No wallets available.</div> : (
+        {walletList.length === 0 ? <div className="text-[13px] text-ink-3 py-1">No wallets available.</div> : (
           <Select value={selectedWalletId} onChange={setSelectedWalletId}>
             <option value="">Select wallet</option>
             {walletList.map((w) => <option key={w.WalletID} value={String(w.WalletID)}>{w.WalletName} ({w.Currency})</option>)}
@@ -586,12 +586,12 @@ function FinancialAccountsManager({ currentUser, can, showAlert, wallets }) {
             const active = a.Status === 'Active';
             return (
               <li key={a.AccountID} className="flex items-center gap-2 px-3 py-1.5 bg-[var(--ah-surface)]">
-                <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${active ? 'bg-[var(--ah-info-soft)] text-[var(--ah-info)]' : 'bg-[var(--ah-surface-3)] text-ink-3'}`}><Icon name={a.Icon || 'landmark'} className="text-[11px]" /></span>
-                <div className="min-w-0 flex-1"><div className="text-xs font-bold text-ink truncate">{a.Name}</div><div className="text-[10px] text-ink-3 truncate">{a.AccountTypeName || a.AccountTypeID}{a.OpeningBalance ? ` • opening ${formatMoney(a.OpeningBalance, a.Currency || selectedWallet?.Currency || '')}` : ''}</div></div>
+                <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${active ? 'bg-[var(--ah-info-soft)] text-[var(--ah-info)]' : 'bg-[var(--ah-surface-3)] text-ink-3'}`}><Icon name={a.Icon || 'landmark'} className="text-[13px]" /></span>
+                <div className="min-w-0 flex-1"><div className="text-xs font-bold text-ink truncate">{a.Name}</div><div className="text-[12px] text-ink-3 truncate">{a.AccountTypeName || a.AccountTypeID}{a.OpeningBalance ? ` • opening ${formatMoney(a.OpeningBalance, a.Currency || selectedWallet?.Currency || '')}` : ''}</div></div>
                 <div className="flex items-center gap-1.5 shrink-0">
-                  {canEdit && <button type="button" disabled={pendingToggle === a.AccountID} aria-pressed={active} onClick={() => toggleStatus(a)} className={`inline-flex items-center justify-center min-w-[46px] text-[10px] font-bold px-1.5 py-0.5 rounded-md transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-60 ${active ? 'bg-[var(--ah-success-soft)] text-[var(--ah-success)]' : 'bg-[var(--ah-surface-3)] text-ink-3'}`}>{pendingToggle === a.AccountID ? <Icon name="loader-circle" className="text-[10px]" /> : (active ? 'Active' : 'Inactive')}</button>}
-                  {canEdit && <button onClick={() => { setEditing(a); setEditDraft({ name: a.Name || '', status: a.Status || 'Active' }); }} aria-label={`Edit ${a.Name}`} className="w-6 h-6 rounded-lg text-ink-3 hover:text-[var(--ah-info)] hover:bg-[var(--ah-info-soft)] transition-colors flex items-center justify-center"><Icon name="pencil" className="text-[10px]" /></button>}
-                  {canDelete && <button onClick={() => handleDelete(a)} aria-label={`Delete ${a.Name}`} className="w-6 h-6 rounded-lg text-ink-3 hover:text-[var(--ah-danger)] hover:bg-[var(--ah-danger-soft)] transition-colors flex items-center justify-center"><Icon name="trash-2" className="text-[10px]" /></button>}
+                  {canEdit && <button type="button" disabled={pendingToggle === a.AccountID} aria-pressed={active} onClick={() => toggleStatus(a)} className={`inline-flex items-center justify-center min-w-[46px] text-[12px] font-bold px-1.5 py-0.5 rounded-md transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-60 ${active ? 'bg-[var(--ah-success-soft)] text-[var(--ah-success)]' : 'bg-[var(--ah-surface-3)] text-ink-3'}`}>{pendingToggle === a.AccountID ? <Icon name="loader-circle" className="text-[12px]" /> : (active ? 'Active' : 'Inactive')}</button>}
+                  {canEdit && <button onClick={() => { setEditing(a); setEditDraft({ name: a.Name || '', status: a.Status || 'Active' }); }} aria-label={`Edit ${a.Name}`} className="w-6 h-6 rounded-lg text-ink-3 hover:text-[var(--ah-info)] hover:bg-[var(--ah-info-soft)] transition-colors flex items-center justify-center"><Icon name="pencil" className="text-[12px]" /></button>}
+                  {canDelete && <button onClick={() => handleDelete(a)} aria-label={`Delete ${a.Name}`} className="w-6 h-6 rounded-lg text-ink-3 hover:text-[var(--ah-danger)] hover:bg-[var(--ah-danger-soft)] transition-colors flex items-center justify-center"><Icon name="trash-2" className="text-[12px]" /></button>}
                 </div>
               </li>
             );
@@ -603,8 +603,8 @@ function FinancialAccountsManager({ currentUser, can, showAlert, wallets }) {
         {editDraft && (
           <div className="space-y-3">
             <div><label className={LABEL_CLS}>Name</label><input value={editDraft.name} onChange={(e) => setEditDraft({ ...editDraft, name: e.target.value })} className={INPUT_CLS} /></div>
-            <div className="rounded-xl bg-[var(--ah-surface-2)] border border-[var(--ah-border)] px-3 py-2.5 flex items-center justify-between gap-3"><span className="text-[11px] text-ink-2">Active</span><button onClick={() => setEditDraft({ ...editDraft, status: editDraft.status === 'Active' ? 'Inactive' : 'Active' })} role="switch" aria-checked={editDraft.status === 'Active'} className={`w-9 h-5 rounded-full p-0.5 transition-colors shrink-0 ${editDraft.status === 'Active' ? 'bg-[var(--ah-success)]' : 'bg-[var(--ah-border-strong)]'}`}><span className={`block w-4 h-4 rounded-full bg-[var(--ah-surface)] shadow transition-transform ${editDraft.status === 'Active' ? 'translate-x-4' : ''}`}></span></button></div>
-            <div className="text-[10px] text-ink-3">Opening balance is fixed at creation; edit name/status only.</div>
+            <div className="rounded-xl bg-[var(--ah-surface-2)] border border-[var(--ah-border)] px-3 py-2.5 flex items-center justify-between gap-3"><span className="text-[13px] text-ink-2">Active</span><button onClick={() => setEditDraft({ ...editDraft, status: editDraft.status === 'Active' ? 'Inactive' : 'Active' })} role="switch" aria-checked={editDraft.status === 'Active'} className={`w-9 h-5 rounded-full p-0.5 transition-colors shrink-0 ${editDraft.status === 'Active' ? 'bg-[var(--ah-success)]' : 'bg-[var(--ah-border-strong)]'}`}><span className={`block w-4 h-4 rounded-full bg-[var(--ah-surface)] shadow transition-transform ${editDraft.status === 'Active' ? 'translate-x-4' : ''}`}></span></button></div>
+            <div className="text-[12px] text-ink-3">Opening balance is fixed at creation; edit name/status only.</div>
             <button onClick={handleSaveEdit} disabled={savingEdit} className="btn btn-primary w-full">{savingEdit ? <Icon name="loader-circle" /> : <Icon name="check" />} Save</button>
           </div>
         )}

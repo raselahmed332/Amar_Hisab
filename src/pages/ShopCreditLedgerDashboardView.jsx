@@ -45,7 +45,7 @@ function ShopCard({ shop, onEdit, onToggle, canManage, canAddPayment, onOpen, on
           </div>
           <div className="flex-1 min-w-0">
             <div className="font-bold text-sm text-ink truncate">{shop.Name}</div>
-            <div className="flex items-center gap-1.5 text-[10px] text-ink-3 mt-0.5 min-w-0">
+            <div className="flex items-center gap-1.5 text-[12px] text-ink-3 mt-0.5 min-w-0">
               <span className="max-w-[42%] truncate">
                 <Icon name="map-pin" className="me-1" />
                 {shop.Address || "—"}
@@ -84,7 +84,7 @@ function ShopCard({ shop, onEdit, onToggle, canManage, canAddPayment, onOpen, on
                 ? { background: style.background, borderColor: `var(--ah-${tone}-border)` }
                 : { background: "var(--ah-surface-inset)", borderColor: "var(--ah-border)" }}
             >
-              <div className="text-[9px] text-ink-3">{label}</div>
+              <div className="text-[11px] text-ink-3">{label}</div>
               <div className="text-xs font-bold tnum mt-0.5" style={style ? { color: style.color } : undefined}>
                 {money(amount, shop.Currency)}
               </div>
@@ -93,19 +93,19 @@ function ShopCard({ shop, onEdit, onToggle, canManage, canAddPayment, onOpen, on
         })}
       </div>
       <div className="grid grid-cols-2 gap-2 pt-1">
-        <div className="card-inset min-w-0 p-2 text-[9px] text-ink-3">
+        <div className="card-inset min-w-0 p-2 text-[11px] text-ink-3">
           <div className="truncate"><Icon name="calendar-1" className="me-1" />সর্বশেষ বাজার</div>
           <div className="font-semibold text-ink-2 truncate mt-0.5">
             {lastMarket ? `${formatShopDate(lastMarket.Date)} · ${money(lastMarket.Total, shop.Currency)}` : "—"}
           </div>
         </div>
-        <div className="card-inset min-w-0 p-2 text-[9px] text-ink-3">
+        <div className="card-inset min-w-0 p-2 text-[11px] text-ink-3">
           <div className="truncate"><Icon name="calendar-1" className="me-1" />সর্বশেষ পেমেন্ট</div>
           <div className="font-semibold text-ink-2 truncate mt-0.5">
             {lastPayment ? `${formatShopDate(lastPayment.Date)} · ${money(lastPayment.Total, shop.Currency)}` : "—"}
           </div>
           {lastPayment?.Allocations?.length ? (
-            <div className="text-[9px] text-ink-3 truncate mt-0.5">
+            <div className="text-[11px] text-ink-3 truncate mt-0.5">
               {lastPayment.Allocations.map((allocation) => allocation.AccountName).join(", ")}
             </div>
           ) : null}
@@ -133,7 +133,7 @@ function ShopCard({ shop, onEdit, onToggle, canManage, canAddPayment, onOpen, on
         ) : null}
       </div>
       <div className="pt-1 border-t border-[var(--ah-border)]">
-        <div className="flex items-center gap-2 pt-1.5 text-[9px] text-ink-3 min-w-0">
+        <div className="flex items-center gap-2 pt-1.5 text-[11px] text-ink-3 min-w-0">
           <span className="min-w-0 truncate">
             <Icon name="user" className="me-1" />
             {shop.CreatedByName || shop.CreatedBy || "—"}
@@ -302,7 +302,7 @@ export default function ShopCreditLedgerDashboardView({ wallets, can, showAlert,
         right={
           canManageShop
             ? <Button size="sm" icon="plus" onClick={() => setModal({ type: "shop" })}>নতুন দোকান</Button>
-            : <span className="text-[10px] text-ink-3">যোগ করতে অনুমতি নেই</span>
+            : <span className="text-[12px] text-ink-3">যোগ করতে অনুমতি নেই</span>
         }
       />
             {/* Safety warning for ALL wallets, never scoped to a selected wallet. */}

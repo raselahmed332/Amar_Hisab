@@ -94,20 +94,20 @@ export default function LoanAddForm({ loan, addition, wallets, onSave, onCancel,
     <Popup open title={isEdit ? "অ্যাডিশন এডিট করুন" : "আরও টাকা যোগ করুন"} onClose={submitting ? undefined : onCancel}>
         <div className="bg-[var(--ah-surface-inset)] border border-[var(--ah-border)] rounded-xl p-3 mb-4">
           <div className="text-center text-sm font-bold text-ink mb-2">
-            {loan?.personName} <span className="text-[10px] font-semibold text-ink-3">({meta.action})</span>
+            {loan?.personName} <span className="text-[12px] font-semibold text-ink-3">({meta.action})</span>
           </div>
           <div className="grid grid-cols-3 gap-1 text-center">
             <div>
-              <div className="text-[9px] text-ink-3 font-medium">মোট হাওলাত</div>
-              <div className="text-[11px] font-bold text-ink mt-0.5">{formatMoney(total, currency)}</div>
+              <div className="text-[11px] text-ink-3 font-medium">মোট হাওলাত</div>
+              <div className="text-[13px] font-bold text-ink mt-0.5">{formatMoney(total, currency)}</div>
             </div>
             <div>
-              <div className="text-[9px] text-[var(--ah-success)] font-medium">ফেরত হয়েছে</div>
-              <div className="text-[11px] font-bold text-[var(--ah-success)] mt-0.5">{formatMoney(repaid, currency)}</div>
+              <div className="text-[11px] text-[var(--ah-success)] font-medium">ফেরত হয়েছে</div>
+              <div className="text-[13px] font-bold text-[var(--ah-success)] mt-0.5">{formatMoney(repaid, currency)}</div>
             </div>
             <div>
-              <div className="text-[9px] text-[var(--ah-warning)] font-medium">বাকি</div>
-              <div className="text-[11px] font-bold text-[var(--ah-warning)] mt-0.5">{formatMoney(remaining, currency)}</div>
+              <div className="text-[11px] text-[var(--ah-warning)] font-medium">বাকি</div>
+              <div className="text-[13px] font-bold text-[var(--ah-warning)] mt-0.5">{formatMoney(remaining, currency)}</div>
             </div>
           </div>
         </div>
@@ -118,7 +118,7 @@ export default function LoanAddForm({ loan, addition, wallets, onSave, onCancel,
               <label className="label">Wallet</label>
               <div className="w-full flex items-center justify-between border border-[var(--ah-border)] rounded-xl px-3 py-2 text-xs bg-[var(--ah-surface-2)] text-ink-3">
                 <span className="truncate">{selectedWallet ? `${selectedWallet.WalletName} (${selectedWallet.Currency})` : (loan?.walletName || walletId || "—")}</span>
-                <span className="ml-2 shrink-0 text-[9px] font-semibold uppercase tracking-wide">লক করা আছে</span>
+                <span className="ml-2 shrink-0 text-[11px] font-semibold uppercase tracking-wide">লক করা আছে</span>
               </div>
               <ErrorText msg={errors.wallet} />
             </div>
@@ -143,7 +143,7 @@ export default function LoanAddForm({ loan, addition, wallets, onSave, onCancel,
 
           <div className="bg-[var(--ah-surface-2)] border border-[var(--ah-border)] rounded-xl px-3 py-2 flex items-center justify-between">
             <span className="text-xs font-semibold text-ink-3">Currency</span>
-            <span className="text-xs font-bold text-ink">{currency} <span className="text-[10px] font-medium text-ink-3">(Auto)</span></span>
+            <span className="text-xs font-bold text-ink">{currency} <span className="text-[12px] font-medium text-ink-3">(Auto)</span></span>
           </div>
 
           <div>
@@ -152,7 +152,7 @@ export default function LoanAddForm({ loan, addition, wallets, onSave, onCancel,
           </div>
 
           {entered > 0 && (
-            <div className="bg-[var(--ah-success-soft)] border border-[var(--ah-success-soft)] dark:border-[var(--ah-success-soft)] rounded-xl px-3 py-2.5 text-[11px] space-y-1">
+            <div className="bg-[var(--ah-success-soft)] border border-[var(--ah-success-soft)] dark:border-[var(--ah-success-soft)] rounded-xl px-3 py-2.5 text-[13px] space-y-1">
               <div className="flex justify-between">
                 <span className="text-[var(--ah-success)] font-medium">{isEdit ? "নতুন অ্যাডিশন পরিমাণ" : "নতুন যোগ হচ্ছে"}</span>
                 <span className="font-bold text-[var(--ah-success)]">{formatMoney(entered, currency)}</span>

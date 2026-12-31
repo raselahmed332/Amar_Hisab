@@ -86,7 +86,7 @@ export default function PdfPagePreview({ urls, filename, className = "" }) {
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10px] text-ink-3">
+        <span className="text-[12px] text-ink-3">
           <Icon name="search" className="me-1" />দুই আঙুলে জুম করুন
         </span>
         <div className="flex items-center gap-1">
@@ -97,11 +97,11 @@ export default function PdfPagePreview({ urls, filename, className = "" }) {
             disabled={scale <= MIN_SCALE}
             onClick={() => applyScale(scale - STEP)}
           >
-            <Icon name="minus" className="text-[11px]" />
+            <Icon name="minus" className="text-[13px]" />
           </button>
           <button
             type="button"
-            className="text-[10px] font-bold tnum text-ink-2 min-w-[42px] text-center"
+            className="text-[12px] font-bold tnum text-ink-2 min-w-[42px] text-center"
             aria-label="Reset zoom"
             onClick={() => applyScale(1)}
           >
@@ -114,7 +114,7 @@ export default function PdfPagePreview({ urls, filename, className = "" }) {
             disabled={scale >= MAX_SCALE}
             onClick={() => applyScale(scale + STEP)}
           >
-            <Icon name="plus" className="text-[11px]" />
+            <Icon name="plus" className="text-[13px]" />
           </button>
         </div>
       </div>
@@ -127,7 +127,7 @@ export default function PdfPagePreview({ urls, filename, className = "" }) {
         <div style={{ width: `${scale * 100}%`, maxWidth: scale > 1 ? "none" : "100%" }}>
           {urls.map((url, index) => (
             <div key={url} className="bg-white">
-              {index > 0 ? <p className="px-3 py-1 text-center text-[10px] text-ink-3">Page {index + 1}</p> : null}
+              {index > 0 ? <p className="px-3 py-1 text-center text-[12px] text-ink-3">Page {index + 1}</p> : null}
               <img
                 src={url}
                 alt={`${filename} page ${index + 1}`}

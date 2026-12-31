@@ -40,7 +40,7 @@ export default function Popup({ open, title, onClose, children, maxWidth = "max-
             borderBottom: "1px solid var(--ah-border)",
           }}
         >
-          <h3 className="font-bold text-[15px]" style={{ color: "var(--ah-text)" }}>
+          <h3 className="font-bold text-[17px]" style={{ color: "var(--ah-text)" }}>
             {title}
           </h3>
           {!hideClose && (

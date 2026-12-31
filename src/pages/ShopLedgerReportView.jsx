@@ -38,11 +38,11 @@ function SummaryBox({ label, value, hint, tone }) {
         borderColor: border,
       }}
     >
-      <div className="text-[10px] font-semibold text-ink-3">{label}</div>
+      <div className="text-[12px] font-semibold text-ink-3">{label}</div>
       <div className="text-sm font-bold tnum mt-1 break-words" style={colors ? { color: colors.color } : undefined}>
         {value}
       </div>
-      {hint ? <div className="text-[9px] text-ink-3 mt-1">{hint}</div> : null}
+      {hint ? <div className="text-[11px] text-ink-3 mt-1">{hint}</div> : null}
     </div>
   );
 }
@@ -56,7 +56,7 @@ function ReportHeader({ shop, shopId, month }) {
         </div>
         <div className="min-w-0">
           <div className="text-sm font-bold text-ink break-words">{shop?.Name || shopId}</div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-ink-2">
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-ink-2">
             <span className="inline-flex min-w-0 items-center gap-1">
               <Icon name="map-pin" className="shrink-0" />
               <span className="break-words">{shop?.Address || "ঠিকানা নেই"}</span>
@@ -68,14 +68,14 @@ function ReportHeader({ shop, shopId, month }) {
               </span>
             ) : null}
           </div>
-          <div className="text-[10px] text-ink-3 mt-1">
+          <div className="text-[12px] text-ink-3 mt-1">
             <Icon name="wallet" className="me-1" />
             {shop?.WalletName || shop?.WalletID || "Wallet"} · {shop?.Currency || ""}
           </div>
         </div>
       </div>
       <div className="text-right shrink-0">
-        <div className="text-[9px] font-semibold text-ink-3">মাসিক রিপোর্ট</div>
+        <div className="text-[11px] font-semibold text-ink-3">মাসিক রিপোর্ট</div>
         <div className="text-xs font-bold text-brand mt-0.5">{monthLabel(month)}</div>
       </div>
     </div>
@@ -87,7 +87,7 @@ function MarketRow({ market, currency }) {
     <div className="p-2.5 flex items-start justify-between gap-3 border-b border-[var(--ah-border)] last:border-b-0">
       <div className="min-w-0">
         <div className="text-xs font-bold text-ink">{formatShopDate(market.Date)}</div>
-        <div className="text-[10px] text-ink-3 mt-0.5 break-words">{productSummary(market.Products)}</div>
+        <div className="text-[12px] text-ink-3 mt-0.5 break-words">{productSummary(market.Products)}</div>
       </div>
       <div className="text-xs font-bold tnum text-brand shrink-0">{money(market.Total, currency)}</div>
     </div>
@@ -100,7 +100,7 @@ function PaymentRow({ payment, currency }) {
     <div className="p-2.5 flex items-start justify-between gap-3 border-b border-[var(--ah-border)] last:border-b-0">
       <div className="min-w-0">
         <div className="text-xs font-bold text-ink">{formatShopDate(payment.Date)}</div>
-        <div className="text-[10px] text-ink-3 mt-0.5 break-words">
+        <div className="text-[12px] text-ink-3 mt-0.5 break-words">
           {allocations.length
             ? allocations.map((allocation) => allocation.AccountName || allocation.AccountID).join(", ")
             : "Account তথ্য নেই"}
@@ -262,7 +262,7 @@ export default function ShopLedgerReportView({ shopId, can, showAlert, onBack })
             onClick={() => setMonth((value) => shiftMonth(value, -1))}
           />
           <div className="flex-1 min-w-0">
-            <div className="text-[9px] font-semibold text-ink-3 text-center">রিপোর্টের মাস</div>
+            <div className="text-[11px] font-semibold text-ink-3 text-center">রিপোর্টের মাস</div>
             <InputMonth value={month} onChange={setMonth} disabled={pdfBusy} />
           </div>
           <Button
@@ -300,16 +300,16 @@ export default function ShopLedgerReportView({ shopId, can, showAlert, onBack })
               <SummaryBox label="এই মাসের পেমেন্ট" value={money(report.TotalPayments, currency)} tone="success" />
             </div>
             <div className="flex items-center justify-between gap-2 mt-3 rounded-lg px-3 py-2" style={toneStyle("brand")}>
-              <span className="text-[10px] font-semibold">মাস শেষে বাকি</span>
+              <span className="text-[12px] font-semibold">মাস শেষে বাকি</span>
               <span className="text-sm font-bold tnum">{money(report.EndingOutstanding, currency)}</span>
             </div>
             <div className="grid grid-cols-2 gap-2 mt-2 text-center">
               <div className="card-inset p-2">
-                <div className="text-[9px] text-ink-3">বাজার রেকর্ড</div>
+                <div className="text-[11px] text-ink-3">বাজার রেকর্ড</div>
                 <div className="text-xs font-bold text-ink mt-0.5">{markets.length} টি</div>
               </div>
               <div className="card-inset p-2">
-                <div className="text-[9px] text-ink-3">পেমেন্ট রেকর্ড</div>
+                <div className="text-[11px] text-ink-3">পেমেন্ট রেকর্ড</div>
                 <div className="text-xs font-bold text-ink mt-0.5">{payments.length} টি</div>
               </div>
             </div>
@@ -347,7 +347,7 @@ export default function ShopLedgerReportView({ shopId, can, showAlert, onBack })
             )}
           </SectionCard>
 
-          <div className="text-center text-[9px] text-ink-3">
+          <div className="text-center text-[11px] text-ink-3">
             {shop?.Name || shopId} · {monthLabel(month)} · Amar Hisab
           </div>
         </div>

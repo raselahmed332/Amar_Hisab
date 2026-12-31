@@ -63,8 +63,8 @@ function StatusBadge({ status }) {
 function Tile({ label, value, tone }) {
   return (
     <div className="card card-inset p-2.5">
-      <div className="text-[9px] uppercase tracking-wide text-ink-3">{label}</div>
-      <div className={`text-[13px] font-bold mt-0.5 tnum ${tone || "text-ink"}`}>{value}</div>
+      <div className="text-[11px] uppercase tracking-wide text-ink-3">{label}</div>
+      <div className={`text-[15px] font-bold mt-0.5 tnum ${tone || "text-ink"}`}>{value}</div>
     </div>
   );
 }
@@ -576,7 +576,7 @@ function GroupSection({ plan, details, money, canManage, canTxn, canAddMember, c
         <Tile label="বাকি রাউন্ড" value={String(cycle.remainingRounds)} />
         <Tile label="চলমান রাউন্ডে জমা" value={money(cycle.runningCollected)} />
       </div>
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-ink-3">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-3">
         <span>কিস্তি: <b className="text-ink">{money(group.Contribution)}</b></span>
         <span>রাউন্ড: <b className="text-ink">{group.Rounds}</b></span>
         <span>সদস্য: <b className="text-ink">{group.MemberCount}</b></span>
@@ -625,7 +625,7 @@ function GroupSection({ plan, details, money, canManage, canTxn, canAddMember, c
             {canManage && !closed && orderedMembers.length > 0 && !orderedMembers.some((m) => m.IsSelf) && (
               <div className="card card-warning p-2.5 mb-2 flex items-start gap-2">
                 <Icon name="info" className="mt-0.5 text-warning" />
-                <span className="text-[11px] text-ink-2">
+                <span className="text-[13px] text-ink-2">
                   তালিকা থেকে একজন সদস্যকে <b>আমি</b> হিসেবে চিহ্নিত করুন। শুধু চিহ্নিত সদস্যের কিস্তি
                   আপনার Wallet থেকে কাটবে এবং তার পেআউট Wallet-এ যোগ হবে।
                 </span>
@@ -638,7 +638,7 @@ function GroupSection({ plan, details, money, canManage, canTxn, canAddMember, c
                 {orderedMembers.map((m, idx) => (
                   <li key={m.MemberID} className="py-2 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="w-6 h-6 rounded-full bg-[var(--ah-surface-3)] text-ink-2 text-[10px] font-bold flex items-center justify-center shrink-0">
+                      <span className="w-6 h-6 rounded-full bg-[var(--ah-surface-3)] text-ink-2 text-[12px] font-bold flex items-center justify-center shrink-0">
                         {idx + 1}
                       </span>
                       <span className="text-xs font-semibold text-ink truncate">
@@ -656,7 +656,7 @@ function GroupSection({ plan, details, money, canManage, canTxn, canAddMember, c
                         <button
                           onClick={() => onToggleSelf(m)}
                           title="আমার অ্যাকাউন্ট হিসেবে চিহ্নিত করুন"
-                          className={`h-6 px-1.5 rounded border text-[9px] font-bold ${
+                          className={`h-6 px-1.5 rounded border text-[11px] font-bold ${
                             m.IsSelf
                               ? "border-[var(--ah-info)] text-[var(--ah-info)] bg-[var(--ah-info-soft)]"
                               : "border-[var(--ah-border)] text-ink-3"
@@ -708,13 +708,13 @@ function GroupSection({ plan, details, money, canManage, canTxn, canAddMember, c
             <div className="min-w-0">
               <h3 className="section-title">রাউন্ড {cycle.runningRoundNumber}</h3>
               {cycle.runningRound?.CollectionDate ? (
-                <div className="text-[10px] text-ink-3">
+                <div className="text-[12px] text-ink-3">
                   সংগ্রহ: {fmtDate(cycle.runningRound.CollectionDate)}
                 </div>
               ) : null}
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] text-ink-3 tnum">
+              <span className="text-[12px] text-ink-3 tnum">
                 {money(cycle.runningCollected)} / {money(cycle.runningExpected)}
               </span>
               <StatusBadge status={cycle.runningRound?.Status || "OPEN"} />
@@ -731,7 +731,7 @@ function GroupSection({ plan, details, money, canManage, canTxn, canAddMember, c
                     {row.IsSelf && <Badge tone="info">আমি</Badge>}
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-[10px] text-ink-3 tnum">
+                    <span className="text-[12px] text-ink-3 tnum">
                       {money(row.PaidAmount)} / {money(row.RequiredAmount)}
                     </span>
                     <StatusBadge status={row.Status} />
@@ -782,11 +782,11 @@ function GroupSection({ plan, details, money, canManage, canTxn, canAddMember, c
                 >
                   <div className="min-w-0">
                     <div className="text-xs font-bold text-ink">রাউন্ড {roundNumber}</div>
-                    <div className="text-[10px] text-ink-3 truncate">
+                    <div className="text-[12px] text-ink-3 truncate">
                       গ্রহণ: {recipient}{Number(round.PayoutAmount) > 0 ? ` · ${money(round.PayoutAmount)}` : ""}
                     </div>
                     {round.CollectionDate || round.PayoutDate ? (
-                      <div className="text-[10px] text-ink-3 truncate">
+                      <div className="text-[12px] text-ink-3 truncate">
                         {round.CollectionDate ? `সংগ্রহ: ${fmtDate(round.CollectionDate)}` : ""}
                         {round.CollectionDate && round.PayoutDate ? " · " : ""}
                         {round.PayoutDate ? `পেআউট: ${fmtDate(round.PayoutDate)}` : ""}
@@ -794,17 +794,17 @@ function GroupSection({ plan, details, money, canManage, canTxn, canAddMember, c
                     ) : null}
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-[10px] text-ink-3 tnum">
+                    <span className="text-[12px] text-ink-3 tnum">
                       {money(round.CollectedAmount)} / {money(round.ExpectedAmount || cycle.perRoundTotal)}
                     </span>
                     <Badge tone="success" icon="check">পরিশোধিত</Badge>
-                    <Icon name={isExpanded ? "chevron-up" : "chevron-down"} className="text-[11px] text-ink-3" />
+                    <Icon name={isExpanded ? "chevron-up" : "chevron-down"} className="text-[13px] text-ink-3" />
                   </div>
                 </button>
                 {isExpanded && (
                   <ul className="divide-y divide-[var(--ah-border)] mt-2">
                     {rows.map((row) => (
-                      <li key={row.MemberID} className="py-1.5 flex items-center justify-between gap-2 text-[11px]">
+                      <li key={row.MemberID} className="py-1.5 flex items-center justify-between gap-2 text-[13px]">
                         <span className="font-semibold text-ink truncate">
                           {row.MemberName}{row.IsSelf ? " (আমি)" : ""}
                         </span>
@@ -839,14 +839,14 @@ function FixedSection({ plan, details, money, canManage, canTxn, closed, onGener
         <Tile label="পরিশোধিত" value={money(summary.Paid)} tone="text-success" />
         <Tile label="বাকি" value={money(summary.Balance)} tone="text-danger" />
       </div>
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-ink-3">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-3">
         <span>কিস্তি: <b className="text-ink">{money(fixed.Amount)}</b></span>
         <span>মেয়াদ: <b className="text-ink">{fixed.DurationMonths} মাস</b></span>
         {fixed.DueDay ? <span>কিস্তির দিন: <b className="text-ink">{fixed.DueDay}</b></span> : null}
       </div>
 
       {fixed.ClosedDate && (
-        <div className="card card-inset p-3 text-[11px] text-ink-2">
+        <div className="card card-inset p-3 text-[13px] text-ink-2">
           <div>বন্ধের তারিখ: <b>{fmtDate(fixed.ClosedDate)}</b></div>
           {Number(fixed.ClosureAmount) > 0 && <div>ফেরত/উত্তোলন: <b>{money(fixed.ClosureAmount)}</b></div>}
           {fixed.ClosureNote && <div>নোট: {fixed.ClosureNote}</div>}
@@ -881,7 +881,7 @@ function FixedSection({ plan, details, money, canManage, canTxn, closed, onGener
             {[...installments].sort((a, b) => Number(a.InstallmentNo) - Number(b.InstallmentNo)).map((it) => {
               const remaining = Math.max(0, (Number(it.RequiredAmount) || 0) - (Number(it.ActualAmount) || 0));
               return (
-                <div key={it.InstallmentID} className="flex items-center justify-between gap-2 text-[11px] py-1.5 border-b border-[var(--ah-border)] last:border-0">
+                <div key={it.InstallmentID} className="flex items-center justify-between gap-2 text-[13px] py-1.5 border-b border-[var(--ah-border)] last:border-0">
                   <div className="min-w-0">
                     <span className="font-semibold text-ink">কিস্তি {it.InstallmentNo}</span>
                     {it.DueDate && <span className="text-ink-3"> • {fmtDate(it.DueDate)}</span>}
@@ -948,7 +948,7 @@ function FlexSection({ plan, details, money, canTxn, canManage, canManageTxn, cl
         ) : (
           <div className="space-y-1.5">
             {txns.map((t) => (
-              <div key={t._kind + t._id} className="flex items-center justify-between gap-2 text-[11px] py-1.5 border-b border-[var(--ah-border)] last:border-0">
+              <div key={t._kind + t._id} className="flex items-center justify-between gap-2 text-[13px] py-1.5 border-b border-[var(--ah-border)] last:border-0">
                 <div className="flex items-center gap-2 min-w-0">
                   <span
                     className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
@@ -957,7 +957,7 @@ function FlexSection({ plan, details, money, canTxn, canManage, canManageTxn, cl
                         : "bg-[var(--ah-warning-soft)] text-[var(--ah-warning)]"
                     }`}
                   >
-                    <Icon name={t._kind === "deposit" ? "arrow-down" : "arrow-up"} className="text-[9px]" />
+                    <Icon name={t._kind === "deposit" ? "arrow-down" : "arrow-up"} className="text-[11px]" />
                   </span>
                   <div className="min-w-0">
                     <div className="font-semibold text-ink">{t._kind === "deposit" ? "জমা" : "উত্তোলন"}</div>
@@ -1057,7 +1057,7 @@ function ModalPopup({ modal, form, set, busy, currency, walletId, plan, members,
             <Field label="নোট (ঐচ্ছিক)">
               <input type="text" value={form.planNote || ""} onChange={(e) => set({ planNote: e.target.value })} className="input" />
             </Field>
-            <div className="text-[10px] text-ink-3">লেনদেন শুরু হয়ে গেলে কাঠামোগত ক্ষেত্র (পরিমাণ/মেয়াদ) সার্ভার পরিবর্তন করবে না; নাম ও নোট সবসময় সম্পাদনা করা যায়।</div>
+            <div className="text-[12px] text-ink-3">লেনদেন শুরু হয়ে গেলে কাঠামোগত ক্ষেত্র (পরিমাণ/মেয়াদ) সার্ভার পরিবর্তন করবে না; নাম ও নোট সবসময় সম্পাদনা করা যায়।</div>
           </>
         )}
 
@@ -1091,7 +1091,7 @@ function ModalPopup({ modal, form, set, busy, currency, walletId, plan, members,
                 className="input bg-[var(--ah-surface-2)] text-ink-3"
               />
             </Field>
-            <div className={`text-[10px] rounded-xl p-2 ${selectedMember?.IsSelf ? "bg-[var(--ah-danger-soft)] text-[var(--ah-danger)]" : "bg-[var(--ah-surface-inset)] text-ink-2"}`}>
+            <div className={`text-[12px] rounded-xl p-2 ${selectedMember?.IsSelf ? "bg-[var(--ah-danger-soft)] text-[var(--ah-danger)]" : "bg-[var(--ah-surface-inset)] text-ink-2"}`}>
               {selectedMember?.IsSelf ? "এই সদস্য 'আমি' — Wallet থেকে টাকা কাটা হবে।" : "এই সদস্য 'আমি' নয় — শুধু রেকর্ড হবে, Wallet থেকে টাকা কাটা হবে না।"}
             </div>
           </>
@@ -1114,7 +1114,7 @@ function ModalPopup({ modal, form, set, busy, currency, walletId, plan, members,
                 {availableRecipients.map((m) => <option key={m.MemberID} value={m.MemberID}>{m.MemberName}</option>)}
               </Select>
             </Field>
-            <div className={`text-[10px] rounded-xl p-2 ${selectedRecipient?.IsSelf ? "bg-[var(--ah-success-soft)] text-[var(--ah-success)]" : "bg-[var(--ah-surface-inset)] text-ink-2"}`}>
+            <div className={`text-[12px] rounded-xl p-2 ${selectedRecipient?.IsSelf ? "bg-[var(--ah-success-soft)] text-[var(--ah-success)]" : "bg-[var(--ah-surface-inset)] text-ink-2"}`}>
               {selectedRecipient?.IsSelf ? "গ্রহণকারী 'আমি' — টাকা Wallet-এ যোগ হবে।" : "গ্রহণকারী 'আমি' নয় — Wallet-এ টাকা যোগ হবে না, শুধু রেকর্ড হবে।"}
             </div>
           </>
@@ -1180,7 +1180,7 @@ function ModalPopup({ modal, form, set, busy, currency, walletId, plan, members,
 
         {kind === "close-flex" && (
           <>
-            <div className="text-[11px] rounded-xl bg-[var(--ah-warning-soft)] text-[var(--ah-warning)] p-2.5">
+            <div className="text-[13px] rounded-xl bg-[var(--ah-warning-soft)] text-[var(--ah-warning)] p-2.5">
               বন্ধ করলে অবশিষ্ট সঞ্চয় ব্যালেন্স ({money(plan?.Summary?.Balance || 0)}) ওয়ালেটে ফেরত যাবে।
             </div>
             <Field label="বন্ধের তারিখ">

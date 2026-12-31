@@ -27,7 +27,7 @@ function StepIndicator({ step }) {
               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-colors ${done ? "bg-[var(--ah-brand)] border-[var(--ah-brand)] text-white" : active ? "bg-[var(--ah-brand)] border-[var(--ah-brand)] text-white shadow-md" : "bg-[var(--ah-surface)] border-[var(--ah-border-strong)] text-ink-3"}`}>
                 {done ? <Icon name="check" /> : n}
               </div>
-              <span className={`mt-1 text-[9px] font-semibold whitespace-nowrap ${active ? "text-[var(--ah-success)]" : "text-ink-3"}`}>{label}</span>
+              <span className={`mt-1 text-[11px] font-semibold whitespace-nowrap ${active ? "text-[var(--ah-success)]" : "text-ink-3"}`}>{label}</span>
             </div>
             {n < 3 && <div className={`flex-1 h-0.5 mx-1.5 -mt-4 rounded ${done ? "bg-[var(--ah-success)]" : "bg-[var(--ah-surface-3)]"}`}></div>}
           </div>
@@ -271,7 +271,7 @@ export default function LoanForm({ can, wallets, loans, loan, currentUser, onSav
             <div className="w-10 h-10 rounded-full bg-[var(--ah-brand)] text-white flex items-center justify-center text-base font-bold">{String(l?.personName || "?").charAt(0).toUpperCase()}</div>
             <div>
               <div className="font-bold text-ink">{l?.personName}</div>
-              <div className="text-[10px] text-ink-3"><Icon name="phone" className="me-1" />{l?.phone}</div>
+              <div className="text-[12px] text-ink-3"><Icon name="phone" className="me-1" />{l?.phone}</div>
             </div>
           </div>
           <div className="space-y-1.5">
@@ -314,7 +314,7 @@ export default function LoanForm({ can, wallets, loans, loan, currentUser, onSav
             <div className="w-10 h-10 rounded-full bg-[var(--ah-brand)] text-white flex items-center justify-center text-base font-bold">{String(l?.personName || "?").charAt(0).toUpperCase()}</div>
             <div>
               <div className="font-bold text-ink">{l?.personName}</div>
-              <div className="text-[10px] text-ink-3"><Icon name="phone" className="me-1" />{l?.phone}</div>
+              <div className="text-[12px] text-ink-3"><Icon name="phone" className="me-1" />{l?.phone}</div>
             </div>
           </div>
           <div className="space-y-1.5">
@@ -353,7 +353,7 @@ export default function LoanForm({ can, wallets, loans, loan, currentUser, onSav
                 <label className="label.5">হাওলাতের ধরন</label>
                 <div className="rounded-xl border border-[var(--ah-border)] bg-[var(--ah-surface-2)] px-3 py-2.5 text-xs text-ink">
                   <Icon name={type === "given" ? "hand-coins" : "badge-dollar-sign"} className={`${type === "given" ? "text-[var(--ah-danger)]" : "text-[var(--ah-success)]"} me-2`} />
-                  {meta.action} <span className="text-[10px] text-ink-3">(এডিটে পরিবর্তন করা যাবে না)</span>
+                  {meta.action} <span className="text-[12px] text-ink-3">(এডিটে পরিবর্তন করা যাবে না)</span>
                 </div>
               </div>
             ) : (
@@ -363,12 +363,12 @@ export default function LoanForm({ can, wallets, loans, loan, currentUser, onSav
                 <button type="button" onClick={() => setType("given")} className={`rounded-xl border p-3 text-left transition-all ${type === "given" ? "border-emerald-500 bg-[var(--ah-success-soft)] ring-2 ring-emerald-500/30" : "border-[var(--ah-border)] bg-[var(--ah-surface)]"}`}>
                   <div className="w-8 h-8 rounded-lg bg-[var(--ah-danger-soft)] text-[var(--ah-danger)] flex items-center justify-center text-sm"><Icon name="hand-coins" /></div>
                   <div className="text-xs font-bold text-ink mt-2">হাওলাত দিলাম</div>
-                  <div className="text-[10px] text-ink-3 mt-0.5">অন্যকে টাকা দিয়েছি</div>
+                  <div className="text-[12px] text-ink-3 mt-0.5">অন্যকে টাকা দিয়েছি</div>
                 </button>
                 <button type="button" onClick={() => setType("taken")} className={`rounded-xl border p-3 text-left transition-all ${type === "taken" ? "border-emerald-500 bg-[var(--ah-success-soft)] ring-2 ring-emerald-500/30" : "border-[var(--ah-border)] bg-[var(--ah-surface)]"}`}>
                   <div className="w-8 h-8 rounded-lg bg-[var(--ah-success-soft)] text-[var(--ah-success)] flex items-center justify-center text-sm"><Icon name="badge-dollar-sign" /></div>
                   <div className="text-xs font-bold text-ink mt-2">হাওলাত নিলাম</div>
-                  <div className="text-[10px] text-ink-3 mt-0.5">অন্য কাছ থেকে টাকা নিয়েছি</div>
+                  <div className="text-[12px] text-ink-3 mt-0.5">অন্য কাছ থেকে টাকা নিয়েছি</div>
                 </button>
               </div>
             </div>
@@ -382,7 +382,7 @@ export default function LoanForm({ can, wallets, loans, loan, currentUser, onSav
               <div className="flex flex-wrap gap-1.5">
                 {suggestions.map((p, i) => (
                   <button key={i} type="button" onClick={() => { setPersonName(p.personName); setPhone(p.phone || ""); setPersonId(p.personId || ""); }}
-                    className="text-[10px] font-semibold bg-[var(--ah-surface-3)] text-ink-2 px-2 py-1 rounded-full">
+                    className="text-[12px] font-semibold bg-[var(--ah-surface-3)] text-ink-2 px-2 py-1 rounded-full">
                     {p.personName} {p.phone && <span className="text-ink-3">• {p.phone}</span>}
                   </button>
                 ))}
@@ -420,7 +420,7 @@ export default function LoanForm({ can, wallets, loans, loan, currentUser, onSav
 
             <div className="bg-[var(--ah-surface-2)] border border-[var(--ah-border)] rounded-xl px-3 py-2 flex items-center justify-between">
               <span className="text-xs font-semibold text-ink-3">Currency</span>
-              <span className="text-xs font-bold text-ink">{currency || "—"} <span className="text-[10px] font-medium text-ink-3">(Auto)</span></span>
+              <span className="text-xs font-bold text-ink">{currency || "—"} <span className="text-[12px] font-medium text-ink-3">(Auto)</span></span>
             </div>
 
             <Field label="ডিউ তারিখ (ঐচ্ছিক)" error={errors.dueDate}>
@@ -444,7 +444,7 @@ export default function LoanForm({ can, wallets, loans, loan, currentUser, onSav
               <div className="w-9 h-9 rounded-full bg-[var(--ah-brand)] text-white flex items-center justify-center text-sm font-bold">{String(personName || "?").charAt(0).toUpperCase()}</div>
               <div>
                 <div className="font-bold text-ink">{personName}</div>
-                <div className="text-[10px] text-ink-3"><Icon name="phone" className="me-1" />{phone}</div>
+                <div className="text-[12px] text-ink-3"><Icon name="phone" className="me-1" />{phone}</div>
               </div>
             </div>
             <div className="border-t border-[var(--ah-border)] pt-2 space-y-1.5">
@@ -492,12 +492,12 @@ export default function LoanForm({ can, wallets, loans, loan, currentUser, onSav
             <div className="space-y-2">
               <button type="button" onClick={() => { setShowActiveWarning(false); doCreate(true); }} className="w-full text-left bg-[var(--ah-surface)] border border-[var(--ah-border-strong)] rounded-xl p-3 active:scale-95 transition-transform">
                 <div className="text-sm font-bold text-ink"><Icon name="file-plus-2" className="text-[var(--ah-success)] me-2" />নতুন আলাদা লোন তৈরি করুন</div>
-                <div className="text-[11px] text-ink-3 mt-0.5">নতুন হাওলাত হিসাবে আলাদাভাবে সংরক্ষণ হবে।</div>
+                <div className="text-[13px] text-ink-3 mt-0.5">নতুন হাওলাত হিসাবে আলাদাভাবে সংরক্ষণ হবে।</div>
               </button>
               <button type="button" onClick={chooseAddToExisting} disabled={compatibleActiveLoans.length === 0}
                 className={`w-full text-left rounded-xl p-3 active:scale-95 transition-transform ${compatibleActiveLoans.length === 0 ? "bg-[var(--ah-surface-2)] border border-[var(--ah-border)] opacity-60" : "bg-[var(--ah-success-soft)] border border-emerald-300 dark:border-[var(--ah-success-soft)]"}`}>
                 <div className="text-sm font-bold text-ink"><Icon name="circle-plus" className={`${compatibleActiveLoans.length === 0 ? "text-ink-3" : "text-[var(--ah-success)]"} me-2`} />সক্রিয় লোনের সাথে যোগ করুন</div>
-                <div className="text-[11px] text-ink-3 mt-0.5">
+                <div className="text-[13px] text-ink-3 mt-0.5">
                   {compatibleActiveLoans.length === 0
                     ? "এই ধরন/কারেন্সির সাথে মেলে এমন সক্রিয় লোন নেই — শুধু নতুন লোন তৈরি করা যাবে।"
                     : "নতুন টাকা ওই লোনের হিসাবের সাথে যোগ হবে।"}
@@ -506,12 +506,12 @@ export default function LoanForm({ can, wallets, loans, loan, currentUser, onSav
             </div>
 
             <div className="border-t border-[var(--ah-border)] mt-4 pt-3 space-y-2">
-              <div className="text-[10px] font-bold text-ink-3 uppercase">সক্রিয় হাওলাত</div>
+              <div className="text-[12px] font-bold text-ink-3 uppercase">সক্রিয় হাওলাত</div>
               {serverActive.map((al, i) => (
                 <div key={al.id} className="flex items-center justify-between bg-[var(--ah-surface-inset)] border border-[var(--ah-border)] rounded-xl px-3 py-2">
                   <div className="flex items-center gap-2">
-                    <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${String(al.type) === "given" ? "bg-[var(--ah-danger-soft)] text-[var(--ah-danger)]" : "bg-[var(--ah-success-soft)] text-[var(--ah-success)]"}`}>{i + 1}</span>
-                    <span className="text-xs font-semibold text-ink">{loanTypeMeta(al.type).action} <span className="text-[10px] font-medium text-ink-3">{al.currency}</span></span>
+                    <span className={`text-[13px] font-bold px-2 py-0.5 rounded-full ${String(al.type) === "given" ? "bg-[var(--ah-danger-soft)] text-[var(--ah-danger)]" : "bg-[var(--ah-success-soft)] text-[var(--ah-success)]"}`}>{i + 1}</span>
+                    <span className="text-xs font-semibold text-ink">{loanTypeMeta(al.type).action} <span className="text-[12px] font-medium text-ink-3">{al.currency}</span></span>
                   </div>
                   <span className="text-xs font-bold text-[var(--ah-warning)]">{formatMoney(remainingOf(al), al.currency)} বাকি</span>
                 </div>
@@ -551,15 +551,15 @@ export default function LoanForm({ can, wallets, loans, loan, currentUser, onSav
           <div className="absolute inset-0 bg-black/50" onClick={() => setShowLoanPicker(false)}></div>
           <div className="relative bg-[var(--ah-surface)] w-full max-w-[480px] rounded-t-2xl p-4 pb-8 shadow-2xl max-h-[75vh] overflow-y-auto">
             <div className="text-xs font-bold text-ink mb-1">কোন লোনে যোগ করবেন?</div>
-            <p className="text-[11px] text-ink-3 mb-3">নিচের যেকোনো একটি সক্রিয় লোন নির্বাচন করুন।</p>
+            <p className="text-[13px] text-ink-3 mb-3">নিচের যেকোনো একটি সক্রিয় লোন নির্বাচন করুন।</p>
             <div className="space-y-2">
               {compatibleActiveLoans.map((al) => (
                 <button key={al.id} type="button" onClick={() => { setShowLoanPicker(false); openAddFlow(al); }} className="w-full text-left bg-[var(--ah-surface-inset)] border border-[var(--ah-border)] rounded-xl p-3 active:scale-95 transition-transform">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-ink">{loanTypeMeta(al.type).action}</span>
-                    <span className="text-[11px] font-bold text-[var(--ah-warning)]">{formatMoney(remainingOf(al), al.currency)} বাকি</span>
+                    <span className="text-[13px] font-bold text-[var(--ah-warning)]">{formatMoney(remainingOf(al), al.currency)} বাকি</span>
                   </div>
-                  <div className="text-[10px] text-ink-3 mt-1">
+                  <div className="text-[12px] text-ink-3 mt-1">
                     মোট: {formatMoney(totalAmountOf(al), al.currency)} • ফেরত: {formatMoney(al.repaid, al.currency)}
                   </div>
                 </button>

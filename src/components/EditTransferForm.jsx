@@ -106,7 +106,7 @@ export default function EditTransferForm({ transaction, currentUser, onSave, onC
             <label className="label">Amount</label>
             <div className="relative flex items-center">
               <input type="number" step={amountInputProps(pair.out.currency).step} value={fromAmount} onChange={(e) => { setFromAmount(e.target.value); if (sameCurrency) setToAmount(e.target.value); }} placeholder={amountInputProps(pair.out.currency).placeholder} className="input pr-12 py-1.5 text-xs font-semibold" required />
-              <span className="absolute right-2 text-[10px] font-bold text-ink-3">{pair.out.currency}</span>
+              <span className="absolute right-2 text-[12px] font-bold text-ink-3">{pair.out.currency}</span>
             </div>
           </div>
         </div>
@@ -124,19 +124,19 @@ export default function EditTransferForm({ transaction, currentUser, onSave, onC
             <label className="label">Amount Received</label>
             <div className="relative flex items-center">
               <input type="number" step={amountInputProps(pair.in.currency).step} value={toAmount} onChange={(e) => setToAmount(e.target.value)} placeholder={amountInputProps(pair.in.currency).placeholder} className="input pr-12 py-1.5 text-xs font-semibold" required />
-              <span className="absolute right-2 text-[10px] font-bold text-ink-3">{pair.in.currency}</span>
+              <span className="absolute right-2 text-[12px] font-bold text-ink-3">{pair.in.currency}</span>
             </div>
           </div>
         </div>
 
         {!sameCurrency && (
-          <div className="card-warning p-2.5 text-[11px] text-[var(--ah-warning)]">
+          <div className="card-warning p-2.5 text-[13px] text-[var(--ah-warning)]">
             <Icon name="triangle-alert" className="me-1" />
             ভিন্ন কারেন্সি — উভয় পরিমাণ আলাদাভাবে সঠিকভাবে দিন।
           </div>
         )}
 
-        <div className="text-[10px] text-ink-3 px-1">
+        <div className="text-[12px] text-ink-3 px-1">
           Wallet ও Account পরিবর্তন করা যাবে না — শুধু তারিখ, পরিমাণ, বিবরণ ও নোট এডিট করা যায়।
         </div>
 

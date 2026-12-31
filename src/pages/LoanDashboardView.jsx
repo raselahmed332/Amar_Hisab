@@ -62,19 +62,19 @@ function SummaryCard({ meta, total, remaining }) {
       </div>
 
       {curList.length === 0 ? (
-        <div className="text-[11px] text-ink-3 py-1">কোনো হিসাব নেই</div>
+        <div className="text-[13px] text-ink-3 py-1">কোনো হিসাব নেই</div>
       ) : (
         <div className="space-y-2">
           {curList.map((cur) => (
             <div key={cur} className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-medium text-ink-2">মোট ({cur})</span>
+              <span className="text-[13px] font-medium text-ink-2">মোট ({cur})</span>
               <span className="text-xs font-bold tnum text-ink">{formatMoney(total[cur], cur)}</span>
             </div>
           ))}
           <div className="border-t border-[var(--ah-border)] pt-2 space-y-2">
             {curList.map((cur) => (
               <div key={cur} className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-medium text-ink-2">{meta.outstandingLabel}</span>
+                <span className="text-[13px] font-medium text-ink-2">{meta.outstandingLabel}</span>
                 <span className="text-xs font-bold tnum" style={{ color: style.color }}>
                   {formatMoney(remaining[cur], cur)}
                 </span>
@@ -100,9 +100,9 @@ function MiniStat({ label, value, tone }) {
           : { background: "var(--ah-surface-inset)", borderColor: "var(--ah-border)" }
       }
     >
-      <div className="text-[9px] font-medium text-ink-2">{label}</div>
+      <div className="text-[11px] font-medium text-ink-2">{label}</div>
       <div
-        className="text-[11px] font-bold tnum mt-0.5"
+        className="text-[13px] font-bold tnum mt-0.5"
         style={tone ? { color: toneStyle(tone).color } : undefined}
       >
         {value}
@@ -132,15 +132,15 @@ function LoanCard({ loan, onSelect, creatorName }) {
         </div>
         <div className="flex-1 min-w-0">
           <div className="font-bold text-sm text-ink truncate">{loan.personName}</div>
-          <div className="text-[11px] text-ink-3 mt-0.5 flex items-center gap-1 min-w-0">
-            <Icon name="phone" className="text-[9px]" />
+          <div className="text-[13px] text-ink-3 mt-0.5 flex items-center gap-1 min-w-0">
+            <Icon name="phone" className="text-[11px]" />
             <span className="truncate">{loan.phone || "নাম্বার নেই"}</span>
             <Badge className="shrink-0" tone={isGiven ? "danger" : "success"}>{meta.short}</Badge>
           </div>
         </div>
         <div className="flex flex-col items-end gap-1 flex-shrink-0">
           <Badge tone={statusTone(status)}>{statusMeta.label}</Badge>
-          <span className="text-[9px] font-bold text-ink-3">{loan.currency}</span>
+          <span className="text-[11px] font-bold text-ink-3">{loan.currency}</span>
         </div>
       </div>
 
@@ -155,7 +155,7 @@ function LoanCard({ loan, onSelect, creatorName }) {
       </div>
 
       <div className="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-[var(--ah-border)]">
-        <div className="text-[10px] text-ink-3 flex items-center gap-2 min-w-0">
+        <div className="text-[12px] text-ink-3 flex items-center gap-2 min-w-0">
           <span className="truncate max-w-[45%]">
             <Icon name="wallet" className="me-1" />
             {loan.walletName || "—"}
@@ -173,13 +173,13 @@ function LoanCard({ loan, onSelect, creatorName }) {
         </div>
         <div className="text-right ml-2 flex items-center justify-end gap-x-2 flex-wrap">
           {creatorName ? (
-            <span className="text-[9px] text-ink-3 flex items-center gap-1">
+            <span className="text-[11px] text-ink-3 flex items-center gap-1">
               <Icon name="user-pen" />
               <span className="font-semibold">{creatorName}</span>
             </span>
           ) : null}
           {loan.updatedAt ? (
-            <span className="text-[9px] text-ink-3 flex items-center gap-1">
+            <span className="text-[11px] text-ink-3 flex items-center gap-1">
               <Icon name="history" />
               <span className="font-semibold">{fmtUpdated(loan.updatedAt)}</span>
             </span>
@@ -400,7 +400,7 @@ export default function LoanDashboardView({ currentUser, loans, onLoansChange, c
           canAddLoan ? (
             <Button size="sm" icon="plus" onClick={onAdd}>হাওলাত যোগ করুন</Button>
           ) : (
-            <span className="text-[10px] text-ink-3">যোগ করতে অনুমতি নেই</span>
+            <span className="text-[12px] text-ink-3">যোগ করতে অনুমতি নেই</span>
           )
         }
       />
@@ -438,7 +438,7 @@ export default function LoanDashboardView({ currentUser, loans, onLoansChange, c
         >
           Filter
           {activeFilterCount > 0 ? (
-            <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--ah-brand)] text-white text-[9px] font-bold flex items-center justify-center">
+            <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--ah-brand)] text-white text-[11px] font-bold flex items-center justify-center">
               {activeFilterCount}
             </span>
           ) : null}

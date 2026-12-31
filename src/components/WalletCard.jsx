@@ -80,7 +80,7 @@ export default memo(function WalletCard({ wallet, summary, index, onOpen }) {
       style={{ background: p.tint, borderColor: p.border }}
     >
       <div className="flex items-center gap-2 mb-2.5 font-bold text-sm text-ink">
-        <span className="text-lg" style={{ fontSize: flag.length > 2 ? 11 : undefined }}>{flag}</span>
+        <span className="text-lg" style={{ fontSize: flag.length > 2 ? 13 : undefined }}>{flag}</span>
         <span className="truncate">{wallet.WalletName} ({wallet.Currency})</span>
       </div>
 
@@ -112,7 +112,7 @@ export default memo(function WalletCard({ wallet, summary, index, onOpen }) {
       <div className="grid grid-cols-2 gap-2 mb-3">
         {accountIds.map((id) => (
           <div key={id} className="card-flat p-2 text-center">
-            <div className="text-[10px] text-ink-2 flex items-center justify-center gap-1 font-semibold">
+            <div className="text-[12px] text-ink-2 flex items-center justify-center gap-1 font-semibold">
               <Icon name={accountIcon(id)} style={{ color: p.icon }} /> {accountLabel(id)}
             </div>
             <div className="text-xs font-bold text-ink mt-1 tabular-nums">
@@ -125,7 +125,7 @@ export default memo(function WalletCard({ wallet, summary, index, onOpen }) {
       {hasOpening && (
         <button
           onClick={(e) => { e.stopPropagation(); setExpanded(!expanded); }}
-          className="w-full text-[10px] text-ink-3 text-center mb-3 flex items-center justify-center gap-1 transition-colors"
+          className="w-full text-[12px] text-ink-3 text-center mb-3 flex items-center justify-center gap-1 transition-colors"
         >
           <Icon name={expanded ? "chevron-up" : "chevron-down"} />
           শুরুর ব্যালেন্স
@@ -133,7 +133,7 @@ export default memo(function WalletCard({ wallet, summary, index, onOpen }) {
       )}
 
       {hasOpening && expanded && (
-        <div className="card-flat p-2.5 mb-3 text-center text-[11px] text-ink-2 space-y-1">
+        <div className="card-flat p-2.5 mb-3 text-center text-[13px] text-ink-2 space-y-1">
           {openingAccounts.map((id) => (
             <div key={id}>{accountLabel(id)}: {amount(openingFor(id))}</div>
           ))}
@@ -144,14 +144,14 @@ export default memo(function WalletCard({ wallet, summary, index, onOpen }) {
           above stay lifetime because that is the wallet's real standing. */}
       <div className="grid grid-cols-2 gap-2">
         <div className="card-flat p-2 px-3" style={{ borderColor: "var(--ah-success)" }}>
-          <div className="text-[11px] text-ink-2 font-medium">এ মাসের আয়</div>
+          <div className="text-[13px] text-ink-2 font-medium">এ মাসের আয়</div>
           <div className="text-sm font-bold mt-0.5 tabular-nums" style={{ color: "var(--ah-success)" }}>
             <Icon name="arrow-up" className="text-xs me-1" />
             {formatMoney(summary.income, wallet.Currency)}
           </div>
         </div>
         <div className="card-flat p-2 px-3" style={{ borderColor: "var(--ah-danger)" }}>
-          <div className="text-[11px] text-ink-2 font-medium">এ মাসের খরচ</div>
+          <div className="text-[13px] text-ink-2 font-medium">এ মাসের খরচ</div>
           <div className="text-sm font-bold mt-0.5 tabular-nums" style={{ color: "var(--ah-danger)" }}>
             <Icon name="arrow-down" className="text-xs me-1" />
             {formatMoney(summary.expense, wallet.Currency)}

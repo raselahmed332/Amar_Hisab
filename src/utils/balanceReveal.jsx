@@ -62,9 +62,9 @@ export function BalanceRevealToggle({ revealed, secondsLeft, onToggle, tone = "l
       type="button"
       onClick={(e) => { e.stopPropagation(); onToggle(); }}
       title={title}
-      className={`flex items-center gap-1.5 text-[10px] font-bold px-2 py-1 rounded-lg transition-colors ${cls}`}
+      className={`flex items-center gap-1.5 text-[12px] font-bold px-2 py-1 rounded-lg transition-colors ${cls}`}
     >
-      <Icon name={revealed ? "eye-off" : "eye"} className="text-[10px]" />
+      <Icon name={revealed ? "eye-off" : "eye"} className="text-[12px]" />
       {label}
     </button>
   );

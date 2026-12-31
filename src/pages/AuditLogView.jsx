@@ -111,14 +111,14 @@ export default function AuditLogView({ currentUser, onCancel }) {
 
       <div className="card card-warning p-3 flex items-start gap-2">
         <Icon name="history" className="mt-0.5 text-warning" />
-        <span className="text-[11px] text-ink-2">
+        <span className="text-[13px] text-ink-2">
           Audit Log সর্বশেষ {retention ? retention.months : 2} মাসের রেকর্ড সংরক্ষণ করে
           {retention && retention.cutoff ? <> — {retention.cutoff} এর আগের রেকর্ড স্বয়ংক্রিয়ভাবে মুছে যায়।</> : '।'}
         </span>
       </div>
 
       {isAdmin && retention && retention.lastCleanup && (
-        <div className="text-[10px] text-ink-3 -mt-1.5 px-1">
+        <div className="text-[12px] text-ink-3 -mt-1.5 px-1">
           সর্বশেষ ক্লিনআপ: {retention.lastCleanup.runAt || '—'} ({retention.lastCleanup.deleted || 0} টি মুছেছে)
         </div>
       )}
@@ -184,7 +184,7 @@ export default function AuditLogView({ currentUser, onCancel }) {
                   </span>
                 </div>
                 {checkResult.brokenPairs.map((b, i) => (
-                  <div key={i} className="card card-inset px-2.5 py-1.5 text-[11px] text-ink-2">
+                  <div key={i} className="card card-inset px-2.5 py-1.5 text-[13px] text-ink-2">
                     <span className="font-semibold text-ink">{b.WalletName}</span> — {b.Type} (ID: {b.ID}) — {b.Issue}
                   </div>
                 ))}
@@ -211,13 +211,13 @@ export default function AuditLogView({ currentUser, onCancel }) {
             >
               <div className="flex items-center justify-between gap-3">
                 <span className="text-xs font-semibold text-ink truncate">{e.Action}</span>
-                <span className="text-[10px] text-ink-3 shrink-0">{e.Date}</span>
+                <span className="text-[12px] text-ink-3 shrink-0">{e.Date}</span>
               </div>
-              <div className="text-[11px] text-ink-3 mt-0.5">
+              <div className="text-[13px] text-ink-3 mt-0.5">
                 <Icon name="user" className="me-1" />{e.User}
                 {e.Target ? <span> • {e.Target}</span> : null}
               </div>
-              {e.Details && <div className="text-[10px] text-ink-3 mt-0.5">{e.Details}</div>}
+              {e.Details && <div className="text-[12px] text-ink-3 mt-0.5">{e.Details}</div>}
             </div>
           ))
         )}

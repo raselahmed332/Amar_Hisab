@@ -36,8 +36,8 @@ function MenuButton({ icon, label, sub, onClick, danger }) {
     >
       <Icon name={icon} className={`w-4 text-center ${danger ? "" : "text-ink-3 dark:text-ink-3"}`} />
       <span className="flex-1 min-w-0">
-        <span className="block text-[11px] font-semibold">{label}</span>
-        {sub && <span className="block text-[10px] text-ink-3">{sub}</span>}
+        <span className="block text-[13px] font-semibold">{label}</span>
+        {sub && <span className="block text-[12px] text-ink-3">{sub}</span>}
       </span>
     </button>
   );
@@ -203,10 +203,10 @@ export default function UserProfileView({ currentUser, transactions, transaction
           </button>
           {menuOpen && (
             <div className="absolute right-0 mt-1 w-60 bg-[var(--ah-surface)] border border-[var(--ah-border)] rounded-xl shadow-lg z-50 overflow-hidden">
-              <div className="px-3 pt-2 pb-1 text-[10px] font-bold text-ink-3 uppercase border-b border-[var(--ah-border)]">Profile Settings</div>
+              <div className="px-3 pt-2 pb-1 text-[12px] font-bold text-ink-3 uppercase border-b border-[var(--ah-border)]">Profile Settings</div>
               <div className="py-1.5">
                 <div className="px-3 pb-1">
-                  <div className="text-[10px] font-bold text-ink-3 mb-1">Theme Mode</div>
+                  <div className="text-[12px] font-bold text-ink-3 mb-1">Theme Mode</div>
                   <Segmented
                     className="w-full"
                     value={themeMode || "system"}
@@ -241,37 +241,37 @@ export default function UserProfileView({ currentUser, transactions, transaction
                 <button onClick={() => editFileInputRef.current.click()} className="bg-[var(--ah-header)] text-white text-xs font-bold px-3 py-2 rounded-xl">
                   <Icon name="camera" className="me-1" /> Change Profile Pic
                 </button>
-                <div className="text-[10px] text-ink-3 mt-1">ছবির সাইজ ৩০ KB এর কম হতে হবে</div>
+                <div className="text-[12px] text-ink-3 mt-1">ছবির সাইজ ৩০ KB এর কম হতে হবে</div>
                 <input ref={editFileInputRef} type="file" accept="image/*" onChange={handlePicChange} className="hidden" />
               </div>
             </div>
 
             <div>
-              <label className="text-[10px] font-bold text-ink-2 mb-1 block">Full Name</label>
+              <label className="text-[12px] font-bold text-ink-2 mb-1 block">Full Name</label>
               <input value={editName} onChange={(e) => setEditName(e.target.value)} className="w-full border border-[var(--ah-border-strong)] rounded-xl px-3 py-2 text-xs bg-[var(--ah-surface)] text-ink" />
             </div>
 
             <div>
-              <label className="text-[10px] font-bold text-ink-2 mb-1 block">Username</label>
+              <label className="text-[12px] font-bold text-ink-2 mb-1 block">Username</label>
               <div className="w-full border border-[var(--ah-border)] rounded-xl px-3 py-2 text-xs bg-[var(--ah-surface-2)] text-ink-3">@{currentUser.username} — পরিবর্তন করা যাবে না</div>
             </div>
 
             {wallets.length > 1 ? (
               <div>
-                <label className="text-[10px] font-bold text-ink-2 mb-1 block">Default Wallet</label>
+                <label className="text-[12px] font-bold text-ink-2 mb-1 block">Default Wallet</label>
                 <Select value={defaultWallet} onChange={setDefaultWallet}>
                   <option value="">Select wallet</option>
                   {wallets.map(w => <option key={w.WalletID} value={String(w.WalletID)}>{w.WalletName} ({w.Currency})</option>)}
                 </Select>
-                <div className="text-[10px] text-ink-3 mt-1">এই Wallet টি নতুন লেনদেনে ডিফল্ট হিসেবে ব্যবহার হবে।</div>
+                <div className="text-[12px] text-ink-3 mt-1">এই Wallet টি নতুন লেনদেনে ডিফল্ট হিসেবে ব্যবহার হবে।</div>
               </div>
             ) : wallets.length === 1 ? (
               <div>
-                <label className="text-[10px] font-bold text-ink-2 mb-1 block">Default Wallet</label>
+                <label className="text-[12px] font-bold text-ink-2 mb-1 block">Default Wallet</label>
                 <div className="w-full border border-[var(--ah-border)] rounded-xl px-3 py-2 text-xs bg-[var(--ah-surface-2)] text-ink">{wallets[0].WalletName} ({wallets[0].Currency})</div>
               </div>
             ) : (
-              <div className="text-[10px] text-ink-3">কোনো Wallet এক্সেস নেই, তাই Default Wallet নির্বাচন করা যাবে না।</div>
+              <div className="text-[12px] text-ink-3">কোনো Wallet এক্সেস নেই, তাই Default Wallet নির্বাচন করা যাবে না।</div>
             )}
 
             <button onClick={handleEditSave} className="w-full bg-[var(--ah-brand)] hover:bg-[var(--ah-brand-strong)] text-white font-bold py-2.5 rounded-xl text-xs shadow-md">Save Profile</button>
@@ -303,14 +303,14 @@ export default function UserProfileView({ currentUser, transactions, transaction
                 <DefaultAvatarIcon className="w-full h-full" />
               )}
             </div>
-            <button onClick={() => fileInputRef.current.click()} className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[var(--ah-brand)] text-white flex items-center justify-center text-[11px] border-2 border-white dark:border-gray-900 shadow-sm">
+            <button onClick={() => fileInputRef.current.click()} className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[var(--ah-brand)] text-white flex items-center justify-center text-[13px] border-2 border-white dark:border-gray-900 shadow-sm">
               <Icon name="camera" />
             </button>
             <input ref={fileInputRef} type="file" accept="image/*" onChange={handlePicChange} className="hidden" />
           </div>
           <div className="text-ink font-bold text-base">{fullName}</div>
           <div className="inline-flex items-center gap-1.5 mt-1.5">
-            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${currentUser.role === 'Admin' ? 'bg-[var(--ah-success-soft)] text-[var(--ah-success)]' : 'bg-[var(--ah-info-soft)] text-[var(--ah-info)]'}`}>
+            <span className={`text-[12px] font-bold px-2 py-0.5 rounded-full ${currentUser.role === 'Admin' ? 'bg-[var(--ah-success-soft)] text-[var(--ah-success)]' : 'bg-[var(--ah-info-soft)] text-[var(--ah-info)]'}`}>
               {currentUser.role}
             </span>
             <span className="text-ink-3 text-xs">@{currentUser.username}</span>
@@ -326,7 +326,7 @@ export default function UserProfileView({ currentUser, transactions, transaction
           </div>
           <div>
             <div className="text-sm font-bold text-ink leading-tight">{scopedTransactions.length}</div>
-            <div className="text-[10px] text-ink-3">{selectedWallet ? `${selectedWallet.WalletName} লেনদেন` : 'মোট লেনদেন'}</div>
+            <div className="text-[12px] text-ink-3">{selectedWallet ? `${selectedWallet.WalletName} লেনদেন` : 'মোট লেনদেন'}</div>
           </div>
         </div>
         <div className="bg-[var(--ah-surface)] border border-[var(--ah-border)] rounded-xl p-3 flex items-center gap-2.5 shadow-2xs">
@@ -335,7 +335,7 @@ export default function UserProfileView({ currentUser, transactions, transaction
           </div>
           <div>
             <div className="text-sm font-bold text-ink leading-tight">{thisMonthCount}</div>
-            <div className="text-[10px] text-ink-3">এই মাসে এন্ট্রি</div>
+            <div className="text-[12px] text-ink-3">এই মাসে এন্ট্রি</div>
           </div>
         </div>
       </div>
@@ -344,22 +344,22 @@ export default function UserProfileView({ currentUser, transactions, transaction
       <div className="bg-[var(--ah-surface)] border border-[var(--ah-border)] rounded-xl p-3.5 shadow-2xs">
         <div className="flex items-center justify-between gap-2 mb-2">
           <div className="text-xs font-bold text-ink">মোট আয় ও খরচ</div>
-          <div className="text-[10px] text-ink-3">
+          <div className="text-[12px] text-ink-3">
             {selectedWallet ? `${selectedWallet.WalletName} · সর্বমোট` : 'সর্বমোট'}
           </div>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div className="rounded-lg p-2.5 bg-[var(--ah-success-soft)]">
-            <div className="text-[10px] text-[var(--ah-success)] font-medium">
-              <Icon name="arrow-up" className="text-[9px] me-1" />মোট আয়
+            <div className="text-[12px] text-[var(--ah-success)] font-medium">
+              <Icon name="arrow-up" className="text-[11px] me-1" />মোট আয়
             </div>
             <div className="text-sm font-bold text-[var(--ah-success)] mt-0.5 break-all tabular-nums">
               {formatMoney(lifetimeIncome, selectedWallet?.Currency)}
             </div>
           </div>
           <div className="rounded-lg p-2.5 bg-[var(--ah-danger-soft)]">
-            <div className="text-[10px] text-[var(--ah-danger)] font-medium">
-              <Icon name="arrow-down" className="text-[9px] me-1" />মোট খরচ
+            <div className="text-[12px] text-[var(--ah-danger)] font-medium">
+              <Icon name="arrow-down" className="text-[11px] me-1" />মোট খরচ
             </div>
             <div className="text-sm font-bold text-[var(--ah-danger)] mt-0.5 break-all tabular-nums">
               {formatMoney(lifetimeExpense, selectedWallet?.Currency)}
@@ -367,7 +367,7 @@ export default function UserProfileView({ currentUser, transactions, transaction
           </div>
         </div>
         <div className="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-[var(--ah-border)]">
-          <span className="text-[10px] text-ink-3">নিট (আয় − খরচ)</span>
+          <span className="text-[12px] text-ink-3">নিট (আয় − খরচ)</span>
           <span className={`text-xs font-bold tabular-nums ${lifetimeNet >= 0 ? 'text-[var(--ah-success)]' : 'text-[var(--ah-danger)]'}`}>
             {formatMoney(lifetimeNet, selectedWallet?.Currency)}
           </span>
@@ -379,13 +379,13 @@ export default function UserProfileView({ currentUser, transactions, transaction
         <div className="flex items-center justify-between gap-2 mb-2">
           <div className="text-xs font-bold text-ink">আমার Access</div>
           {walletList.length > 0 && (
-            <span className="text-[10px] text-ink-3">
+            <span className="text-[12px] text-ink-3">
               {selectedWallet ? `${selectedWallet.WalletName} দেখানো হচ্ছে` : ''}
             </span>
           )}
         </div>
         <div className="flex flex-wrap gap-1.5">
-          {walletList.length === 0 && <span className="text-[11px] text-ink-3">কোনো Wallet এক্সেস নেই</span>}
+          {walletList.length === 0 && <span className="text-[13px] text-ink-3">কোনো Wallet এক্সেস নেই</span>}
           {walletList.map(w => {
             const id = String(w.WalletID);
             const active = resolvedWalletId === id;
@@ -399,7 +399,7 @@ export default function UserProfileView({ currentUser, transactions, transaction
                 type="button"
                 onClick={() => selectWallet(id)}
                 aria-pressed={active}
-                className={`text-[10px] font-semibold px-2 py-1 rounded-full transition-colors ${
+                className={`text-[12px] font-semibold px-2 py-1 rounded-full transition-colors ${
                   active
                     ? "bg-[var(--ah-brand)] text-white shadow-sm"
                     : isDefault

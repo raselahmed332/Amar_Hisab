@@ -48,7 +48,7 @@ function ShopContactLine({ shop, className = "" }) {
 function RecordCreator({ record, userNames }) {
   const name = record?.CreatedByName || userNames?.[record?.CreatedBy] || record?.CreatedBy || "অজানা";
   return (
-    <span className="me-auto min-w-0 truncate text-[9px] text-ink-3" title={`তৈরি: ${name}`}>
+    <span className="me-auto min-w-0 truncate text-[11px] text-ink-3" title={`তৈরি: ${name}`}>
       <Icon name="user" className="me-1" />
       {name}
     </span>
@@ -64,7 +64,7 @@ function SummaryStat({ label, value, tone }) {
         ? { background: style.background, borderColor: `var(--ah-${tone}-border)` }
         : { background: "var(--ah-surface-inset)", borderColor: "var(--ah-border)" }}
     >
-      <div className="text-[9px] font-semibold text-ink-3 flex items-center gap-1">
+      <div className="text-[11px] font-semibold text-ink-3 flex items-center gap-1">
         <span className="truncate">{label}</span>
       </div>
       <div className="text-xs font-bold tnum mt-1 break-words" style={style ? { color: style.color } : undefined}>
@@ -87,8 +87,8 @@ function MarketCard({ market, currency, canEdit, canDelete, onView, onEdit, onDe
             <div className="text-xs font-bold text-ink">{formatShopDate(market.Date)}</div>
             <div className="text-sm font-bold tnum text-brand shrink-0">{money(market.Total, currency)}</div>
           </div>
-          <div className="text-[10px] text-ink-3 mt-0.5 break-words">{productSummary(products)}</div>
-          <div className="text-[10px] text-ink-3 mt-1">
+          <div className="text-[12px] text-ink-3 mt-0.5 break-words">{productSummary(products)}</div>
+          <div className="text-[12px] text-ink-3 mt-1">
             <Icon name="boxes" className="me-1" />
             {products.length} টি পণ্য
           </div>
@@ -119,14 +119,14 @@ function PaymentCard({ payment, currency, canEdit, canDelete, onView, onEdit, on
           </div>
           <div className="space-y-1 mt-1.5">
             {allocations.length ? allocations.map((allocation, index) => (
-              <div key={`${allocation.AccountID}-${index}`} className="flex items-center justify-between gap-2 text-[10px]">
+              <div key={`${allocation.AccountID}-${index}`} className="flex items-center justify-between gap-2 text-[12px]">
                 <span className="text-ink-3 truncate">
                   <Icon name="wallet" className="me-1" />
                   {allocation.AccountName || allocation.AccountID}
                 </span>
                 <span className="font-semibold tnum text-ink-2 shrink-0">{money(allocation.Amount, currency)}</span>
               </div>
-            )) : <div className="text-[10px] text-ink-3">Account তথ্য নেই</div>}
+            )) : <div className="text-[12px] text-ink-3">Account তথ্য নেই</div>}
           </div>
         </div>
       </div>
@@ -149,17 +149,17 @@ function MarketDetail({ shop, market }) {
           <div className="text-xs font-semibold text-ink-2">{formatShopDate(market.Date)}</div>
           <div className="text-base font-bold tnum text-brand">{money(market.Total, shop?.Currency)}</div>
         </div>
-        <div className="text-[11px] font-bold text-ink mt-2 truncate">{shop?.Name}</div>
-        <ShopContactLine shop={shop} className="mt-0.5 text-[10px] text-ink-3" />
+        <div className="text-[13px] font-bold text-ink mt-2 truncate">{shop?.Name}</div>
+        <ShopContactLine shop={shop} className="mt-0.5 text-[12px] text-ink-3" />
       </div>
       <div>
-        <div className="text-[10px] font-semibold text-ink-3 mb-1.5">পণ্যের তালিকা</div>
+        <div className="text-[12px] font-semibold text-ink-3 mb-1.5">পণ্যের তালিকা</div>
         <div className="card-inset divide-y divide-[var(--ah-border)]">
           {products.map((product, index) => (
             <div key={index} className="p-2.5 flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="text-xs font-semibold text-ink break-words">{product.Name}</div>
-                <div className="text-[10px] text-ink-3 mt-0.5">
+                <div className="text-[12px] text-ink-3 mt-0.5">
                   {product.Quantity} {unitLabel(product.Unit)}
                 </div>
               </div>
@@ -168,7 +168,7 @@ function MarketDetail({ shop, market }) {
           ))}
         </div>
       </div>
-      <div className="text-[10px] text-ink-3">
+      <div className="text-[12px] text-ink-3">
         <Icon name="calendar-1" className="me-1" />
         যোগ করা হয়েছে: {formatShopDate(market.CreatedAt)}
       </div>
@@ -185,13 +185,13 @@ function PaymentDetail({ shop, payment }) {
           <div className="text-xs font-semibold text-ink-2">{formatShopDate(payment.Date)}</div>
           <div className="text-base font-bold tnum text-success">{money(payment.Total, shop?.Currency)}</div>
         </div>
-        <div className="text-[10px] text-ink-3 mt-1">
+        <div className="text-[12px] text-ink-3 mt-1">
           <Icon name="calendar-1" className="me-1" />
           {formatShopDate(payment.CreatedAt)}
         </div>
       </div>
       <div>
-        <div className="text-[10px] font-semibold text-ink-3 mb-1.5">Account অনুযায়ী</div>
+        <div className="text-[12px] font-semibold text-ink-3 mb-1.5">Account অনুযায়ী</div>
         <div className="card-inset divide-y divide-[var(--ah-border)]">
           {allocations.map((allocation, index) => (
             <div key={`${allocation.AccountID}-${index}`} className="p-2.5 flex items-center justify-between gap-3">
@@ -205,9 +205,9 @@ function PaymentDetail({ shop, payment }) {
         </div>
       </div>
       <div className="card-inset p-3">
-        <div className="text-[10px] font-semibold text-ink-3">দোকান</div>
+        <div className="text-[12px] font-semibold text-ink-3">দোকান</div>
         <div className="text-xs font-bold text-ink mt-0.5 break-words">{shop?.Name}</div>
-        <ShopContactLine shop={shop} className="mt-0.5 text-[10px] text-ink-3" />
+        <ShopContactLine shop={shop} className="mt-0.5 text-[12px] text-ink-3" />
       </div>
     </div>
   );
@@ -519,7 +519,7 @@ export default function ShopLedgerDetailsView({
       />
 
       {loadError ? (
-        <div className="card-warning p-2.5 text-[11px] text-[var(--ah-warning)]">
+        <div className="card-warning p-2.5 text-[13px] text-[var(--ah-warning)]">
           <Icon name="triangle-alert" className="me-1" />
           {loadError} দেখানো তথ্য পুরোনো হতে পারে।
         </div>
@@ -535,8 +535,8 @@ export default function ShopLedgerDetailsView({
           </div>
           <div className="flex-1 min-w-0">
             <div className="font-bold text-sm text-ink truncate">{shop.Name}</div>
-            <ShopContactLine shop={shop} className="mt-0.5 text-[10px] text-ink-3" />
-            <div className="text-[10px] text-ink-3 mt-1">
+            <ShopContactLine shop={shop} className="mt-0.5 text-[12px] text-ink-3" />
+            <div className="text-[12px] text-ink-3 mt-1">
               <Icon name="wallet" className="me-1" />
               {shop.WalletName || shop.WalletID} · {shop.Currency}
             </div>

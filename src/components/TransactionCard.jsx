@@ -138,14 +138,14 @@ export default function TransactionCard({ t, balanceAfter, userMap, canEdit, can
               </span>
             ) : null}
           </div>
-          <div className="text-[11px] text-ink-2 mt-0.5 truncate">
+          <div className="text-[13px] text-ink-2 mt-0.5 truncate">
             {t.Type === "Transfer In" || t.Type === "Transfer Out"
               ? (t.Type === "Transfer Out"
                   ? `${t.WalletName} → ${t.WhereVendor}`
                   : `${t.WhereVendor} → ${t.WalletName}`)
               : (t.WalletName ? t.WalletName + " • " : "") + (t.Account ? accountName(t.WalletID, t.Account) : "")}
           </div>
-          <div className="text-[10px] text-ink-3 mt-0.5">
+          <div className="text-[12px] text-ink-3 mt-0.5">
             {userMap ? <><Icon name="user" className="me-1" />{userMap[t.User] || t.User || "Unknown"} • </> : null}
             {t.Date}
           </div>
@@ -160,9 +160,9 @@ export default function TransactionCard({ t, balanceAfter, userMap, canEdit, can
                 would duplicate it here. */}
             {formatMoney(t.Amount, t.Currency, { withSymbol: false })}
           </div>
-          <div className="text-[10px] font-bold text-ink-3">{t.Currency}</div>
+          <div className="text-[12px] font-bold text-ink-3">{t.Currency}</div>
           {balanceAfter !== undefined ? (
-            <div className="flex items-center justify-end gap-1 text-[9px] font-medium text-ink-3 whitespace-nowrap">
+            <div className="flex items-center justify-end gap-1 text-[11px] font-medium text-ink-3 whitespace-nowrap">
               <span>Balance: {balanceVisibility.revealed ? formatMoney(balanceAfter, t.Currency) : `${currencyPrefix(t.Currency)}${MASK}`}</span>
               <BalanceVisibilityButton
                 revealed={balanceVisibility.revealed}
@@ -184,7 +184,7 @@ export default function TransactionCard({ t, balanceAfter, userMap, canEdit, can
           </div>
           <div className="min-w-0 flex-1">
             <div className="font-bold text-sm text-ink truncate">{t.SourceCategory || t.Description || "Transaction"}</div>
-            <div className="text-[11px] text-ink-2">{t.WalletName ? `${t.WalletName} • ` : ""}{t.Currency}</div>
+            <div className="text-[13px] text-ink-2">{t.WalletName ? `${t.WalletName} • ` : ""}{t.Currency}</div>
           </div>
           <div className="font-bold text-sm tnum" style={{ color: amountColor }}>
             {isIncome ? "+" : "-"}{formatMoney(t.Amount, t.Currency)}
@@ -214,7 +214,7 @@ export default function TransactionCard({ t, balanceAfter, userMap, canEdit, can
             <div className="col-span-2 flex items-center justify-between gap-2">
               <div>
                 <div className="section-sub uppercase tracking-wide">Balance after</div>
-                <div className="text-[11px] font-semibold text-ink mt-0.5 break-words">
+                <div className="text-[13px] font-semibold text-ink mt-0.5 break-words">
                   {balanceVisibility.revealed ? formatMoney(balanceAfter, t.Currency) : `${currencyPrefix(t.Currency)}${MASK}`}
                 </div>
               </div>
@@ -255,7 +255,7 @@ function BalanceVisibilityButton({ revealed, secondsLeft, onToggle }) {
       title={revealed ? `Hide balance (${secondsLeft}s)` : "Show balance"}
       aria-label={revealed ? "Hide balance" : "Show balance"}
     >
-      <Icon name={revealed ? "eye-off" : "eye"} className="text-[9px]" />
+      <Icon name={revealed ? "eye-off" : "eye"} className="text-[11px]" />
     </button>
   );
 }

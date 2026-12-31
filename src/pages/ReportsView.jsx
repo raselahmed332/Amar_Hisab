@@ -545,17 +545,17 @@ export default function ReportsView({ wallets, currentUser, users, showAlert }) 
           </div>
 
           <div className="card-info p-3">
-            <div className="text-[10px] font-bold text-info">
+            <div className="text-[12px] font-bold text-info">
               <Icon name="hand-coins" className="me-1" />Loan (হাওলাত)
             </div>
             <div className="flex items-center justify-between mt-1">
-              <span className="text-[10px] text-ink-2">মোট আসা</span>
+              <span className="text-[12px] text-ink-2">মোট আসা</span>
               <span className="text-sm font-bold tnum" style={{ color: "var(--ah-success)" }}>
                 {formatMoney(data.loanIn, selectedWallet?.Currency)}
               </span>
             </div>
             <div className="flex items-center justify-between mt-0.5">
-              <span className="text-[10px] text-ink-2">মোট যাওয়া</span>
+              <span className="text-[12px] text-ink-2">মোট যাওয়া</span>
               <span className="text-sm font-bold tnum" style={{ color: "var(--ah-danger)" }}>
                 {formatMoney(data.loanOut, selectedWallet?.Currency)}
               </span>
@@ -564,23 +564,23 @@ export default function ReportsView({ wallets, currentUser, users, showAlert }) 
 
           {report?.savings && (
             <div className="card-warning p-3">
-              <div className="text-[10px] font-bold text-warning">
+              <div className="text-[12px] font-bold text-warning">
                 <Icon name="piggy-bank" className="me-1" />Savings (সঞ্চয়)
               </div>
               <div className="flex items-center justify-between mt-1">
-                <span className="text-[10px] text-ink-2">জমা (এই সময়ে)</span>
+                <span className="text-[12px] text-ink-2">জমা (এই সময়ে)</span>
                 <span className="text-sm font-bold tnum" style={{ color: "var(--ah-success)" }}>
                   {formatMoney(data.savingsPeriod ? data.savingsPeriod.deposit : Number(report.savings.deposit || 0), selectedWallet?.Currency)}
                 </span>
               </div>
               <div className="flex items-center justify-between mt-0.5">
-                <span className="text-[10px] text-ink-2">উত্তোলন (এই সময়ে)</span>
+                <span className="text-[12px] text-ink-2">উত্তোলন (এই সময়ে)</span>
                 <span className="text-sm font-bold tnum" style={{ color: "var(--ah-danger)" }}>
                   {formatMoney(data.savingsPeriod ? data.savingsPeriod.withdrawal : Number(report.savings.withdrawal || 0), selectedWallet?.Currency)}
                 </span>
               </div>
               <div className="flex items-center justify-between mt-1 pt-1 border-t border-[var(--ah-border)]">
-                <span className="text-[10px] font-semibold text-ink-2">বর্তমান সঞ্চয় ব্যালেন্স{account !== 'All' ? ' (পুরো Wallet)' : ''}</span>
+                <span className="text-[12px] font-semibold text-ink-2">বর্তমান সঞ্চয় ব্যালেন্স{account !== 'All' ? ' (পুরো Wallet)' : ''}</span>
                 <span className="text-sm font-extrabold tnum" style={{ color: "var(--ah-brand)" }}>
                   {formatMoney(Number(report.savings.balance || 0), selectedWallet?.Currency)}
                 </span>
@@ -590,23 +590,23 @@ export default function ReportsView({ wallets, currentUser, users, showAlert }) 
 
           {report?.shop && (
             <div className="card-info p-3">
-              <div className="text-[10px] font-bold text-info">
+              <div className="text-[12px] font-bold text-info">
                 <Icon name="store" className="me-1" />Credit Shop (দোকানের বাকি)
               </div>
               <div className="flex items-center justify-between mt-1">
-                <span className="text-[10px] text-ink-2">বাজার (এই সময়ে)</span>
+                <span className="text-[12px] text-ink-2">বাজার (এই সময়ে)</span>
                 <span className="text-sm font-bold tnum" style={{ color: "var(--ah-danger)" }}>
                   {formatMoney(data.shopPeriod ? data.shopPeriod.purchase : Number(report.shop.purchase || 0), selectedWallet?.Currency)}
                 </span>
               </div>
               <div className="flex items-center justify-between mt-0.5">
-                <span className="text-[10px] text-ink-2">পেমেন্ট (এই সময়ে)</span>
+                <span className="text-[12px] text-ink-2">পেমেন্ট (এই সময়ে)</span>
                 <span className="text-sm font-bold tnum" style={{ color: "var(--ah-success)" }}>
                   {formatMoney(data.shopPeriod ? data.shopPeriod.payment : Number(report.shop.payment || 0), selectedWallet?.Currency)}
                 </span>
               </div>
               <div className="flex items-center justify-between mt-1 pt-1 border-t border-[var(--ah-border)]">
-                <span className="text-[10px] font-semibold text-ink-2">বর্তমান দোকান বাকি{account !== 'All' ? ' (পুরো Wallet)' : ''}</span>
+                <span className="text-[12px] font-semibold text-ink-2">বর্তমান দোকান বাকি{account !== 'All' ? ' (পুরো Wallet)' : ''}</span>
                 <span className="text-sm font-extrabold tnum" style={{ color: "var(--ah-warning)" }}>
                   {formatMoney(Number(report.shop.due || 0), selectedWallet?.Currency)}
                 </span>
@@ -619,11 +619,11 @@ export default function ReportsView({ wallets, currentUser, users, showAlert }) 
                 balance: transfers and loan movements are deliberately excluded
                 from it. Labelling it "Net Balance" showed a number that
                 disagreed with the per-account figure right below it. */}
-            <div className="text-[11px] font-bold text-info">নেট (আয় − খরচ) · Income − Expense (এই সময়ে)</div>
+            <div className="text-[13px] font-bold text-info">নেট (আয় − খরচ) · Income − Expense (এই সময়ে)</div>
             <div className="text-lg font-extrabold tnum mt-0.5" style={{ color: "var(--ah-info)" }}>
               {formatMoney(data.netChange, selectedWallet?.Currency)}
             </div>
-            <div className="text-[10px] text-ink-2 mt-1">{data.transactionCount} টি লেনদেন</div>
+            <div className="text-[12px] text-ink-2 mt-1">{data.transactionCount} টি লেনদেন</div>
           </div>
 
           <div className="card p-3">
@@ -635,7 +635,7 @@ export default function ReportsView({ wallets, currentUser, users, showAlert }) 
             <div className="grid grid-cols-2 gap-2">
               {(Array.isArray(data.accountBreakdown) ? data.accountBreakdown : []).map((entry) => (
                 <div key={entry.id} className="card-inset p-2 text-center">
-                  <div className="text-[10px] text-ink-3">{entry.name}</div>
+                  <div className="text-[12px] text-ink-3">{entry.name}</div>
                   <div
                     className="text-xs font-bold mt-1 tnum"
                     style={{ color: entry.amount >= 0 ? "var(--ah-success)" : "var(--ah-danger)" }}
@@ -657,15 +657,15 @@ export default function ReportsView({ wallets, currentUser, users, showAlert }) 
           <div id="report-print" className="card p-4">
             <div id="report-pdf-header" className="hidden print:block mb-3">
               <div className="text-base font-bold text-ink">{selectedWallet?.WalletName} — Statement</div>
-              <div className="text-[11px] text-ink-2">
+              <div className="text-[13px] text-ink-2">
                 {selectedWallet?.Currency} · {periodLabel} · {accountLabel} · {todayStr()}
               </div>
             </div>
             <div className="text-xs font-bold text-ink mb-2">Statement (লেনদেনের তালিকা)</div>
             <div className="report-scroll overflow-auto -mx-1 max-h-[85vh]">
-              <table className="w-full text-left text-[11px]">
+              <table className="w-full text-left text-[13px]">
                 <thead className="sticky top-0 z-10 bg-[var(--ah-surface)]">
-                  <tr className="text-[9px] uppercase tracking-wide text-ink-3">
+                  <tr className="text-[11px] uppercase tracking-wide text-ink-3">
                     <th className="px-1 pb-1.5 font-semibold">তারিখ</th>
                     <th className="px-1 pb-1.5 font-semibold">Type</th>
                     <th className="px-1 pb-1.5 font-semibold">Account</th>

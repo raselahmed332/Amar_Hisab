@@ -92,7 +92,7 @@ export default function DashboardView({ wallets, walletSummaries, setActiveTab, 
                 >
                   <Icon name={a.icon} />
                 </span>
-                <span className="text-[10px] font-bold leading-tight text-ink-2 break-words">
+                <span className="text-[12px] font-bold leading-tight text-ink-2 break-words">
                   {a.label}
                 </span>
               </button>
