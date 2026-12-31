@@ -937,7 +937,7 @@ export default function App() {
   const handleLogout = useCallback(async () => {
     const username = currentUser?.username;
     if (!username) {
-      finishLogout({ clearSessionData: true });
+      finishLogout();
       return;
     }
     const unsynced = await countUnsyncedSyncOps(username).catch(() => ({ pending: 0, failed: 0, total: 0 }));
@@ -945,7 +945,7 @@ export default function App() {
       setLogoutPrompt({ pending: unsynced.pending, failed: unsynced.failed });
       return;
     }
-    finishLogout({ clearSessionData: true });
+    finishLogout();
   }, [currentUser?.username, finishLogout]);
 
   const handleLogoutSyncNow = useCallback(async () => {
@@ -956,7 +956,7 @@ export default function App() {
       await handleManualSync();
       const unsynced = await countUnsyncedSyncOps(username).catch(() => null);
       if (unsynced && unsynced.total === 0) {
-        finishLogout({ clearSessionData: true });
+        finishLogout();
       } else if (unsynced) {
         setLogoutPrompt({ pending: unsynced.pending, failed: unsynced.failed });
       }

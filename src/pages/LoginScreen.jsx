@@ -8,6 +8,7 @@ import {
   loadOfflineSessionSnapshot,
   validateOfflineCredential,
 } from "../utils/offlineDb.js";
+import { isNetworkOfflineError } from "../utils/syncEngine.js";
 
 const REMEMBER_KEY = "hisab_remember_login";
 
@@ -84,7 +85,7 @@ export default function LoginScreen({ onLogin, onReady }) {
         } catch {
           offlineValid = false;
         }
-        if (offlineValid && /fetch|network|offline|failed to fetch|aborted|timeout|সংযোগ|উত্তর দিতে/i.test(message)) {
+        if (offlineValid && (isNetworkOfflineError(err) || /timeout|সংযোগ|উত্তর দিতে/i.test(message))) {
           await initializeOfflineCrypto(normalizedUsername, password);
           const snapshot = await loadOfflineSessionSnapshot(normalizedUsername, password);
           const offlineUser = snapshot || {
