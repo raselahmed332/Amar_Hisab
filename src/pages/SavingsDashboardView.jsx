@@ -212,9 +212,23 @@ export default function SavingsDashboardView({ currentUser, onOpenDetails, canCr
 
   const tabOptions = TABS.map((t) => ({
     value: t.value,
-    label: `${t.label} (${counts[t.value]})`,
+    label: t.label,
     icon: t.icon,
   }));
+
+  const statusCounts = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const base = plans.filter((p) => {
+      if (tab !== "ALL" && String(p.Type).toUpperCase() !== tab) return false;
+      if (q && !String(p.Name || "").toLowerCase().includes(q)) return false;
+      return true;
+    });
+    return {
+      active: base.filter((p) => String(p.Status).toUpperCase() !== "CLOSED").length,
+      closed: base.filter((p) => String(p.Status).toUpperCase() === "CLOSED").length,
+      all: base.length,
+    };
+  }, [plans, query, tab]);
 
   return (
     <div className="space-y-4">
@@ -231,7 +245,7 @@ export default function SavingsDashboardView({ currentUser, onOpenDetails, canCr
         }
       />
 
-      <Segmented options={tabOptions} value={tab} onChange={setTab} />
+      <Segmented className="segment-shop" options={tabOptions} value={tab} onChange={setTab} />
 
       <div className="space-y-2">
         <div className="relative">
@@ -247,7 +261,7 @@ export default function SavingsDashboardView({ currentUser, onOpenDetails, canCr
         <div className="flex gap-1.5">
           {FILTERS.map((f) => (
             <Chip key={f.value} active={filter === f.value} onClick={() => setFilter(f.value)}>
-              {f.label}
+              {f.label} ({statusCounts[f.value]})
             </Chip>
           ))}
         </div>
