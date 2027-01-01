@@ -242,7 +242,11 @@ export default function SavingsDetailsView({ planId, currentUser, wallets, can, 
     if (busy) return;
     const kind = form.kind;
     const user = currentUser.username;
-    if (kind !== "add-member" && kind !== "edit-member" && kind !== "edit-plan" && kind !== "close-fixed" && !form.account) {
+    const contributionMember = kind === "contribution"
+      ? (details?.members || []).find((m) => String(m.MemberID) === String(form.memberId))
+      : null;
+    const accountRequired = !(kind === "contribution" && contributionMember && !contributionMember.IsSelf);
+    if (accountRequired && kind !== "add-member" && kind !== "edit-member" && kind !== "edit-plan" && kind !== "close-fixed" && !form.account) {
       showAlert("একটি Account নির্বাচন করুন।", "error");
       return;
     }
@@ -288,7 +292,7 @@ export default function SavingsDetailsView({ planId, currentUser, wallets, can, 
     if (kind === "contribution") {
       const payload = {
         user, planId, memberId: form.memberId, amount: form.amount, date: form.date,
-        round: form.round, account: form.account, note: form.note, requestId: createClientId(),
+        round: form.round, account: contributionMember?.IsSelf ? form.account : "", note: form.note, requestId: createClientId(),
       };
       return runMutation({
         operation: "recordSavingsGroupContribution",
@@ -1016,10 +1020,11 @@ function ModalPopup({ modal, form, set, busy, currency, walletId, plan, members,
 
   const isAmount = ["contribution", "payout", "pay-installment", "deposit", "withdraw"].includes(kind);
   const showDate = kind !== "add-member" && kind !== "edit-member" && kind !== "edit-plan" && kind !== "close-fixed" && kind !== "close-flex";
-  const showAccount = isAmount || kind === "close-flex";
+  const selectedMember = (members || []).find((m) => String(m.MemberID) === String(form.memberId));
+  // Non-self contribution is record-only: no wallet account needed.
+  const showAccount = (isAmount || kind === "close-flex") && !(kind === "contribution" && selectedMember && !selectedMember.IsSelf);
 
   const availableRecipients = (members || []).filter((m) => !alreadyReceived[String(m.MemberID)] || String(m.MemberID) === String(form.recipientMemberId));
-  const selectedMember = (members || []).find((m) => String(m.MemberID) === String(form.memberId));
   const selectedRecipient = (members || []).find((m) => String(m.MemberID) === String(form.recipientMemberId));
 
   return (

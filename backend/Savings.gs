@@ -364,14 +364,14 @@ function savingsRoundDueDate_(plan, round) {
 // currency that matches the plan (when the plan already has one).
 // previousAccount (optional) is the plan's stored account: an edit that leaves
 // the account untouched may keep an account that has since been deactivated.
-function savingsWalletCurrency_(username, walletId, account, expectedCurrency, previousAccount) {
+function savingsWalletCurrency_(username, walletId, account, expectedCurrency, previousAccount, skipAccountCheck) {
   if (!walletId) return { error: savingsErr_("WALLET_REQUIRED", "Wallet নির্বাচন করুন।") };
   var accessErr = requireWalletAccess_(username, walletId);
   if (accessErr) return { error: savingsErr_("INVALID_WALLET", accessErr.message) };
   var activeErr = requireActiveWallet_(walletId);
   if (activeErr) return { error: savingsErr_(activeErr.code || "INVALID_WALLET", activeErr.message) };
   var wallet = getWalletById_(walletId);
-  var accountErr = requireActiveAccount_(walletId, account);
+  var accountErr = skipAccountCheck ? null : requireActiveAccount_(walletId, account);
   if (accountErr) {
     var unchanged = previousAccount !== undefined && previousAccount !== null &&
       String(previousAccount) === String(account);
@@ -988,7 +988,9 @@ function recordSavingsGroupContribution(data) {
   // Member must belong to THIS plan (fake/foreign memberIds are rejected).
   var member = savingsMemberRow_(plan.planId, data.memberId, plan.walletId);
   if (!member) return savingsErr_("INVALID_MEMBER", "এই সদস্য এই পরিকল্পনার নয়।");
-  var account = data.account || plan.account;
+  var isSelfMember = String(member.row[6] || "").toUpperCase() === "TRUE";
+  // Non-self contribution is record-only: account optional/ignored.
+  var account = isSelfMember ? (data.account || plan.account) : "";
   var requestId = String(data.requestId || data.clientId || "");
   var fingerprint = JSON.stringify([plan.planId, round, String(data.memberId), toCents_(amount), date, String(account), String(data.user), String(data.note || "").trim()]);
   var oblSheet = getSavingsGroupObligationsSheet_(r.walletId || plan.walletId);
@@ -1010,9 +1012,8 @@ function recordSavingsGroupContribution(data) {
   var openRound = savingsCurrentOpenRound_(plan);
   if (!openRound) return savingsErr_("NO_OPEN_ROUND", "সব রাউন্ডের পেআউট হয়ে গেছে।");
   if (round !== openRound) return savingsErr_("ROUND_NOT_OPEN", "শুধু চলমান রাউন্ড (" + openRound + ") এ কিস্তি দেওয়া যাবে।");
-  var wc = savingsWalletCurrency_(data.user, plan.walletId, account, plan.currency, plan.account);
+  var wc = savingsWalletCurrency_(data.user, plan.walletId, account, plan.currency, plan.account, !isSelfMember);
   if (wc.error) return wc.error;
-  var isSelfMember = String(member.row[6] || "").toUpperCase() === "TRUE";
   // Locate obligation + cap check before balance so errors are deterministic.
   var obligationId = null, oblRn = -1, paidCents = 0, existingReqCell = "";
   var oblRows = readSheetRows_(oblSheet, SAVINGS_GROUP_OBLIGATION_HEADERS);
