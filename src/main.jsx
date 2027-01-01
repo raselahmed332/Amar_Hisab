@@ -65,7 +65,7 @@ if ("serviceWorker" in navigator && !import.meta.env.DEV && !isNative()) {
   });
 }
 
-// Dismiss the static splash (index.html) after ~1.5s from navigation
+// Dismiss the static splash (index.html) after ~2.5s from navigation
 // start. The app renders underneath it, so offline/cache startup and
 // login are never blocked; this only fades the overlay away.
 (function dismissSplash() {
@@ -73,7 +73,7 @@ if ("serviceWorker" in navigator && !import.meta.env.DEV && !isNative()) {
   if (!splash) return;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const elapsed = performance.now();
-  const wait = Math.max(0, (reduced ? 600 : 1500) - elapsed);
+  const wait = Math.max(0, (reduced ? 600 : 2500) - elapsed);
   setTimeout(() => {
     splash.classList.add("ah-splash-hide");
     setTimeout(() => splash.remove(), reduced ? 0 : 400);
