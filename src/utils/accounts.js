@@ -107,6 +107,24 @@ export function accountName(walletId, accountId) {
   return a ? a.Name : String(accountId || "");
 }
 
+// Cash detection for Deposit/Withdraw labelling: account TYPE (name/code)
+// first, then the account name itself ("Cash", "নগদ"). The other leg of a
+// bank operation is only known by name, so nameHint is matched against the
+// wallet's registry too.
+export function isCashAccount(walletId, accountId, nameHint) {
+  let a = accountId ? getAccount(walletId, accountId) : null;
+  if (!a && nameHint) {
+    const hint = String(nameHint).trim().toLowerCase();
+    a = Array.from(registry.values()).find(
+      (x) => x.WalletID === String(walletId) && x.Name.trim().toLowerCase() === hint
+    ) || null;
+  }
+  const typeText = a ? `${a.AccountTypeName} ${a.AccountTypeCode}` : "";
+  if (/cash|নগদ/i.test(typeText)) return true;
+  const name = String((a && a.Name) || nameHint || accountId || "").trim().toLowerCase();
+  return name === "cash" || name === "নগদ" || name.startsWith("cash ");
+}
+
 // Fetches the accounts for the given wallets and merges them in. Never throws:
 // a failed load leaves whatever is cached in place so the app stays usable.
 export async function loadAccounts(username, walletIds) {

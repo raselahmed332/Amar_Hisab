@@ -4,6 +4,7 @@ import Select from "../components/Select.jsx";
 import Popup from "../components/Popup.jsx";
 import TransactionCard from "../components/TransactionCard.jsx";
 import { compareNewestFirst } from "../utils/sortTransactions.js";
+import { counterpartMap, findCounterpart } from "../utils/transferDisplay.js";
 import { DATE_CHOICES } from "../utils/loan.js";
 import { dateInRange, todayStr } from "../utils/dates.js";
 import { getWalletAccounts, onAccountsChange } from "../utils/accounts.js";
@@ -119,6 +120,7 @@ export default function TransactionsView({ transactions, transactionBalances, wa
     setPage(1);
   }, [searchTerm, filterType, filterWallet, filterUser, filterAccount, dateRange]);
 
+  const byId = useMemo(() => counterpartMap(transactions), [transactions]);
   const totalPages = Math.max(1, Math.ceil(filteredTxns.length / PER_PAGE));
   const pageItems = filteredTxns.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 
@@ -285,7 +287,7 @@ export default function TransactionsView({ transactions, transactionBalances, wa
             />
           </div>
         ) : (
-          pageItems.map((t) => <TransactionCard key={t.ID} t={t} balanceAfter={transactionBalances?.get(t)} userMap={userMap} canEdit={canEdit} canDelete={canDelete} onEdit={onEdit} onDelete={onDelete} />)
+          pageItems.map((t) => <TransactionCard key={t.ID} t={t} counterpart={findCounterpart(byId, t)} balanceAfter={transactionBalances?.get(t)} userMap={userMap} canEdit={canEdit} canDelete={canDelete} onEdit={onEdit} onDelete={onDelete} />)
         )}
       </div>
 

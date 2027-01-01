@@ -11,6 +11,7 @@ import { PIN_CHANGE_ERRORS, PIN_LENGTH_TEXT, validatePinChange } from "../utils/
 import { Segmented } from "../ui/index.jsx";
 import TransactionCard from "../components/TransactionCard.jsx";
 import { compareNewestFirst } from "../utils/sortTransactions.js";
+import { counterpartMap, findCounterpart } from "../utils/transferDisplay.js";
 import { safeImageSrc } from "../utils/safeUrl.js";
 
 const DEFAULT_WALLET_KEY = "hisab_default_wallet";
@@ -77,6 +78,7 @@ export default function UserProfileView({ currentUser, transactions, transaction
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
+  const byId = counterpartMap(transactions);
   const ownTransactions = transactions.filter(t => t.User === currentUser.username).sort(compareNewestFirst);
 
   // Resolve the wallet to display: the active filter if it still exists, else
@@ -423,7 +425,7 @@ export default function UserProfileView({ currentUser, transactions, transaction
               {selectedWallet ? `${selectedWallet.WalletName}-এ কোনো লেনদেন নেই।` : 'কোনো লেনদেন নেই।'}
             </div>
           ) : pageItems.map((t) => (
-            <TransactionCard key={t.ID} t={t} balanceAfter={transactionBalances?.get(t)} canEdit={canEdit} canDelete={canDelete} onEdit={onEditTxn} onDelete={onDeleteTxn} />
+            <TransactionCard key={t.ID} t={t} counterpart={findCounterpart(byId, t)} balanceAfter={transactionBalances?.get(t)} canEdit={canEdit} canDelete={canDelete} onEdit={onEditTxn} onDelete={onDeleteTxn} />
           ))}
         </div>
 

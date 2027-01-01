@@ -2,7 +2,8 @@ import { Icon } from "../ui/Icon.jsx";
 import { useState } from "react";
 import Popup from "./Popup.jsx";
 import { DetailCell, toneStyle } from "../ui/index.jsx";
-import { accountName } from "../utils/accounts.js";
+import { accountName, isCashAccount } from "../utils/accounts.js";
+import { transferDisplay } from "../utils/transferDisplay.js";
 import { MASK, useBalanceReveal } from "../utils/balanceReveal.jsx";
 import { formatMoney, currencyPrefix } from "../utils/currency.js";
 import { fmtLocalDateTime } from "../utils/dates.js";
@@ -36,14 +37,15 @@ const TYPE_BADGES = {
 // category. The badge color/icon follow the row's money direction (in = green,
 // out = rose) so they never contradict the +/- amount; the label keeps the
 // operation name that the user performed.
-function getBadge(t) {
-  if (t.SourceCategory === "Bank Operation") {
+function getBadge(t, display) {
+  // Money-move legs: Deposit / Withdraw / Transfer per Rasel's cash rules,
+  // colour follows the leg direction so it never contradicts the +/- amount.
+  if (display) {
     const into = t.Type === "Transfer In";
-    const isWithdraw = String(t.WhereVendor || "").toLowerCase().includes("withdraw");
-    return {
-      ...TYPE_BADGES[into ? "Bank Deposit" : "Bank Withdraw"],
-      label: isWithdraw ? "Bank Withdraw" : "Bank Deposit",
-    };
+    const base = display.label === "Transfer"
+      ? TYPE_BADGES.Transfer
+      : TYPE_BADGES[into ? "Bank Deposit" : "Bank Withdraw"];
+    return { ...base, label: display.label };
   }
   // Legacy transfer rows that carry their direction in the vendor text. Only
   // applied to transfer rows — an Expense vendor containing "deposit"/"withdraw"
@@ -87,8 +89,14 @@ function syncBadgeFor(status) {
   return match ? SYNC_BADGES[match] : null;
 }
 
-export default function TransactionCard({ t, balanceAfter, userMap, canEdit, canDelete, onEdit, onDelete }) {
-  const badge = getBadge(t);
+export default function TransactionCard({ t, counterpart, balanceAfter, userMap, canEdit, canDelete, onEdit, onDelete }) {
+  const display = transferDisplay(t, {
+    counterpart,
+    resolveAccountName: accountName,
+    isCash: isCashAccount,
+  });
+  const badge = getBadge(t, display);
+  const title = display ? display.label : (t.SourceCategory || t.Description || "Transaction");
   const syncBadge = syncBadgeFor(t.SyncStatus);
   const syncTone = syncBadge ? toneStyle(syncBadge.tone) : null;
   const isIncome = t.Type === "Income" || t.Type === "Transfer In" || t.Type === "Loan In" || t.Type === "Loan Repaid" || t.Type === "Bank Deposit" || t.Type === "Savings Withdrawal" || t.Type === "Savings Payout" || t.Type === "Shop Credit Payment Reversal";
@@ -121,7 +129,7 @@ export default function TransactionCard({ t, balanceAfter, userMap, canEdit, can
         </div>
         <div className="min-w-0">
           <div className="font-bold text-xs text-ink flex items-center gap-1.5">
-            <span className="truncate">{t.SourceCategory || t.Description || "Transaction"}</span>
+            <span className="truncate">{title}</span>
             <span
               className="badge shrink-0"
               style={{ background: tile.background, color: tile.color }}
@@ -139,10 +147,8 @@ export default function TransactionCard({ t, balanceAfter, userMap, canEdit, can
             ) : null}
           </div>
           <div className="text-[13px] text-ink-2 mt-0.5 truncate">
-            {t.Type === "Transfer In" || t.Type === "Transfer Out"
-              ? (t.Type === "Transfer Out"
-                  ? `${t.WalletName} → ${t.WhereVendor}`
-                  : `${t.WhereVendor} → ${t.WalletName}`)
+            {display
+              ? display.subtitle
               : (t.WalletName ? t.WalletName + " • " : "") + (t.Account ? accountName(t.WalletID, t.Account) : "")}
           </div>
           <div className="text-[12px] text-ink-3 mt-0.5">
@@ -183,7 +189,7 @@ export default function TransactionCard({ t, balanceAfter, userMap, canEdit, can
             <Icon name={badge.icon} />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="font-bold text-sm text-ink truncate">{t.SourceCategory || t.Description || "Transaction"}</div>
+            <div className="font-bold text-sm text-ink truncate">{title}</div>
             <div className="text-[13px] text-ink-2">{t.WalletName ? `${t.WalletName} • ` : ""}{t.Currency}</div>
           </div>
           <div className="font-bold text-sm tnum" style={{ color: amountColor }}>
