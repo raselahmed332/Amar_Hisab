@@ -41,8 +41,12 @@ function stripFromTo(vendor) {
   return String(vendor || "").replace(/^(to|from)\s+/i, "").trim();
 }
 
-// Returns { label, subtitle } for a Transfer In/Out leg, or null when the
-// row is not a money-move leg the caller should relabel.
+// Returns { title, badge, kind, subtitle } for a Transfer In/Out leg, or
+// null when the row is not a money-move leg the caller should relabel.
+// Same-wallet bank operation: title stays "Bank Operation", ONLY the badge
+// changes (Deposit/Withdraw/Transfer by the cash rule). Wallet->wallet:
+// title "Transfer" and badge "Transfer Out/In" stay as they were; only the
+// subtitle gains the wallet + account names.
 export function transferDisplay(t, { counterpart = null, resolveAccountName, isCash } = {}) {
   if (!t || (t.Type !== "Transfer In" && t.Type !== "Transfer Out")) return null;
   const nameOf = resolveAccountName || ((walletId, accountId) => String(accountId || ""));
@@ -61,7 +65,7 @@ export function transferDisplay(t, { counterpart = null, resolveAccountName, isC
     const route = out
       ? `${fromAccount} → ${toAccount}`
       : `${toAccount} ← ${fromAccount}`;
-    return { label, subtitle: ownWallet ? `${ownWallet} • ${route}` : route };
+    return { title: "Bank Operation", badge: label, kind: "bank", subtitle: ownWallet ? `${ownWallet} • ${route}` : route };
   }
 
   if (t.SourceCategory === "Transfer") {
@@ -75,12 +79,14 @@ export function transferDisplay(t, { counterpart = null, resolveAccountName, isC
       const toCash = cashOf(t.WalletID, out ? counterpart.Account : t.Account, toAccount);
       const label = fromCash && !toCash ? "Deposit" : toCash && !fromCash ? "Withdraw" : "Transfer";
       const route = out ? `${fromAccount} → ${toAccount}` : `${toAccount} ← ${fromAccount}`;
-      return { label, subtitle: ownWallet ? `${ownWallet} • ${route}` : route };
+      return { title: "Bank Operation", badge: label, kind: "bank", subtitle: ownWallet ? `${ownWallet} • ${route}` : route };
     }
     const own = ownAccount ? `${ownWallet} • ${ownAccount}` : ownWallet;
     const other = otherAccount ? `${otherWallet} • ${otherAccount}` : otherWallet;
     return {
-      label: "Transfer",
+      title: "Transfer",
+      badge: out ? "Transfer Out" : "Transfer In",
+      kind: "transfer",
       subtitle: out ? `${own} → ${other}` : `${own} ← ${other}`,
     };
   }

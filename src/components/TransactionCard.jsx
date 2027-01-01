@@ -38,14 +38,15 @@ const TYPE_BADGES = {
 // out = rose) so they never contradict the +/- amount; the label keeps the
 // operation name that the user performed.
 function getBadge(t, display) {
-  // Money-move legs: Deposit / Withdraw / Transfer per Rasel's cash rules,
-  // colour follows the leg direction so it never contradicts the +/- amount.
   if (display) {
+    // Wallet->wallet labels were already correct: Transfer Out/In badge.
+    if (display.kind === "transfer") return TYPE_BADGES[t.Type];
+    // Same-wallet bank operation: only the badge text changes
+    // (Deposit/Withdraw/Transfer); colour follows leg direction so it
+    // never contradicts the +/- amount, icon stays landmark.
     const into = t.Type === "Transfer In";
-    const base = display.label === "Transfer"
-      ? TYPE_BADGES.Transfer
-      : TYPE_BADGES[into ? "Bank Deposit" : "Bank Withdraw"];
-    return { ...base, label: display.label };
+    const base = TYPE_BADGES[into ? "Bank Deposit" : "Bank Withdraw"];
+    return { ...base, label: display.badge };
   }
   // Legacy transfer rows that carry their direction in the vendor text. Only
   // applied to transfer rows — an Expense vendor containing "deposit"/"withdraw"
@@ -96,7 +97,7 @@ export default function TransactionCard({ t, counterpart, balanceAfter, userMap,
     isCash: isCashAccount,
   });
   const badge = getBadge(t, display);
-  const title = display ? display.label : (t.SourceCategory || t.Description || "Transaction");
+  const title = display ? display.title : (t.SourceCategory || t.Description || "Transaction");
   const syncBadge = syncBadgeFor(t.SyncStatus);
   const syncTone = syncBadge ? toneStyle(syncBadge.tone) : null;
   const isIncome = t.Type === "Income" || t.Type === "Transfer In" || t.Type === "Loan In" || t.Type === "Loan Repaid" || t.Type === "Bank Deposit" || t.Type === "Savings Withdrawal" || t.Type === "Savings Payout" || t.Type === "Shop Credit Payment Reversal";
@@ -128,8 +129,8 @@ export default function TransactionCard({ t, counterpart, balanceAfter, userMap,
           <Icon name={badge.icon} />
         </div>
         <div className="min-w-0">
-          <div className="font-bold text-xs text-ink flex items-center gap-1.5">
-            <span className="truncate">{title}</span>
+          <div className="font-bold text-xs text-ink flex flex-wrap items-center gap-1.5">
+            <span className={display ? "whitespace-nowrap" : "truncate"}>{title}</span>
             <span
               className="badge shrink-0"
               style={{ background: tile.background, color: tile.color }}
