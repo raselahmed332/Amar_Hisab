@@ -8,3 +8,159 @@ body {
 .dark body {
   background-color: #080e0c;
 }
+
+/* ---- Splash screen (static, pre-bundle; dismissed by main.jsx) ---- */
+#ah-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* Light theme (default); .dark overrides below. theme-init.js sets the
+     .dark class before first paint from the saved/system theme. */
+  background:
+    radial-gradient(120% 60% at 85% 0%, rgba(16, 185, 129, 0.20), transparent 55%),
+    radial-gradient(110% 55% at 0% 100%, rgba(5, 150, 105, 0.16), transparent 55%),
+    linear-gradient(165deg, #f7fbf8 0%, #eef6f1 55%, #e2f0e8 100%);
+  color: #0c1a14;
+  font-family: "Hind Siliguri", system-ui, -apple-system, "Segoe UI", sans-serif;
+  transition: opacity 0.35s ease;
+}
+
+#ah-splash.ah-splash-hide {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ah-splash-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 24px;
+}
+
+.ah-splash-icon {
+  width: 148px;
+  height: 148px;
+  border-radius: 34px;
+  box-shadow:
+    0 0 0 1px rgba(110, 231, 183, 0.35),
+    0 18px 50px rgba(0, 0, 0, 0.45),
+    0 0 64px rgba(16, 185, 129, 0.45);
+}
+
+.ah-splash-title {
+  margin-top: 34px;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+}
+
+.ah-splash-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 190px;
+  margin-top: 14px;
+  color: #f5d67b;
+  font-size: 13px;
+}
+
+.ah-splash-divider::before,
+.ah-splash-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245, 214, 123, 0.75), transparent);
+}
+
+.ah-splash-tagline {
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+  color: #076a4d;
+}
+
+.ah-splash-sub {
+  margin-top: 10px;
+  font-size: 15px;
+  color: #3d7a63;
+}
+
+.ah-splash-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(34px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.ah-splash-bar {
+  width: min(240px, 62vw);
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(11, 143, 104, 0.20);
+  overflow: hidden;
+}
+
+.ah-splash-bar-fill {
+  height: 100%;
+  width: 40%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #10b981, #a7f3d0);
+  animation: ah-splash-load 1.5s ease forwards;
+}
+
+@keyframes ah-splash-load {
+  from { width: 8%; }
+  to { width: 100%; }
+}
+
+.ah-splash-version {
+  font-size: 13px;
+  color: rgba(12, 26, 20, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ah-splash {
+    transition: none;
+  }
+  .ah-splash-bar-fill {
+    animation: none;
+    width: 100%;
+  }
+}
+
+/* Dark theme splash: chosen dark-emerald design. */
+.dark #ah-splash {
+  background:
+    radial-gradient(120% 60% at 85% 0%, rgba(16, 185, 129, 0.28), transparent 55%),
+    radial-gradient(110% 55% at 0% 100%, rgba(5, 150, 105, 0.22), transparent 55%),
+    linear-gradient(165deg, #0a2e22 0%, #06231a 45%, #04150f 100%);
+  color: #ffffff;
+}
+
+.dark .ah-splash-tagline {
+  color: #c9f2e2;
+}
+
+.dark .ah-splash-sub {
+  color: #8fd8bc;
+}
+
+.dark .ah-splash-bar {
+  background: rgba(110, 231, 183, 0.22);
+}
+
+.dark .ah-splash-version {
+  color: rgba(201, 242, 226, 0.75);
+}

@@ -18,4 +18,12 @@
   } catch (e) {
     /* storage blocked - the app still renders, just with the default theme */
   }
+  // Splash fallback: if the JS bundle ever fails to load, never leave the
+  // splash covering the page. main.jsx normally dismisses it at ~1.5s.
+  document.addEventListener("DOMContentLoaded", function () {
+    setTimeout(function () {
+      var splash = document.getElementById("ah-splash");
+      if (splash) splash.remove();
+    }, 4000);
+  });
 })();

@@ -33,3 +33,22 @@ test("skeleton loading cards", () => {
   assert.match(read("src/ui/index.jsx"), /skeleton-card/);
   assert.match(read("src/index.css"), /ah-shimmer/);
 });
+
+test("splash screen chosen design, non-blocking dismissal", () => {
+  const html = read("index.html");
+  assert.match(html, /id="ah-splash"/);
+  assert.match(html, /icons\/icon-512\.png/);
+  assert.match(html, /মাই পার্সোনাল হিসাব/);
+  assert.match(html, /YOUR MONEY, CLEARLY MANAGED/);
+  assert.match(html, /খরচ • সাশ্রয় • ভবিষ্যৎ পরিকল্পনা/);
+  assert.match(html, /Version 1\.0\.0/);
+  const css = read("public/prepaint.css");
+  assert.match(css, /#ah-splash \{[^}]*position: fixed/);
+  assert.match(css, /prefers-reduced-motion: reduce/);
+  assert.match(css, /\.dark #ah-splash/); // dark theme variant
+  assert.match(css, /#ah-splash \{[^}]*#f7fbf8/); // light theme default
+  const main = read("src/main.jsx");
+  assert.match(main, /ah-splash-hide/);
+  assert.match(main, /1500/);
+  assert.match(read("public/theme-init.js"), /Splash fallback/);
+});

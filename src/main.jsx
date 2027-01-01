@@ -65,6 +65,21 @@ if ("serviceWorker" in navigator && !import.meta.env.DEV && !isNative()) {
   });
 }
 
+// Dismiss the static splash (index.html) after ~1.5s from navigation
+// start. The app renders underneath it, so offline/cache startup and
+// login are never blocked; this only fades the overlay away.
+(function dismissSplash() {
+  const splash = document.getElementById("ah-splash");
+  if (!splash) return;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const elapsed = performance.now();
+  const wait = Math.max(0, (reduced ? 600 : 1500) - elapsed);
+  setTimeout(() => {
+    splash.classList.add("ah-splash-hide");
+    setTimeout(() => splash.remove(), reduced ? 0 : 400);
+  }, wait);
+})();
+
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <ToastProvider>
