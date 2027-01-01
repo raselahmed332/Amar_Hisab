@@ -80,7 +80,7 @@ export default memo(function WalletCard({ wallet, summary, index, onOpen }) {
       style={{ background: p.tint, borderColor: p.border }}
     >
       <div className="flex items-center gap-2 mb-2.5 font-bold text-sm text-ink">
-        <span className="text-lg" style={{ fontSize: flag.length > 2 ? 13 : undefined }}>{flag}</span>
+        <span style={{ fontSize: /[^\x00-\x7F]/.test(flag) ? 28 : 13, lineHeight: 1 }}>{flag}</span>
         <span className="truncate">{wallet.WalletName} ({wallet.Currency})</span>
       </div>
 

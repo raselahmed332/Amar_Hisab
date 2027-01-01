@@ -240,7 +240,7 @@ function CurrenciesManager({ currentUser, can, showAlert }) {
           <div className="grid grid-cols-[1fr_72px] gap-2">
             <div><label className={LABEL_CLS} htmlFor="cur-code">Code</label><input id="cur-code" autoFocus value={code} onChange={(e) => { setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3)); if (addError) setAddError(''); }} placeholder="USD" maxLength={3} className={`${INPUT_CLS} uppercase tracking-wider`} /></div>
             <div><label className={LABEL_CLS} htmlFor="cur-symbol">Symbol</label><input id="cur-symbol" value={symbol} onChange={(e) => setSymbol(e.target.value.slice(0, 6))} placeholder="$" maxLength={6} className={`${INPUT_CLS} text-center text-base`} /></div>
-            <div><label className={LABEL_CLS} htmlFor="cur-flag">Flag (optional)</label><input id="cur-flag" value={flag} onChange={(e) => setFlag(e.target.value.slice(0, 8))} placeholder="🏳️" maxLength={8} className={`${INPUT_CLS} text-center text-base`} /></div>
+            <div><label className={LABEL_CLS} htmlFor="cur-flag">Flag (optional)</label><input id="cur-flag" value={flag} onChange={(e) => setFlag(e.target.value.slice(0, 8))} placeholder="🏳️" maxLength={8} className={`${INPUT_CLS} text-center text-[28px] leading-none`} /></div>
           </div>
           <div className="grid grid-cols-[96px_1fr] items-center gap-2">
             <div><label className={LABEL_CLS} htmlFor="cur-decimals">Decimals</label><input id="cur-decimals" type="number" min="0" max="3" step="1" value={decimals} onChange={(e) => { setDecimals(e.target.value); if (addError) setAddError(''); }} className={`${INPUT_CLS} text-center`} /></div>
@@ -277,7 +277,7 @@ function CurrenciesManager({ currentUser, can, showAlert }) {
         <div className="space-y-3">
           <div className="grid grid-cols-[1fr_88px] gap-2">
             <div><label className={LABEL_CLS} htmlFor="edit-cur-symbol">Symbol</label><input id="edit-cur-symbol" value={editSymbol} onChange={(e) => setEditSymbol(e.target.value.slice(0, 6))} maxLength={6} placeholder="৳" className={`${INPUT_CLS} text-center text-base`} /></div>
-            <div><label className={LABEL_CLS} htmlFor="edit-cur-flag">Flag (optional)</label><input id="edit-cur-flag" value={editFlag} onChange={(e) => setEditFlag(e.target.value.slice(0, 8))} placeholder="🏳️" maxLength={8} className={`${INPUT_CLS} text-center text-base`} /></div>
+            <div><label className={LABEL_CLS} htmlFor="edit-cur-flag">Flag (optional)</label><input id="edit-cur-flag" value={editFlag} onChange={(e) => setEditFlag(e.target.value.slice(0, 8))} placeholder="🏳️" maxLength={8} className={`${INPUT_CLS} text-center text-[28px] leading-none`} /></div>
             <div><label className={LABEL_CLS} htmlFor="edit-cur-decimals">Decimals</label><input id="edit-cur-decimals" type="number" min="0" max="3" step="1" value={editDecimals} onChange={(e) => setEditDecimals(e.target.value)} className={`${INPUT_CLS} text-center`} /></div>
           </div>
           <div className="rounded-xl bg-[var(--ah-surface-2)] border border-[var(--ah-border)] p-3 space-y-2.5">
