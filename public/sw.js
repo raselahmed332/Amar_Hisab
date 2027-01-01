@@ -9,7 +9,7 @@
 // PRECACHE placeholder below with the JSON list of that build's hashed assets,
 // so the whole shell is cached at install time - not just index.html.
 
-const CACHE_VERSION = "amar-hisab-shell-v4";
+const CACHE_VERSION = "amar-hisab-shell-v5"; // bump when non-hashed shell files (prepaint.css/theme-init.js) change
 // Replaced with a JSON array of this build's assets. When the raw file is
 // served (dev server, or a build that skipped the plugin) it stays a literal
 // token, JSON.parse throws, and the install handler falls back to the two shell
@@ -136,6 +136,23 @@ self.addEventListener("fetch", (event) => {
             (await caches.match(BASE_PATH)) ||
             (await caches.match(toAbsolute("index.html")));
           return cached || offlineResponse();
+        }
+      })(),
+    );
+    return;
+  }
+
+  // Non-hashed shell files must never be cache-first: fresh index.html
+  // paired with a stale prepaint.css rendered the splash unstyled.
+  if (/\/(prepaint\.css|theme-init\.js|manifest\.webmanifest)$/.test(url.pathname)) {
+    event.respondWith(
+      (async () => {
+        try {
+          const fresh = await fetch(request);
+          await putInCache(request, fresh);
+          return fresh;
+        } catch (error) {
+          return (await caches.match(request, { ignoreSearch: true })) || offlineResponse();
         }
       })(),
     );

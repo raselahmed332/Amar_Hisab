@@ -30,25 +30,25 @@
   <meta property="og:title" content="Amar Hisab - Personal Finance Web App">
   <title>Amar Hisab - Personal Finance Web App</title>
 
-  <link rel="stylesheet" href="%BASE_URL%prepaint.css">
+  <link rel="stylesheet" href="%BASE_URL%prepaint.css?v=3">
 
-  <script src="%BASE_URL%theme-init.js"></script>
+  <script src="%BASE_URL%theme-init.js?v=3"></script>
 </head>
 
 <body>
   <!-- Splash: static markup so it paints before the JS bundle loads.
        main.jsx dismisses it after ~1.5s; the app renders underneath, so
        offline/cache startup is never blocked by it. -->
-  <div id="ah-splash" role="status" aria-label="মাই পার্সোনাল হিসাব লোড হচ্ছে">
-    <div class="ah-splash-center">
-      <img class="ah-splash-icon" src="%BASE_URL%icons/icon-512.png" alt="" width="148" height="148">
-      <div class="ah-splash-title">মাই পার্সোনাল হিসাব</div>
+  <div id="ah-splash" style="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--ah-splash-bg,linear-gradient(165deg,#0a2e22 0%,#06231a 45%,#04150f 100%));color:var(--ah-splash-fg,#ffffff);font-family:'Hind Siliguri',system-ui,-apple-system,sans-serif;transition:opacity .35s ease" role="status" aria-label="মাই পার্সোনাল হিসাব লোড হচ্ছে">
+    <div class="ah-splash-center" style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px">
+      <img class="ah-splash-icon" style="width:148px;height:148px;border-radius:34px;box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 64px rgba(16,185,129,.45)" src="%BASE_URL%icons/icon-512.png" alt="" width="148" height="148">
+      <div class="ah-splash-title" style="margin-top:34px;font-size:34px;font-weight:700;line-height:1.25">মাই পার্সোনাল হিসাব</div>
       <div class="ah-splash-divider" aria-hidden="true"><span>✦</span></div>
       <div class="ah-splash-tagline">YOUR MONEY, CLEARLY MANAGED</div>
       <div class="ah-splash-sub">খরচ • সাশ্রয় • ভবিষ্যৎ পরিকল্পনা</div>
     </div>
-    <div class="ah-splash-bottom">
-      <div class="ah-splash-bar" aria-hidden="true"><div class="ah-splash-bar-fill"></div></div>
+    <div class="ah-splash-bottom" style="position:absolute;left:0;right:0;bottom:34px;display:flex;flex-direction:column;align-items:center;gap:16px">
+      <div class="ah-splash-bar" style="width:min(240px,62vw);height:5px;border-radius:999px;background:rgba(110,231,183,.22);overflow:hidden" aria-hidden="true"><div class="ah-splash-bar-fill"></div></div>
       <div class="ah-splash-version">Version 1.0.0</div>
     </div>
   </div>

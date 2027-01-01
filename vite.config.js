@@ -18,7 +18,7 @@ function offlineAppShellPrecache() {
       const manifestPath = resolve(dist, ".vite/manifest.json");
       const swPath = resolve(dist, "sw.js");
       if (!existsSync(swPath)) return;
-      let assets = ["./", "./index.html", "./theme-init.js", "./prepaint.css"];
+      let assets = ["./", "./index.html", "./theme-init.js?v=3", "./prepaint.css?v=3"];
       if (existsSync(manifestPath)) {
         try {
           const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));

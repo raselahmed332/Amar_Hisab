@@ -11,6 +11,8 @@ body {
 
 /* ---- Splash screen (static, pre-bundle; dismissed by main.jsx) ---- */
 #ah-splash {
+  --ah-splash-bg: radial-gradient(120% 60% at 85% 0%, rgba(16,185,129,.20), transparent 55%), radial-gradient(110% 55% at 0% 100%, rgba(5,150,105,.16), transparent 55%), linear-gradient(165deg,#f7fbf8 0%,#eef6f1 55%,#e2f0e8 100%);
+  --ah-splash-fg: #0c1a14;
   position: fixed;
   inset: 0;
   z-index: 9999;
@@ -30,7 +32,7 @@ body {
 }
 
 #ah-splash.ah-splash-hide {
-  opacity: 0;
+  opacity: 0 !important;
   pointer-events: none;
 }
 
@@ -142,6 +144,8 @@ body {
 
 /* Dark theme splash: chosen dark-emerald design. */
 .dark #ah-splash {
+  --ah-splash-bg: radial-gradient(120% 60% at 85% 0%, rgba(16,185,129,.28), transparent 55%), radial-gradient(110% 55% at 0% 100%, rgba(5,150,105,.22), transparent 55%), linear-gradient(165deg,#0a2e22 0%,#06231a 45%,#04150f 100%);
+  --ah-splash-fg: #ffffff;
   background:
     radial-gradient(120% 60% at 85% 0%, rgba(16, 185, 129, 0.28), transparent 55%),
     radial-gradient(110% 55% at 0% 100%, rgba(5, 150, 105, 0.22), transparent 55%),

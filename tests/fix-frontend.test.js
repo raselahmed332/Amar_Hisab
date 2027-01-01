@@ -159,7 +159,7 @@ test("CSP, service worker cleanup and deploy test gate are in place", () => {
   assert.match(read("index.html"), /Content-Security-Policy/);
   assert.match(read("index.html"), /connect-src 'self' https:/);
   const sw = read("public", "sw.js");
-  assert.match(sw, /amar-hisab-shell-v4/);
+  assert.match(sw, /amar-hisab-shell-v5/);
   assert.match(read("src", "main.jsx"), /storage\.persist/);
   const deploy = read(".github", "workflows", "deploy.yml");
   assert.match(deploy, /npm test/);

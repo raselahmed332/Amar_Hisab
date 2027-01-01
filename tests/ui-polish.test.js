@@ -51,4 +51,13 @@ test("splash screen chosen design, non-blocking dismissal", () => {
   assert.match(main, /ah-splash-hide/);
   assert.match(main, /1500/);
   assert.match(read("public/theme-init.js"), /Splash fallback/);
+  // Regression: stale SW-cached prepaint.css + fresh HTML = unstyled splash.
+  // Versioned URLs, inline critical layout, bumped cache, network-first shell.
+  assert.match(html, /prepaint\.css\?v=3/);
+  assert.match(html, /theme-init\.js\?v=3/);
+  assert.match(html, /id="ah-splash" style="position:fixed;inset:0;z-index:9999;display:flex/);
+  assert.match(html, /align-items:center;justify-content:center/);
+  const sw = read("public/sw.js");
+  assert.match(sw, /amar-hisab-shell-v5/);
+  assert.match(sw, /prepaint\\.css/);
 });
