@@ -443,7 +443,7 @@ export default function LoanDashboardView({ currentUser, loans, onLoansChange, c
 
       <div className="flex gap-2">
         <div className="relative flex-1">
-          <Icon name="search" className="absolute left-3 top-2.5 text-ink-3 text-xs" />
+          <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3 text-xs" />
           <Input
             type="text"
             value={search}
