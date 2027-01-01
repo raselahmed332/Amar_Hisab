@@ -698,7 +698,7 @@ export default function WalletManagementView({ currentUser, can, showAlert, wall
         {allWallets === null ? <LoadingState label="লোড হচ্ছে..." /> : null}
         {loadError ? <ErrorState text={loadError} onRetry={load} /> : null}
         {!loadError && allWallets && allWallets.length === 0 ? (
-          <EmptyState icon="vault" title="No wallets" text="Create your first wallet to get started." />
+          <EmptyState icon="vault" title="No wallets" text="Create your first wallet to get started." action={can('ADD_WALLET') ? <Button icon="plus" onClick={() => setAddOpen(true)}>প্রথম Wallet যোগ করুন</Button> : null} />
         ) : null}
         {/* space-y separates the per-wallet cards, so each row supplies its own
             border rather than relying on a divider inside a shared container. */}

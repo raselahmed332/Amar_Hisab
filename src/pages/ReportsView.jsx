@@ -491,7 +491,7 @@ export default function ReportsView({ wallets, currentUser, users, showAlert }) 
       <div>
         <label className="label">Period</label>
         <Segmented
-          className="w-full"
+          className="segment-shop segment-compact"
           value={period}
           onChange={changePeriod}
           options={[

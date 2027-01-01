@@ -291,6 +291,7 @@ export default function SavingsDashboardView({ currentUser, onOpenDetails, canCr
           icon="piggy-bank"
           title="কোনো সঞ্চয় পাওয়া যায়নি"
           text="নতুন সঞ্চয় তৈরি করে শুরু করুন।"
+          action={canCreate ? <Button icon="plus" onClick={() => onAdd && onAdd()}>প্রথম সঞ্চয় যোগ করুন</Button> : null}
         />
       ) : (
         sections.map((s) =>

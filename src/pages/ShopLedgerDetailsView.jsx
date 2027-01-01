@@ -576,6 +576,7 @@ export default function ShopLedgerDetailsView({
       ) : null}
 
       <Segmented
+        className="segment-shop"
         value={tab}
         onChange={setTab}
         options={[
@@ -591,7 +592,7 @@ export default function ShopLedgerDetailsView({
           bodyClassName="p-4 pt-0 space-y-2"
         >
           {markets.length === 0 ? (
-            <EmptyState icon="shopping-basket" title="কোনো বাজার নেই" text="প্রথম বাজারের রেকর্ড যোগ করুন।" />
+            <EmptyState icon="shopping-basket" title="কোনো বাজার নেই" text="প্রথম বাজারের রেকর্ড যোগ করুন।" action={canAddMarket ? <Button icon="plus" onClick={() => setModal({ type: "market-form" })}>প্রথম বাজার যোগ করুন</Button> : null} />
           ) : markets.map((market) => (
             <MarketCard
               key={market.MarketID}
@@ -613,7 +614,7 @@ export default function ShopLedgerDetailsView({
           bodyClassName="p-4 pt-0 space-y-2"
         >
           {payments.length === 0 ? (
-            <EmptyState icon="banknote" title="কোনো পেমেন্ট নেই" text="দোকানে পেমেন্ট যোগ করে শুরু করুন।" />
+            <EmptyState icon="banknote" title="কোনো পেমেন্ট নেই" text="দোকানে পেমেন্ট যোগ করে শুরু করুন।" action={canAddPayment ? <Button icon="plus" onClick={() => setModal({ type: "payment-form" })}>প্রথম পেমেন্ট যোগ করুন</Button> : null} />
           ) : payments.map((payment) => (
             <PaymentCard
               key={payment.PaymentID}

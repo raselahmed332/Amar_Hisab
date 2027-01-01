@@ -2712,8 +2712,15 @@ function NavItem({ icon, label, active, onClick }) {
       style={{ color: active ? "var(--ah-brand)" : "var(--ah-text-3)" }}
     >
       <span
-        className="w-9 h-7 rounded-lg flex items-center justify-center text-[17px] transition-colors"
-        style={{ background: active ? "var(--ah-brand-soft)" : "transparent" }}
+        className="flex items-center justify-center rounded-full transition-all"
+        style={{
+          width: active ? "2.9rem" : "2.25rem",
+          height: "1.95rem",
+          fontSize: active ? "20px" : "17px",
+          background: active ? "var(--ah-brand)" : "transparent",
+          color: active ? "var(--ah-brand-contrast)" : undefined,
+          boxShadow: active ? "var(--ah-shadow-sm)" : "none",
+        }}
       >
         <Icon name={icon} />
       </span>

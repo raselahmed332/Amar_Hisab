@@ -337,6 +337,7 @@ export default function ShopCreditLedgerDashboardView({ wallets, can, showAlert,
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1 overflow-x-auto">
           <Segmented
+            className="segment-shop"
             value={statusFilter}
             onChange={setStatusFilter}
             options={[
@@ -367,7 +368,7 @@ export default function ShopCreditLedgerDashboardView({ wallets, can, showAlert,
           icon={query ? "search" : "store"}
           title={query ? "কোনো দোকান পাওয়া যায়নি" : "কোনো দোকানের খাতা নেই"}
           text={query ? "সার্চ পরিবর্তন করে আবার চেষ্টা করুন।" : "প্রথম দোকানের খাতা তৈরি করে শুরু করুন।"}
-          action={query ? <Button size="sm" variant="secondary" onClick={() => setQuery("")}>সার্চ মুছুন</Button> : null}
+          action={query ? <Button size="sm" variant="secondary" onClick={() => setQuery("")}>সার্চ মুছুন</Button> : (canManageShop ? <Button icon="plus" onClick={() => setModal({ type: "shop" })}>প্রথম দোকানের খাতা যোগ করুন</Button> : null)}
         />
       ) : null}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

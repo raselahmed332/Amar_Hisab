@@ -753,9 +753,15 @@
   }
 
   .segment-item-active {
-    background: var(--ah-surface);
-    color: var(--ah-brand-strong);
+    background: var(--ah-brand);
+    color: var(--ah-brand-contrast);
     box-shadow: var(--ah-shadow-sm);
+  }
+
+  /* Compact shop-style tabs for 4-5 options (Reports period) */
+  .segment-compact .segment-item {
+    padding: 0.5rem 0.25rem;
+    font-size: 0.68rem;
   }
 
   /* Full-width shop-style segmented tabs: green selected, light other */
@@ -867,16 +873,38 @@
   }
 
   .empty-icon {
-    width: 3rem;
-    height: 3rem;
+    width: 4.5rem;
+    height: 4.5rem;
     border-radius: 999px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: var(--ah-surface-3);
-    color: var(--ah-text-3);
-    font-size: 1.1rem;
-    margin-bottom: 0.6rem;
+    background: radial-gradient(circle at 35% 30%, var(--ah-brand-soft-2), var(--ah-brand-soft));
+    color: var(--ah-brand);
+    font-size: 1.7rem;
+    margin-bottom: 0.8rem;
+    box-shadow: 0 0 0 8px var(--ah-surface-2), var(--ah-shadow-sm);
+  }
+
+  .skeleton-card {
+    border: 1px solid var(--ah-border);
+    border-radius: var(--ah-radius-sm, 14px);
+    background: var(--ah-surface);
+    padding: 1rem;
+  }
+  .skeleton-line {
+    height: 0.8rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--ah-surface-3) 25%, var(--ah-surface-2) 50%, var(--ah-surface-3) 75%);
+    background-size: 200% 100%;
+    animation: ah-shimmer 1.3s ease-in-out infinite;
+  }
+  @keyframes ah-shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton-line { animation: none; }
   }
 
   .empty-title {

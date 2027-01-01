@@ -8,7 +8,7 @@ import { DATE_CHOICES } from "../utils/loan.js";
 import { dateInRange, todayStr } from "../utils/dates.js";
 import { getWalletAccounts, onAccountsChange } from "../utils/accounts.js";
 import { metaHasMoreOlder, isWindowed } from "../utils/fastLogin.js";
-import { AppDateField, Chip, EmptyState, PageHeader } from "../ui/index.jsx";
+import { AppDateField, Chip, EmptyState, PageHeader, Segmented } from "../ui/index.jsx";
 
 // Shows the active window so the applied filter is visible without reopening
 // the sheet. "Custom" keeps the raw range because the two dates are the only
@@ -255,13 +255,13 @@ export default function TransactionsView({ transactions, transactionBalances, wa
         )}
       </div>
 
+      <Segmented
+        className="segment-shop"
+        value={filterType}
+        onChange={setFilterType}
+        options={["All", "Income", "Expense", "Transfer"]}
+      />
       <div className="flex gap-1.5 overflow-x-auto pb-1 text-xs">
-        {["All", "Income", "Expense", "Transfer"].map((t) => (
-          <Chip key={t} active={filterType === t} onClick={() => setFilterType(t)}>
-            {t}
-          </Chip>
-        ))}
-        <span className="text-ink-3 mx-1 self-center">|</span>
         {[{ id: "All", name: "All" }, ...accountChips].map((a) => (
           <Chip key={a.id} active={filterAccount === a.id} onClick={() => setFilterAccount(a.id)}>
             {a.name}

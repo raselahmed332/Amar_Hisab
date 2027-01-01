@@ -208,7 +208,7 @@ export default function UserProfileView({ currentUser, transactions, transaction
                 <div className="px-3 pb-1">
                   <div className="text-[12px] font-bold text-ink-3 mb-1">Theme Mode</div>
                   <Segmented
-                    className="w-full"
+                    className="segment-shop"
                     value={themeMode || "system"}
                     onChange={(v) => onSetTheme && onSetTheme(v)}
                     options={[

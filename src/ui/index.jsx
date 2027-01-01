@@ -19,9 +19,17 @@ function Spinner({ className = "" }) {
 
 export function LoadingState({ label = "লোড হচ্ছে..." }) {
   return (
-    <div className="empty">
-      <Spinner className="mx-auto mb-3" />
-      <div className="empty-title">{label}</div>
+    <div role="status" aria-label={label}>
+      <div className="space-y-2.5" aria-hidden="true">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="skeleton-card">
+            <div className="skeleton-line" style={{ width: "45%" }} />
+            <div className="skeleton-line mt-2.5" style={{ width: "75%" }} />
+            <div className="skeleton-line mt-2.5" style={{ width: "30%" }} />
+          </div>
+        ))}
+      </div>
+      <div className="empty-title text-center mt-3">{label}</div>
     </div>
   );
 }
