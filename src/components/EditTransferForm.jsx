@@ -3,9 +3,9 @@ import { useState, useEffect } from "react";
 import { api } from "../api.js";
 import Popup from "./Popup.jsx";
 import { useToast } from "./Toast.jsx";
-import { AppDateField } from "../ui/index.jsx";
+import { AmountInput, AppDateField, Avatar, SubmitButton, Field, Input, Textarea } from "../ui/index.jsx";
 import { accountName } from "../utils/accounts.js";
-import { amountInputProps } from "../utils/currency.js";
+import { AMOUNT_TOAST_MESSAGE, isMissingOrNonPositiveAmount } from "../utils/validation.js";
 
 export default function EditTransferForm({ transaction, currentUser, onSave, onCancel }) {
   const [loading, setLoading] = useState(true);
@@ -90,8 +90,8 @@ export default function EditTransferForm({ transaction, currentUser, onSave, onC
   const handleSubmit = (e) => {
     e.preventDefault();
     if (submitting) return;
-    if (!fromAmount || Number(fromAmount) <= 0) return toast.error('সঠিক পরিমাণ লিখুন!');
-    if (!toAmount || Number(toAmount) <= 0) return toast.error('সঠিক পরিমাণ লিখুন!');
+    if (isMissingOrNonPositiveAmount(fromAmount)) return toast.error(AMOUNT_TOAST_MESSAGE);
+    if (isMissingOrNonPositiveAmount(toAmount)) return toast.error(AMOUNT_TOAST_MESSAGE);
     setSubmitting(true);
     onSave({ id: transaction.ID, walletId: transaction.WalletID, date, fromAmount, toAmount, note, description }).catch(() => {}).finally(() => setSubmitting(false));
   };
@@ -102,31 +102,29 @@ export default function EditTransferForm({ transaction, currentUser, onSave, onC
         <div className="card-inset p-3 space-y-2">
           <div className="text-xs font-bold text-ink uppercase tracking-wider">From (কোথা থেকে)</div>
           <div className="text-xs text-ink-2">{pair.out.walletName} — {accountName(pair.out.walletId, pair.out.account)}</div>
-          <div>
-            <label className="label">Amount</label>
+          <Field label="Amount">
             <div className="relative flex items-center">
-              <input type="number" step={amountInputProps(pair.out.currency).step} value={fromAmount} onChange={(e) => { setFromAmount(e.target.value); if (sameCurrency) setToAmount(e.target.value); }} placeholder={amountInputProps(pair.out.currency).placeholder} className="input pr-12 py-1.5 text-xs font-semibold" required />
+              <AmountInput currency={pair.out.currency} value={fromAmount} onChange={(e) => { setFromAmount(e.target.value); if (sameCurrency) setToAmount(e.target.value); }} className="input pr-12 py-1.5 text-xs font-semibold" required />
               <span className="absolute right-2 text-[12px] font-bold text-ink-3">{pair.out.currency}</span>
             </div>
-          </div>
+          </Field>
         </div>
 
         <div className="flex justify-center -my-2 relative z-10">
-          <div className="w-8 h-8 rounded-full bg-[var(--ah-info)] text-white flex items-center justify-center text-xs shadow-md border-2 border-white dark:border-gray-900">
+          <Avatar size="w-8 h-8" className="bg-[var(--ah-info)] text-white text-xs shadow-md border-2 border-white dark:border-gray-900">
             <Icon name="arrow-up-down" />
-          </div>
+          </Avatar>
         </div>
 
         <div className="card-inset p-3 space-y-2">
           <div className="text-xs font-bold text-ink uppercase tracking-wider">To (কোথায়)</div>
           <div className="text-xs text-ink-2">{pair.in.walletName} — {accountName(pair.in.walletId, pair.in.account)}</div>
-          <div>
-            <label className="label">Amount Received</label>
+          <Field label="Amount Received">
             <div className="relative flex items-center">
-              <input type="number" step={amountInputProps(pair.in.currency).step} value={toAmount} onChange={(e) => setToAmount(e.target.value)} placeholder={amountInputProps(pair.in.currency).placeholder} className="input pr-12 py-1.5 text-xs font-semibold" required />
+              <AmountInput currency={pair.in.currency} value={toAmount} onChange={(e) => setToAmount(e.target.value)} className="input pr-12 py-1.5 text-xs font-semibold" required />
               <span className="absolute right-2 text-[12px] font-bold text-ink-3">{pair.in.currency}</span>
             </div>
-          </div>
+          </Field>
         </div>
 
         {!sameCurrency && (
@@ -144,19 +142,15 @@ export default function EditTransferForm({ transaction, currentUser, onSave, onC
           <AppDateField label="Date" value={date} onChange={setDate} />
         </div>
 
-        <div>
-          <label className="label">Description (বিবরণ)</label>
-          <input type="text" value={description} onChange={(e) => setDescription(e.target.value)} className="input" />
-        </div>
+        <Field label="Description (বিবরণ)">
+          <Input type="text" value={description} onChange={(e) => setDescription(e.target.value)} />
+        </Field>
 
-        <div>
-          <label className="label">Note (নোট)</label>
-          <textarea value={note} onChange={(e) => setNote(e.target.value)} rows="2" className="textarea"></textarea>
-        </div>
+        <Field label="Note (নোট)">
+          <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows="2" />
+        </Field>
 
-        <button type="submit" disabled={submitting} className="btn btn-primary btn-block">
-          <Icon name={submitting ? "loader-circle" : "save"} /> {submitting ? 'Saving...' : 'Update Transfer (উভয় পাশ)'}
-        </button>
+        <SubmitButton type="submit" busy={submitting} busyLabel="Saving..." disabled={submitting}>Update Transfer (উভয় পাশ)</SubmitButton>
       </form>
     </Popup>
   );

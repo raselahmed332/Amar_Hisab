@@ -18,14 +18,14 @@ test("old UI: entry form dropdowns and field order restored", () => {
     "Wallet (কোন হিসাবে)",
     "Account (অ্যাকাউন্ট)",
     "{meta.categoryLabel}",
-    ">Amount<",
+    'label="Amount"',
     "Description (বিবরণ)",
     'label="Date"',
     "Note (নোট)",
   ].map((s) => formSrc.indexOf(s));
   assert.ok(order.every((i) => i >= 0), JSON.stringify(order));
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
-  assert.match(formSrc, /<Select value=\{walletId\} onChange=\{changeWallet\}/);
+  assert.match(formSrc, /<WalletSelect wallets=\{wallets\} value=\{walletId\} onChange=\{changeWallet\}/);
   assert.match(formSrc, /<AccountSelect walletId=\{walletId\} value=\{account\} onChange=\{setAccount\} \/>/);
   assert.match(formSrc, /Save Income/);
   assert.match(formSrc, /Save Expense/);
@@ -46,7 +46,7 @@ test("old UI: transaction card original labels", () => {
 test("V4 safety: entry validation and payload identical", () => {
   assert.match(formSrc, /if \(!walletId\) return toast\.error/);
   assert.match(formSrc, /if \(!account\) return toast\.error/);
-  assert.match(formSrc, /if \(!amount \|\| amount <= 0\) return toast\.error/);
+  assert.match(formSrc, /if \(isMissingOrNonPositiveAmount\(amount\)\) return toast\.error\(AMOUNT_TOAST_MESSAGE\)/);
   assert.match(formSrc, /buildTransactionEntryPayload\(variant, \{/);
   for (const field of ["walletId,", "currency: selectedWallet?.Currency,", "account,", "category,", "whereVendor,", "description,", "amount,", "date,", "note,", "clientId,"]) {
     assert.ok(formSrc.includes(field), field);

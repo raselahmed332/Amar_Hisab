@@ -1,10 +1,11 @@
 import { Icon } from "../ui/Icon.jsx";
+import { alertResult } from "../utils/alertResult.js";
 import { useState, useEffect, memo } from "react";
 import { api, GRANTABLE_PERMISSIONS, PERMISSION_LABELS, DEFAULT_WALLET_ACTIONS, MIN_PIN_LENGTH, MAX_PIN_LENGTH, normalizePinInput } from "../api.js";
 import Select from "../components/Select.jsx";
 import Popup from "../components/Popup.jsx";
 import { useConfirm } from "../components/ConfirmDialog.jsx";
-import { Badge, Button, Card, Input, PageHeader } from "../ui/index.jsx";
+import { Avatar, Badge, Button, Card, Input, PageHeader, SubmitButton } from "../ui/index.jsx";
 import { PIN_LENGTH_TEXT } from "../utils/pin.js";
 
 // ---------- Role handling (friendly labels only, never raw DB keys) ----------
@@ -471,9 +472,7 @@ const ManageUserPanel = memo(function ManageUserPanel({ user, wallets, currentUs
             </div>
           </Panel>
 
-          <Button block onClick={saveAll} disabled={saving}>
-            {saving ? <><Icon name="loader-circle" /> Saving...</> : 'Save Changes'}
-          </Button>
+          <SubmitButton type="button" busy={saving} busyLabel="Saving..." icon={null} onClick={saveAll} disabled={saving}>Save Changes</SubmitButton>
         </>
       ) : isAdmin ? (
         <>
@@ -551,9 +550,7 @@ const ManageUserPanel = memo(function ManageUserPanel({ user, wallets, currentUs
               status badge toggles Active/Inactive. Keeping them in one place
               avoids two entry points for the same action. */}
 
-          <Button block onClick={saveAll} disabled={saving}>
-            {saving ? <><Icon name="loader-circle" /> Saving...</> : isEditSection ? 'Save Changes' : 'Save Access & Permissions'}
-          </Button>
+          <SubmitButton type="button" busy={saving} busyLabel="Saving..." icon={null} onClick={saveAll} disabled={saving}>{isEditSection ? 'Save Changes' : 'Save Access & Permissions'}</SubmitButton>
         </>
       )}
     </div>
@@ -622,7 +619,7 @@ const UserRow = memo(function UserRow({ user, wallets, currentUser, can, onRefre
     setSavingPin(true);
     try {
       const res = await api.resetPin(user.Username, normalized, currentUser.username);
-      showAlert(res.message, res.status === "ERROR" ? "error" : "success");
+      alertResult(showAlert, res);
       if (res.status !== "ERROR") {
         setPinDialogOpen(false);
         setNewPin("");
@@ -642,12 +639,13 @@ const UserRow = memo(function UserRow({ user, wallets, currentUser, can, onRefre
       <div>
         <div className="flex justify-between items-center text-xs gap-2">
           <button type="button" onClick={openDetails} className="flex items-center gap-2 min-w-0 text-left flex-1">
-            <div
-              className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+            <Avatar
+              size="w-8 h-8"
+              className="shrink-0"
               style={{ background: "var(--ah-success-soft)", color: "var(--ah-success)" }}
             >
               <Icon name="user" className="text-xs" />
-            </div>
+            </Avatar>
             <div className="min-w-0">
               <div className="font-bold text-ink truncate">{user.FullName || user.Username}</div>
               <div className="text-[12px] text-ink-3 truncate">@{user.Username}</div>
@@ -723,12 +721,12 @@ const UserRow = memo(function UserRow({ user, wallets, currentUser, can, onRefre
         onClose={closeDetails}
       >
         <div className="flex items-center gap-3">
-          <div
-            className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
+          <Avatar
+            className="shrink-0"
             style={{ background: "var(--ah-success-soft)", color: "var(--ah-success)" }}
           >
             <Icon name="user" />
-          </div>
+          </Avatar>
           <div className="min-w-0 flex-1">
             <div className="font-bold text-sm text-ink truncate">{user.FullName || user.Username}</div>
             <div className="text-[13px] text-ink-3 truncate">@{user.Username}</div>
@@ -863,9 +861,7 @@ const UserRow = memo(function UserRow({ user, wallets, currentUser, can, onRefre
             <Button type="button" variant="secondary" block onClick={closePinDialog} disabled={savingPin}>
               বাতিল
             </Button>
-            <Button type="submit" block disabled={savingPin}>
-              {savingPin ? <><Icon name="loader-circle" /> সংরক্ষণ হচ্ছে...</> : "PIN পরিবর্তন"}
-            </Button>
+            <SubmitButton type="submit" busy={savingPin} busyLabel="সংরক্ষণ হচ্ছে..." icon={null} disabled={savingPin}>PIN পরিবর্তন</SubmitButton>
           </div>
         </form>
       </Popup>
@@ -915,7 +911,7 @@ function AddUserForm({ wallets, currentUser, showAlert, onRefresh, onClose }) {
     if (normalizedPin === null) { showAlert("PIN অবৈধ। " + PIN_LENGTH_TEXT + " অক্ষরের হতে হবে।", "error"); return; }
     setAdding(true);
     api.addUser(fullName, newUsername, normalizedPin, role, permissions, walletAccess, currentUser.username).then((res) => {
-      showAlert(res.message, res.status === "ERROR" ? "error" : "success");
+      alertResult(showAlert, res);
       if (res.status !== "ERROR") { resetForm(); onRefresh(); onClose(); }
     }).catch((err) => {
       if (err && err.code === "ONLINE_ONLY") {
@@ -974,9 +970,7 @@ function AddUserForm({ wallets, currentUser, showAlert, onRefresh, onClose }) {
 
         <div className="grid grid-cols-2 gap-2">
           <Button type="button" variant="secondary" onClick={() => { resetForm(); onClose(); }}>Cancel</Button>
-          <Button type="submit" disabled={adding}>
-            {adding ? <><Icon name="loader-circle" /> Creating...</> : 'Create User'}
-          </Button>
+          <SubmitButton type="submit" busy={adding} busyLabel="Creating..." icon={null} disabled={adding} className="btn btn-primary">Create User</SubmitButton>
         </div>
       </form>
   );

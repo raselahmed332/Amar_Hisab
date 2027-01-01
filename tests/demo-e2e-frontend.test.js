@@ -128,7 +128,7 @@ test("demo: income/expense entry payloads and validation guards", () => {
   assert.match(form, /if \(!walletId\)/);
   assert.match(form, /if \(!account\)/);
   assert.match(form, /categoryNames\.includes\(category\)/);
-  assert.match(form, /if \(!amount \|\| amount <= 0\)/);
+  assert.match(form, /if \(isMissingOrNonPositiveAmount\(amount\)\) return toast\.error\(AMOUNT_TOAST_MESSAGE\)/);
   assert.match(form, /if \(submitting\) return;/);
 });
 

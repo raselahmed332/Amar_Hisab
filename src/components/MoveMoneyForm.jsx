@@ -1,12 +1,12 @@
 import { Icon } from "../ui/Icon.jsx";
 import { useState } from "react";
-import Select from "./Select.jsx";
+import WalletSelect from "./WalletSelect.jsx";
 import AccountSelect from "./AccountSelect.jsx";
 import { useToast } from "./Toast.jsx";
 import { todayStr } from "../utils/dates.js";
 import { createClientId } from "../utils/ids.js";
-import { AppDateField } from "../ui/index.jsx";
-import { amountInputProps } from "../utils/currency.js";
+import { AmountInput, AppDateField, Avatar, SubmitButton, Field, Input, Textarea } from "../ui/index.jsx";
+import { AMOUNT_TOAST_MESSAGE, isMissingOrNonPositiveAmount } from "../utils/validation.js";
 
 // One screen for every money move. When From and To are the SAME wallet it is an
 // account-to-account move and is sent through the existing Bank Operation path
@@ -70,7 +70,7 @@ export default function MoveMoneyForm({ wallets, currentUser, onSave, onCancel, 
     if (sameWallet) {
       if (!toAccount) return toast.error('To অ্যাকাউন্ট নির্বাচন করুন!');
       if (fromAccount === toAccount) return toast.error('একই Wallet ও Account-এ স্থানান্তর করা যাবে না — আলাদা দুইটি অ্যাকাউন্ট নির্বাচন করুন!');
-      if (!fromAmount || Number(fromAmount) <= 0) return toast.error('সঠিক পরিমাণ লিখুন!');
+      if (isMissingOrNonPositiveAmount(fromAmount)) return toast.error(AMOUNT_TOAST_MESSAGE);
       setSubmitting(true);
       if (bankOpMode) {
         return finish(onSave({
@@ -87,9 +87,9 @@ export default function MoveMoneyForm({ wallets, currentUser, onSave, onCancel, 
 
     if (!canTransfer) return toast.error('ভিন্ন Wallet-এ ট্রান্সফার করার অনুমতি নেই।');
     if (!toWalletId || !toAccount) return toast.error('To Wallet ও Account নির্বাচন করুন!');
-    if (!fromAmount || Number(fromAmount) <= 0) return toast.error('সঠিক পরিমাণ লিখুন!');
+    if (isMissingOrNonPositiveAmount(fromAmount)) return toast.error(AMOUNT_TOAST_MESSAGE);
     const received = toAmount || fromAmount;
-    if (!received || Number(received) <= 0) return toast.error('Amount Received সঠিকভাবে লিখুন!');
+    if (isMissingOrNonPositiveAmount(received)) return toast.error('Amount Received সঠিকভাবে লিখুন!');
     setSubmitting(true);
     return finish(onSave({
       type: 'Transfer', fromWalletId, fromAccount, fromAmount, fromCurrency: fromWallet?.Currency,
@@ -116,65 +116,53 @@ export default function MoveMoneyForm({ wallets, currentUser, onSave, onCancel, 
         <div className="card-inset p-3 space-y-2">
           <div className="text-xs font-bold text-ink uppercase tracking-wider">From (কোথা থেকে)</div>
           <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="label">Wallet</label>
-              <Select value={fromWalletId} onChange={changeFromWallet}>
-                <option value="">Select wallet</option>
-                {wallets.map(w => <option key={w.WalletID} value={w.WalletID}>{w.WalletName} ({w.Currency})</option>)}
-              </Select>
-            </div>
-            <div>
-              <label className="label">Account</label>
+            <Field label="Wallet">
+              <WalletSelect wallets={wallets} value={fromWalletId} onChange={changeFromWallet} placeholder="Select wallet" />
+            </Field>
+            <Field label="Account">
               <AccountSelect walletId={fromWalletId} value={fromAccount} onChange={setFromAccount} />
-            </div>
+            </Field>
           </div>
 
-          <div>
-            <label className="label">Amount</label>
+          <Field label="Amount">
             <div className="relative flex items-center">
-              <input type="number" step={amountInputProps(fromWallet?.Currency).step} value={fromAmount} onChange={(e) => { setFromAmount(e.target.value); if (sameCurrency) setToAmount(e.target.value); }} placeholder={amountInputProps(fromWallet?.Currency).placeholder} className="input pr-12 py-1.5 text-xs font-semibold" required />
+              <AmountInput currency={fromWallet?.Currency} value={fromAmount} onChange={(e) => { setFromAmount(e.target.value); if (sameCurrency) setToAmount(e.target.value); }} className="input pr-12 py-1.5 text-xs font-semibold" required />
               <span className="absolute right-2 text-[12px] font-bold text-ink-3">{fromWallet?.Currency}</span>
             </div>
-          </div>
+          </Field>
         </div>
 
         <div className="flex justify-center relative z-10">
-          <div className="w-9 h-9 rounded-full bg-[var(--ah-info)] text-white flex items-center justify-center text-sm shadow-md border-2 border-white dark:border-gray-900">
+          <Avatar size="w-9 h-9" className="bg-[var(--ah-info)] text-white text-sm shadow-md border-2 border-white dark:border-gray-900">
             <Icon name="arrow-left-right" className="rotate-90" />
-          </div>
+          </Avatar>
         </div>
 
         <div className="card-inset p-3 space-y-2">
           <div className="text-xs font-bold text-ink uppercase tracking-wider">To (কোথায়)</div>
           <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="label">Wallet</label>
+            <Field label="Wallet">
               {canTransfer ? (
-                <Select value={toWalletId} onChange={changeToWallet}>
-                  <option value="">Select wallet</option>
-                  {wallets.map(w => <option key={w.WalletID} value={w.WalletID}>{w.WalletName} ({w.Currency})</option>)}
-                </Select>
+                <WalletSelect wallets={wallets} value={toWalletId} onChange={changeToWallet} placeholder="Select wallet" />
               ) : (
                 <div className="flex items-center gap-1.5 border border-[var(--ah-border)] rounded-lg px-2 py-1.5 text-xs bg-[var(--ah-surface-3)] text-ink-3">
                   <Icon name="lock" className="text-[12px]" />
                   <span className="truncate">{fromWallet ? `${fromWallet.WalletName} (${fromWallet.Currency})` : "Select source wallet first"}</span>
                 </div>
               )}
-            </div>
-            <div>
-              <label className="label">Account</label>
+            </Field>
+            <Field label="Account">
               <AccountSelect walletId={sameWallet ? fromWalletId : toWalletId} value={toAccount} onChange={setToAccount} />
-            </div>
+            </Field>
           </div>
 
           {!sameWallet && (
-            <div>
-              <label className="label">Amount Received</label>
+            <Field label="Amount Received">
               <div className="relative flex items-center">
-                <input type="number" step={amountInputProps(toWallet?.Currency).step} value={toAmount} onChange={(e) => setToAmount(e.target.value)} placeholder={amountInputProps(toWallet?.Currency).placeholder} className="input pr-12 py-1.5 text-xs font-semibold" required />
+                <AmountInput currency={toWallet?.Currency} value={toAmount} onChange={(e) => setToAmount(e.target.value)} className="input pr-12 py-1.5 text-xs font-semibold" required />
                 <span className="absolute right-2 text-[12px] font-bold text-ink-3">{toWallet?.Currency}</span>
               </div>
-            </div>
+            </Field>
           )}
         </div>
 
@@ -188,18 +176,14 @@ export default function MoveMoneyForm({ wallets, currentUser, onSave, onCancel, 
         <div>
           <AppDateField label="Date" value={date} onChange={setDate} />
         </div>
-        <div>
-          <label className="label">Description (বিবরণ)</label>
-          <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="যেমন: ATM Withdraw" className="input" />
-        </div>
-        <div>
-          <label className="label">Note (নোট)</label>
-          <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="নোট লিখুন..." rows="2" className="input"></textarea>
-        </div>
+        <Field label="Description (বিবরণ)">
+          <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="যেমন: ATM Withdraw" />
+        </Field>
+        <Field label="Note (নোট)">
+          <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="নোট লিখুন..." rows="2" className="input" />
+        </Field>
 
-        <button type="submit" disabled={submitting} className="btn btn-primary btn-block">
-          <Icon name={submitting ? "loader-circle" : "save"} /> {submitting ? 'Saving...' : 'Save'}
-        </button>
+        <SubmitButton type="submit" busy={submitting} busyLabel="Saving..." disabled={submitting}>Save</SubmitButton>
       </form>
     </div>
   );

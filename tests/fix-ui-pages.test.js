@@ -25,7 +25,7 @@ for (const [name, path] of Object.entries(PAGES)) {
 test("transactions: own Wallet dropdown filter restored (old labels)", () => {
   const src = read(PAGES.transactions);
   assert.match(src, /title="Transactions"/);
-  assert.match(src, /<label className="label">Wallet<\/label>/);
+  assert.match(src, /<Field label="Wallet">/);
   assert.match(src, /setFilterWallet\(value\)/);
   assert.match(src, /placeholder="Search\.\.\."/);
   assert.match(src, /onDelete=\{onDelete\}/);

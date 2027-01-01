@@ -6,6 +6,7 @@ import { useConfirm } from "../components/ConfirmDialog.jsx";
 import ShopLedgerMarketForm from "../components/ShopLedgerMarketForm.jsx";
 import ShopLedgerPaymentForm from "../components/ShopLedgerPaymentForm.jsx";
 import {
+  Avatar,
   Badge,
   Button,
   Card,
@@ -527,12 +528,13 @@ export default function ShopLedgerDetailsView({
 
       <Card className="p-4">
         <div className="flex items-center gap-3">
-          <div
-            className="w-11 h-11 rounded-full flex items-center justify-center shrink-0"
+          <Avatar
+            size="w-11 h-11"
+            className="shrink-0"
             style={isActive ? toneStyle("info") : toneStyle("warning")}
           >
             <Icon name="store" className="text-base" />
-          </div>
+          </Avatar>
           <div className="flex-1 min-w-0">
             <div className="font-bold text-sm text-ink truncate">{shop.Name}</div>
             <ShopContactLine shop={shop} className="mt-0.5 text-[12px] text-ink-3" />

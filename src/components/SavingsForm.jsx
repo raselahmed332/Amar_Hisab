@@ -1,13 +1,18 @@
 import { Icon } from "../ui/Icon.jsx";
 import { useMemo, useState } from "react";
 import Select from "./Select.jsx";
+import WalletSelect from "./WalletSelect.jsx";
 import AccountSelect from "./AccountSelect.jsx";
 import Popup from "./Popup.jsx";
-import { AppDateField, Field } from "../ui/index.jsx";
+import { AmountInput, AppDateField, Avatar, Field, SubmitButton, Input, Textarea } from "../ui/index.jsx";
 import { todayStr } from "../utils/dates.js";
 import { createClientId } from "../utils/ids.js";
-import { formatMoney, amountInputProps } from "../utils/currency.js";
+import { formatMoney } from "../utils/currency.js";
 import { accountName } from "../utils/accounts.js";
+import {
+  WALLET_ACCOUNT_REQUIRED_MESSAGE, WALLET_REQUIRED_MESSAGE,
+  applyError, integerRangeError, setPositiveAmountError, setRequiredError,
+} from "../utils/validation.js";
 
 function StepIndicator({ step }) {
   const steps = ["তথ্য দিন", "বিস্তারিত দিন", "নিশ্চিত করুন"];
@@ -83,7 +88,6 @@ export default function SavingsForm({ can, wallets, currentUser, onSave, onCance
 
   const selectedWallet = (wallets || []).find((w) => String(w.WalletID) === String(walletId));
   const currency = selectedWallet?.Currency || "";
-  const amountProps = amountInputProps(currency);
   const meta = SAVINGS_TYPE_META[type];
   // Rounds are derived from the member count when members exist (one round per member).
   const derivedRounds = type === "GROUP" && members.length > 0 ? members.length : null;
@@ -117,36 +121,27 @@ export default function SavingsForm({ can, wallets, currentUser, onSave, onCance
 
   const validateStep2 = () => {
     const e = { ...errors };
-    if (!walletId) e.wallet = "Wallet নির্বাচন করুন।";
-    else delete e.wallet;
-    if (!account) e.account = "Wallet Account নির্বাচন করুন।";
-    else delete e.account;
-    if (!startDate) e.startDate = "শুরুর তারিখ নির্বাচন করুন।";
-    else delete e.startDate;
+    setRequiredError(e, "wallet", walletId, WALLET_REQUIRED_MESSAGE);
+    setRequiredError(e, "account", account, WALLET_ACCOUNT_REQUIRED_MESSAGE);
+    setRequiredError(e, "startDate", startDate, "শুরুর তারিখ নির্বাচন করুন।");
 
     if (type === "GROUP") {
-      const c = Number(contribution);
-      if (!contribution || contribution === "") e.contribution = "কিস্তির পরিমাণ লিখুন।";
-      else if (!Number.isFinite(c) || c <= 0) e.contribution = "পরিমাণ ০-এর বেশি হতে হবে।";
-      else delete e.contribution;
-      const r = parseInt(rounds, 10);
+      setPositiveAmountError(e, "contribution", contribution, {
+        required: "কিস্তির পরিমাণ লিখুন।", positive: "পরিমাণ ০-এর বেশি হতে হবে।",
+      });
       if (derivedRounds) delete e.rounds;
-      else if (!rounds || rounds === "") e.rounds = "রাউন্ড সংখ্যা লিখুন।";
-      else if (!Number.isFinite(r) || r < 1 || r > 1000) e.rounds = "রাউন্ড ১ থেকে ১০০০ এর মধ্যে দিন।";
-      else delete e.rounds;
+      else applyError(e, "rounds", integerRangeError(rounds, {
+        required: "রাউন্ড সংখ্যা লিখুন।", range: "রাউন্ড ১ থেকে ১০০০ এর মধ্যে দিন।", min: 1, max: 1000,
+      }));
     } else if (type === "FIXED") {
-      const a = Number(amount);
-      if (!amount || amount === "") e.amount = "টাকার পরিমাণ লিখুন।";
-      else if (!Number.isFinite(a) || a <= 0) e.amount = "পরিমাণ ০-এর বেশি হতে হবে।";
-      else delete e.amount;
-      const m = parseInt(durationMonths, 10);
-      if (!durationMonths || durationMonths === "") e.durationMonths = "মেয়াদ (মাস) লিখুন।";
-      else if (!Number.isFinite(m) || m < 1 || m > 600) e.durationMonths = "মেয়াদ ১ থেকে ৬০০ মাসের মধ্যে দিন।";
-      else delete e.durationMonths;
+      setPositiveAmountError(e, "amount", amount, { positive: "পরিমাণ ০-এর বেশি হতে হবে।" });
+      applyError(e, "durationMonths", integerRangeError(durationMonths, {
+        required: "মেয়াদ (মাস) লিখুন।", range: "মেয়াদ ১ থেকে ৬০০ মাসের মধ্যে দিন।", min: 1, max: 600,
+      }));
       if (dueDay !== "") {
-        const d = parseInt(dueDay, 10);
-        if (!Number.isFinite(d) || d < 1 || d > 31) e.dueDay = "কিস্তির দিন ১ থেকে ৩১ এর মধ্যে দিন।";
-        else delete e.dueDay;
+        applyError(e, "dueDay", integerRangeError(dueDay, {
+          range: "কিস্তির দিন ১ থেকে ৩১ এর মধ্যে দিন।", min: 1, max: 31,
+        }));
       } else delete e.dueDay;
     }
     setErrors(e);
@@ -212,9 +207,9 @@ export default function SavingsForm({ can, wallets, currentUser, onSave, onCance
     return (
       <Popup open title="নতুন সঞ্চয়" onClose={onCancel}>
         <div className="text-center">
-          <div className="w-16 h-16 mx-auto rounded-full bg-[var(--ah-success-soft)] flex items-center justify-center text-[var(--ah-success)] text-3xl">
+          <Avatar size="w-16 h-16" className="mx-auto bg-[var(--ah-success-soft)] text-[var(--ah-success)] text-3xl">
             <Icon name="circle-check" />
-          </div>
+          </Avatar>
           <h3 className="font-bold text-ink text-base mt-3">সঞ্চয় পরিকল্পনা তৈরি হয়েছে!</h3>
           <p className="text-xs text-ink-3 mt-1">এখন জমা/কিস্তির লেনদেন রেকর্ড করতে পারবেন।</p>
         </div>
@@ -248,8 +243,7 @@ export default function SavingsForm({ can, wallets, currentUser, onSave, onCance
         <form onSubmit={handleSubmit} className="space-y-3.5">
           {step === 1 && (
             <>
-              <div>
-                <label className="label.5">সঞ্চয়ের ধরন</label>
+              <Field label="সঞ্চয়ের ধরন" labelClassName="label.5">
                 {allowedTypes.length === 0 ? (
                   <div className="text-xs text-[var(--ah-danger)]">সঞ্চয় তৈরির অনুমতি আপনার নেই।</div>
                 ) : (
@@ -270,10 +264,10 @@ export default function SavingsForm({ can, wallets, currentUser, onSave, onCance
                   </div>
                 )}
                 {errors.type && <div className="text-[12px] text-[var(--ah-danger)] mt-1">{errors.type}</div>}
-              </div>
+              </Field>
 
               <Field label="পরিকল্পনার নাম" error={errors.name}>
-                <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="যেমন: পারিবারিক সঞ্চয়" className="input" />
+                <Input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="যেমন: পারিবারিক সঞ্চয়" />
               </Field>
             </>
           )}
@@ -282,10 +276,7 @@ export default function SavingsForm({ can, wallets, currentUser, onSave, onCance
             <>
               <div className="grid grid-cols-2 gap-2">
                 <Field label="Wallet" error={errors.wallet}>
-                  <Select value={walletId} onChange={changeWallet}>
-                    <option value="">Select wallet</option>
-                    {(wallets || []).map((w) => <option key={w.WalletID} value={w.WalletID}>{w.WalletName} ({w.Currency})</option>)}
-                  </Select>
+                  <WalletSelect wallets={wallets} value={walletId} onChange={changeWallet} placeholder="Select wallet" />
                 </Field>
                 <Field label="Wallet Account" error={errors.account}>
                   <AccountSelect walletId={walletId} value={account} onChange={setAccount} />
@@ -305,7 +296,7 @@ export default function SavingsForm({ can, wallets, currentUser, onSave, onCance
                 <>
               <div className="grid grid-cols-2 gap-2">
                 <Field label={`কিস্তির পরিমাণ (${currency || "..."})`} error={errors.contribution}>
-                  <input type="number" step={amountProps.step} min={amountProps.step === "any" ? "0.01" : amountProps.step} value={contribution} onChange={(e) => setContribution(e.target.value)} placeholder={amountProps.placeholder} className="w-full border border-[var(--ah-border-strong)] rounded-xl px-3 py-2 text-sm font-semibold focus:ring-[var(--ah-brand-ring)] bg-[var(--ah-surface)] text-ink" />
+                  <AmountInput currency={currency} minStep value={contribution} onChange={(e) => setContribution(e.target.value)} className="w-full border border-[var(--ah-border-strong)] rounded-xl px-3 py-2 text-sm font-semibold focus:ring-[var(--ah-brand-ring)] bg-[var(--ah-surface)] text-ink" />
                 </Field>
                 {derivedRounds ? (
                   <Field label="রাউন্ড">
@@ -315,7 +306,7 @@ export default function SavingsForm({ can, wallets, currentUser, onSave, onCance
                   </Field>
                 ) : (
                   <Field label="রাউন্ড সংখ্যা" error={errors.rounds}>
-                    <input type="number" min="1" value={rounds} onChange={(e) => setRounds(e.target.value)} placeholder="0" className="input" />
+                    <Input type="number" min="1" value={rounds} onChange={(e) => setRounds(e.target.value)} placeholder="0" />
                   </Field>
                 )}
               </div>
@@ -347,7 +338,7 @@ export default function SavingsForm({ can, wallets, currentUser, onSave, onCance
                   )}
 
                   <Field label="নোট (ঐচ্ছিক)">
-                    <textarea value={groupNote} onChange={(e) => setGroupNote(e.target.value)} placeholder="নোট লিখুন..." rows="2" className="textarea"></textarea>
+                    <Textarea value={groupNote} onChange={(e) => setGroupNote(e.target.value)} placeholder="নোট লিখুন..." rows="2" />
                   </Field>
                 </>
               )}
@@ -355,27 +346,27 @@ export default function SavingsForm({ can, wallets, currentUser, onSave, onCance
               {type === "FIXED" && (
                 <>
                   <Field label={`কিস্তির পরিমাণ (${currency || "..."})`} error={errors.amount}>
-                    <input type="number" step={amountProps.step} min={amountProps.step === "any" ? "0.01" : amountProps.step} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={amountProps.placeholder} className="w-full border border-[var(--ah-border-strong)] rounded-xl px-3 py-2 text-sm font-semibold focus:ring-[var(--ah-brand-ring)] bg-[var(--ah-surface)] text-ink" />
+                    <AmountInput currency={currency} minStep value={amount} onChange={(e) => setAmount(e.target.value)} className="w-full border border-[var(--ah-border-strong)] rounded-xl px-3 py-2 text-sm font-semibold focus:ring-[var(--ah-brand-ring)] bg-[var(--ah-surface)] text-ink" />
                   </Field>
 
                   <div className="grid grid-cols-2 gap-2">
                     <Field label="মেয়াদ (মাস)" error={errors.durationMonths}>
-                      <input type="number" step="1" min="1" value={durationMonths} onChange={(e) => setDurationMonths(e.target.value)} placeholder="যেমন: ১২" className="input" />
+                      <Input type="number" step="1" min="1" value={durationMonths} onChange={(e) => setDurationMonths(e.target.value)} placeholder="যেমন: ১২" />
                     </Field>
                     <Field label="কিস্তির দিন (ঐচ্ছিক)" error={errors.dueDay}>
-                      <input type="number" step="1" min="1" max="31" value={dueDay} onChange={(e) => setDueDay(e.target.value)} placeholder="১-৩১" className="input" />
+                      <Input type="number" step="1" min="1" max="31" value={dueDay} onChange={(e) => setDueDay(e.target.value)} placeholder="১-৩১" />
                     </Field>
                   </div>
 
                   <Field label="নোট (ঐচ্ছিক)">
-                    <textarea value={fixedNote} onChange={(e) => setFixedNote(e.target.value)} placeholder="নোট লিখুন..." rows="2" className="textarea"></textarea>
+                    <Textarea value={fixedNote} onChange={(e) => setFixedNote(e.target.value)} placeholder="নোট লিখুন..." rows="2" />
                   </Field>
                 </>
               )}
 
               {type === "FLEXIBLE" && (
                 <Field label="নোট (ঐচ্ছিক)">
-                  <textarea value={flexNote} onChange={(e) => setFlexNote(e.target.value)} placeholder="নোট লিখুন..." rows="2" className="textarea"></textarea>
+                  <Textarea value={flexNote} onChange={(e) => setFlexNote(e.target.value)} placeholder="নোট লিখুন..." rows="2" />
                 </Field>
               )}
             </>
@@ -385,7 +376,7 @@ export default function SavingsForm({ can, wallets, currentUser, onSave, onCance
             <div className="bg-[var(--ah-surface-inset)] border border-[var(--ah-border)] rounded-xl p-3.5 text-xs space-y-2 text-ink">
               <div className="font-bold text-sm text-ink mb-1">বিস্তারিত নিশ্চিত করুন</div>
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-full bg-[var(--ah-brand)] text-white flex items-center justify-center text-sm"><Icon name={meta.icon} /></div>
+                <Avatar size="w-9 h-9" className="bg-[var(--ah-brand)] text-white text-sm"><Icon name={meta.icon} /></Avatar>
                 <div>
                   <div className="font-bold text-ink">{name}</div>
                   <div className="text-[12px] text-ink-3">{meta.label}</div>
@@ -422,9 +413,7 @@ export default function SavingsForm({ can, wallets, currentUser, onSave, onCance
             {step < 3 ? (
               <button type="button" onClick={goNext} disabled={allowedTypes.length === 0} className="flex-1 bg-[var(--ah-brand)] hover:bg-[var(--ah-brand-strong)] disabled:opacity-50 text-white font-bold py-3 rounded-xl shadow-md text-sm"><Icon name="arrow-right" className="me-1" />পরবর্তী</button>
             ) : (
-              <button type="button" onClick={doCreate} disabled={submitting} className="flex-1 bg-[var(--ah-brand)] hover:bg-[var(--ah-brand-strong)] disabled:opacity-50 text-white font-bold py-3 rounded-xl shadow-md text-sm flex items-center justify-center gap-2">
-                <Icon name={submitting ? "loader-circle" : "save"} /> {submitting ? "সাবমিট হচ্ছে..." : "সঞ্চয় তৈরি করুন"}
-              </button>
+              <SubmitButton type="button" onClick={doCreate} busy={submitting} busyLabel="সাবমিট হচ্ছে..." disabled={submitting} className="flex-1 bg-[var(--ah-brand)] hover:bg-[var(--ah-brand-strong)] disabled:opacity-50 text-white font-bold py-3 rounded-xl shadow-md text-sm flex items-center justify-center gap-2">সঞ্চয় তৈরি করুন</SubmitButton>
             )}
           </div>
         </form>

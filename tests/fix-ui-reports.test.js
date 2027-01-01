@@ -12,8 +12,8 @@ const read = (f) => readFileSync(new URL(`../src/pages/${f}`, import.meta.url), 
 test("reports: old UI, own Wallet dropdown, no locked wallet", () => {
   const reports = read("ReportsView.jsx");
   assert.match(reports, /title="Reports"/);
-  assert.match(reports, /<label className="label">Wallet<\/label>/);
-  assert.match(reports, /<Select value=\{walletId\} onChange=\{setWalletId\}>/);
+  assert.match(reports, /<Field label="Wallet">/);
+  assert.match(reports, /<WalletSelect wallets=\{wallets\} value=\{walletId\} onChange=\{setWalletId\} emptyPlaceholder=/);
   assert.doesNotMatch(reports, /lockedWalletId|lockedWallet|buildIncomeExpenseBuckets|categoryPercentages/);
   // No new API surface: still exactly the one existing report fetch.
   assert.equal((reports.match(/api\.\w+\(/g) || []).length, 1);
@@ -42,7 +42,7 @@ test("settings: old labels, currency decimals 0/2/3 + Flag field kept", () => {
   assert.match(settings, /id="edit-cur-flag"/);
   assert.match(settings, /flag: flag\.trim\(\)/);
   assert.match(settings, /flag: editFlag\.trim\(\)/);
-  assert.match(settings, /amountInputProps\(selectedWallet\?\.Currency\)\.step/);
+  assert.match(settings, /<AmountInput id="fa-open" currency=\{selectedWallet\?\.Currency\}/);
 });
 
 test("backup: old labels, encrypted flow + Admin master-restore kept", () => {

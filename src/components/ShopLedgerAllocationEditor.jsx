@@ -1,8 +1,7 @@
 import { Icon } from "../ui/Icon.jsx";
 import Select from "./Select.jsx";
-import { Input } from "../ui/index.jsx";
+import { AmountInput } from "../ui/index.jsx";
 import { money } from "../utils/shopLedger.js";
-import { amountInputProps } from "../utils/currency.js";
 
 function firstUnusedAccount(accounts, rows) {
   const used = new Set(rows.map((row) => String(row.accountId)));
@@ -18,7 +17,6 @@ export default function ShopLedgerAllocationEditor({
   maxAmount,
   disabled = false,
 }) {
-  const amountProps = amountInputProps(currency);
   const rows = allocations?.length ? allocations : [{ accountId: "", amount: "" }];
   const total = rows.reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
   const overLimit = Number.isFinite(Number(maxAmount)) && maxAmount !== null && total > Number(maxAmount) + 0.000001;
@@ -60,16 +58,14 @@ export default function ShopLedgerAllocationEditor({
               ))}
             </Select>
             <div className="relative min-w-0">
-              <Input
-                type="number"
+              <AmountInput
+                currency={currency}
                 inputMode="decimal"
                 min="0"
-                step={amountProps.step}
                 value={row.amount}
                 onChange={(event) => updateRow(index, { amount: event.target.value })}
-                placeholder={amountProps.placeholder}
                 aria-label={`Account ${index + 1} এর পরিমাণ`}
-                className="min-w-0 pl-2 pr-8 text-[13px]"
+                className="input  min-w-0 pl-2 pr-8 text-[13px]"
                 disabled={disabled}
               />
               <span className="absolute right-1.5 text-[11px] font-bold text-ink-3 pointer-events-none">

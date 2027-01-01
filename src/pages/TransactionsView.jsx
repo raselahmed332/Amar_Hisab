@@ -1,6 +1,7 @@
 import { Icon } from "../ui/Icon.jsx";
 import { useState, useMemo, useEffect } from "react";
 import Select from "../components/Select.jsx";
+import WalletSelect from "../components/WalletSelect.jsx";
 import Popup from "../components/Popup.jsx";
 import TransactionCard from "../components/TransactionCard.jsx";
 import { compareNewestFirst } from "../utils/sortTransactions.js";
@@ -9,7 +10,7 @@ import { DATE_CHOICES } from "../utils/loan.js";
 import { dateInRange, todayStr } from "../utils/dates.js";
 import { getWalletAccounts, onAccountsChange } from "../utils/accounts.js";
 import { metaHasMoreOlder, isWindowed } from "../utils/fastLogin.js";
-import { AppDateField, Chip, EmptyState, PageHeader, Segmented } from "../ui/index.jsx";
+import { AppDateField, Chip, EmptyState, PageHeader, SearchBox, Segmented, Field } from "../ui/index.jsx";
 
 // Shows the active window so the applied filter is visible without reopening
 // the sheet. "Custom" keeps the raw range because the two dates are the only
@@ -146,16 +147,12 @@ export default function TransactionsView({ transactions, transactionBalances, wa
         }
       />
 
-      <div className="relative">
-        <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3 text-xs" />
-        <input
-          type="text"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Search..."
-          className="input pl-9"
-        />
-      </div>
+      <SearchBox
+        type="text"
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+        placeholder="Search..."
+      />
 
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 text-[13px] text-ink-3 min-w-0">
@@ -225,26 +222,19 @@ export default function TransactionsView({ transactions, transactionBalances, wa
       </Popup>
 
       <div className={canViewUsers ? "grid grid-cols-2 gap-2" : ""}>
-        <div>
-          <label className="label">Wallet</label>
-          <Select
+        <Field label="Wallet">
+          <WalletSelect
+            wallets={wallets}
             value={selectedWalletId}
             onChange={(value) => {
               setFilterWallet(value);
               setFilterAccount("All");
             }}
-          >
-            {wallets.map((w) => (
-              <option key={w.WalletID} value={w.WalletID}>
-                {w.WalletName} ({w.Currency})
-              </option>
-            ))}
-          </Select>
-        </div>
+          />
+        </Field>
 
         {canViewUsers && (
-          <div>
-            <label className="label">ব্যবহারকারী</label>
+          <Field label="ব্যবহারকারী">
             <Select value={filterUser} onChange={setFilterUser}>
               <option value="All">সব ব্যবহারকারী</option>
               {[...new Set(transactions.map((t) => t.User).filter(Boolean))].map((user) => (
@@ -253,7 +243,7 @@ export default function TransactionsView({ transactions, transactionBalances, wa
                 </option>
               ))}
             </Select>
-          </div>
+          </Field>
         )}
       </div>
 

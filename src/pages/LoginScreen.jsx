@@ -1,4 +1,5 @@
 import { Icon } from "../ui/Icon.jsx";
+import { Field, Input } from "../ui/index.jsx";
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { useToast } from "../components/Toast.jsx";
@@ -153,26 +154,23 @@ export default function LoginScreen({ onLogin, onReady }) {
           </div>
 
           <form onSubmit={handleLoginSubmit} className="space-y-4">
-            <div>
-              <label className="label">ইউজারনেম (Username)</label>
-              <input
+            <Field label="ইউজারনেম (Username)">
+              <Input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Enter username"
-                className="input"
                 autoComplete="username"
                 required
               />
-            </div>
-            <div>
-              <label className="label">পাসওয়ার্ড (Password)</label>
+            </Field>
+            <Field label="পাসওয়ার্ড (Password)">
               <div className="relative">
-                <input
+                <Input
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="input pr-11"
+                  className="pr-11"
                   placeholder="••••••••"
                   inputMode="text"
                   autoCapitalize="none"
@@ -190,7 +188,7 @@ export default function LoginScreen({ onLogin, onReady }) {
                   <Icon name={showPassword ? "eye-off" : "eye"} className="text-sm" />
                 </button>
               </div>
-            </div>
+            </Field>
 
             <label className="flex items-center gap-2 text-xs text-ink-2 cursor-pointer select-none">
               <input

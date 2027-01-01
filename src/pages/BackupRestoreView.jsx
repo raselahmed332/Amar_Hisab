@@ -8,7 +8,7 @@ import {
   isEncryptedBackup,
   MIN_BACKUP_PASSPHRASE_LENGTH,
 } from "../utils/backupCrypto.js";
-import { Button, PageHeader, SectionCard } from "../ui/index.jsx";
+import { Button, PageHeader, SectionCard, SubmitButton, Field, Input } from "../ui/index.jsx";
 import Popup from "../components/Popup.jsx";
 import { useConfirm } from "../components/ConfirmDialog.jsx";
 import { canRestoreMaster, canRemapSpreadsheet, buildRestoreBackup } from "../utils/backupRestore.js";
@@ -206,9 +206,7 @@ export default function BackupRestoreView({ currentUser, showAlert, onImport, ca
             <Button block icon="lock" onClick={() => setEncryptOpen(true)} disabled={downloading}>
               Download Encrypted Backup
             </Button>
-            <Button block variant="secondary" icon={downloading ? "loader-circle animate-spin" : "download"} onClick={handlePlainBackup} disabled={downloading}>
-              {downloading ? "Downloading..." : "Download Plain JSON (not recommended)"}
-            </Button>
+            <SubmitButton type="button" busy={downloading} busyLabel="Downloading..." icon="download" onClick={handlePlainBackup} disabled={downloading} className="btn btn-secondary btn-block">Download Plain JSON (not recommended)</SubmitButton>
           </>
         ) : (
           <p className="text-[13px] text-ink-3">You do not have permission to download backups.</p>
@@ -230,19 +228,15 @@ export default function BackupRestoreView({ currentUser, showAlert, onImport, ca
             The backup is encrypted with AES-256-GCM using this passphrase. You will need the same passphrase to restore.
             It cannot be recovered if lost.
           </p>
-          <div>
-            <label className="label" htmlFor="backup-pass">Passphrase (min {MIN_BACKUP_PASSPHRASE_LENGTH} characters)</label>
-            <input id="backup-pass" type="password" autoComplete="new-password" value={passphrase} onChange={(e) => setPassphrase(e.target.value)} className="input" />
-          </div>
-          <div>
-            <label className="label" htmlFor="backup-pass2">Confirm passphrase</label>
-            <input id="backup-pass2" type="password" autoComplete="new-password" value={passphraseConfirm} onChange={(e) => setPassphraseConfirm(e.target.value)} className="input" />
-          </div>
+          <Field label={<>Passphrase (min {MIN_BACKUP_PASSPHRASE_LENGTH} characters)</>} htmlFor="backup-pass">
+            <Input id="backup-pass" type="password" autoComplete="new-password" value={passphrase} onChange={(e) => setPassphrase(e.target.value)} />
+          </Field>
+          <Field label="Confirm passphrase" htmlFor="backup-pass2">
+            <Input id="backup-pass2" type="password" autoComplete="new-password" value={passphraseConfirm} onChange={(e) => setPassphraseConfirm(e.target.value)} />
+          </Field>
           <div className="grid grid-cols-2 gap-2">
             <button type="button" className="btn btn-secondary" disabled={downloading} onClick={() => setEncryptOpen(false)}>Cancel</button>
-            <button type="button" className="btn btn-primary" disabled={downloading} onClick={handleEncryptedBackup}>
-              {downloading ? <Icon name="loader-circle" /> : <Icon name="lock" />} Encrypt &amp; Download
-            </button>
+            <SubmitButton type="button" busy={downloading} icon="lock" disabled={downloading} onClick={handleEncryptedBackup} className="btn btn-primary">Encrypt &amp; Download</SubmitButton>
           </div>
         </div>
       </Popup>
@@ -250,15 +244,12 @@ export default function BackupRestoreView({ currentUser, showAlert, onImport, ca
       <Popup open={!!pendingEnvelope} onClose={() => { if (!decrypting) setPendingEnvelope(null); }} title="Encrypted backup" maxWidth="max-w-sm">
         <div className="space-y-3">
           <p className="text-[13px] text-ink-3">Enter the passphrase used when this backup was created.</p>
-          <div>
-            <label className="label" htmlFor="restore-pass">Passphrase</label>
-            <input id="restore-pass" type="password" autoComplete="current-password" value={restorePassphrase} onChange={(e) => setRestorePassphrase(e.target.value)} className="input" />
-          </div>
+          <Field label="Passphrase" htmlFor="restore-pass">
+            <Input id="restore-pass" type="password" autoComplete="current-password" value={restorePassphrase} onChange={(e) => setRestorePassphrase(e.target.value)} />
+          </Field>
           <div className="grid grid-cols-2 gap-2">
             <button type="button" className="btn btn-secondary" disabled={decrypting} onClick={() => setPendingEnvelope(null)}>Cancel</button>
-            <button type="button" className="btn btn-primary" disabled={decrypting || !restorePassphrase} onClick={handleDecrypt}>
-              {decrypting ? <Icon name="loader-circle" /> : <Icon name="lock" />} Decrypt &amp; Preview
-            </button>
+            <SubmitButton type="button" busy={decrypting} icon="lock" disabled={decrypting || !restorePassphrase} onClick={handleDecrypt} className="btn btn-primary">Decrypt &amp; Preview</SubmitButton>
           </div>
         </div>
       </Popup>

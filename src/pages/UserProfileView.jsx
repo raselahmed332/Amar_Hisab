@@ -3,12 +3,12 @@ import { Icon } from "../ui/Icon.jsx";
 import { useState, useRef, useEffect } from "react";
 import { todayStr } from "../utils/dates.js";
 import { formatMoney } from "../utils/currency.js";
-import Select from "../components/Select.jsx";
+import WalletSelect from "../components/WalletSelect.jsx";
 import Popup from "../components/Popup.jsx";
 import PinFields from "../components/PinFields.jsx";
 import { useToast } from "../components/Toast.jsx";
 import { PIN_CHANGE_ERRORS, PIN_LENGTH_TEXT, validatePinChange } from "../utils/pin.js";
-import { Segmented } from "../ui/index.jsx";
+import { Segmented, Field } from "../ui/index.jsx";
 import TransactionCard from "../components/TransactionCard.jsx";
 import { compareNewestFirst } from "../utils/sortTransactions.js";
 import { counterpartMap, findCounterpart } from "../utils/transferDisplay.js";
@@ -248,30 +248,23 @@ export default function UserProfileView({ currentUser, transactions, transaction
               </div>
             </div>
 
-            <div>
-              <label className="text-[12px] font-bold text-ink-2 mb-1 block">Full Name</label>
+            <Field label="Full Name" labelClassName="text-[12px] font-bold text-ink-2 mb-1 block">
               <input value={editName} onChange={(e) => setEditName(e.target.value)} className="w-full border border-[var(--ah-border-strong)] rounded-xl px-3 py-2 text-xs bg-[var(--ah-surface)] text-ink" />
-            </div>
+            </Field>
 
-            <div>
-              <label className="text-[12px] font-bold text-ink-2 mb-1 block">Username</label>
+            <Field label="Username" labelClassName="text-[12px] font-bold text-ink-2 mb-1 block">
               <div className="w-full border border-[var(--ah-border)] rounded-xl px-3 py-2 text-xs bg-[var(--ah-surface-2)] text-ink-3">@{currentUser.username} — পরিবর্তন করা যাবে না</div>
-            </div>
+            </Field>
 
             {wallets.length > 1 ? (
-              <div>
-                <label className="text-[12px] font-bold text-ink-2 mb-1 block">Default Wallet</label>
-                <Select value={defaultWallet} onChange={setDefaultWallet}>
-                  <option value="">Select wallet</option>
-                  {wallets.map(w => <option key={w.WalletID} value={String(w.WalletID)}>{w.WalletName} ({w.Currency})</option>)}
-                </Select>
+              <Field label="Default Wallet" labelClassName="text-[12px] font-bold text-ink-2 mb-1 block">
+                <WalletSelect wallets={wallets} value={defaultWallet} onChange={setDefaultWallet} placeholder="Select wallet" stringValue />
                 <div className="text-[12px] text-ink-3 mt-1">এই Wallet টি নতুন লেনদেনে ডিফল্ট হিসেবে ব্যবহার হবে।</div>
-              </div>
+              </Field>
             ) : wallets.length === 1 ? (
-              <div>
-                <label className="text-[12px] font-bold text-ink-2 mb-1 block">Default Wallet</label>
+              <Field label="Default Wallet" labelClassName="text-[12px] font-bold text-ink-2 mb-1 block">
                 <div className="w-full border border-[var(--ah-border)] rounded-xl px-3 py-2 text-xs bg-[var(--ah-surface-2)] text-ink">{wallets[0].WalletName} ({wallets[0].Currency})</div>
-              </div>
+              </Field>
             ) : (
               <div className="text-[12px] text-ink-3">কোনো Wallet এক্সেস নেই, তাই Default Wallet নির্বাচন করা যাবে না।</div>
             )}

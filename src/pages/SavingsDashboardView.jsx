@@ -1,11 +1,12 @@
 import { Icon } from "../ui/Icon.jsx";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { api } from "../api.js";
 import { fmtDate, fmtUpdated } from "../utils/dates.js";
 import { formatMoney } from "../utils/currency.js";
 import { accountName } from "../utils/accounts.js";
 import { compareSavingsPlansNewestFirst } from "../utils/savingsPlans.js";
-import { Badge, Button, Chip, EmptyState, ErrorState, LoadingState, PageHeader, Segmented, UpdatingIndicator, toneStyle } from "../ui/index.jsx";
+import { Badge, Button, Chip, EmptyState, ErrorState, LoadingState, MiniStat, PageHeader, SearchBox, Segmented, UpdatingIndicator } from "../ui/index.jsx";
+import { useCacheFirst } from "../hooks/useCacheFirst.js";
 
 const TYPE_META = {
   GROUP: { label: "গ্রুপ সঞ্চয়", short: "গ্রুপ", icon: "users-round" },
@@ -32,29 +33,6 @@ function StatusBadge({ status }) {
     <Badge tone={closed ? "neutral" : "success"} icon={closed ? "lock" : "circle-check"}>
       {closed ? "বন্ধ" : "সক্রিয়"}
     </Badge>
-  );
-}
-
-// A compact label/value pair for the three-column summary inside a plan card.
-function MiniStat({ label, value, strong, tone }) {
-  const style = tone ? toneStyle(tone) : null;
-  return (
-    <div
-      className="min-w-0 rounded-xl p-2 text-center border"
-      style={
-        style
-          ? { background: style.background, borderColor: `var(--ah-${tone}-border)` }
-          : { background: "var(--ah-surface-inset)", borderColor: "var(--ah-border)" }
-      }
-    >
-      <div className="text-[11px] font-medium text-ink-2">{label}</div>
-      <div
-        className={`text-[13px] tnum mt-0.5 truncate ${strong ? "font-bold text-ink" : "font-semibold text-ink-2"}`}
-        style={style ? { color: style.color } : undefined}
-      >
-        {value}
-      </div>
-    </div>
   );
 }
 
@@ -88,23 +66,23 @@ function PlanCard({ plan, onOpen, creatorName }) {
       <div className="grid grid-cols-3 gap-2 mt-3">
         {type === "GROUP" && (
           <>
-            <MiniStat label="সদস্য" value={`${plan.Group?.MemberCount || 0} জন`} />
-            <MiniStat label="গ্রহণ করেছেন" value={`${Number(summary.ReceivedCount) || 0} জন`} />
-            <MiniStat label="কিস্তি / জন" value={formatMoney(plan.Group?.Contribution || 0, currency)} />
+            <MiniStat truncate label="সদস্য" value={`${plan.Group?.MemberCount || 0} জন`} />
+            <MiniStat truncate label="গ্রহণ করেছেন" value={`${Number(summary.ReceivedCount) || 0} জন`} />
+            <MiniStat truncate label="কিস্তি / জন" value={formatMoney(plan.Group?.Contribution || 0, currency)} />
           </>
         )}
         {type === "FIXED" && (
           <>
-            <MiniStat label="পরিশোধিত" value={formatMoney(summary.Paid || 0, currency)} />
-            <MiniStat label="বাকি" value={formatMoney(summary.Balance || 0, currency)} strong />
-            <MiniStat label="কিস্তি" value={`${summary.InstallmentCount || 0} টি`} />
+            <MiniStat truncate label="পরিশোধিত" value={formatMoney(summary.Paid || 0, currency)} />
+            <MiniStat truncate label="বাকি" value={formatMoney(summary.Balance || 0, currency)} strong />
+            <MiniStat truncate label="কিস্তি" value={`${summary.InstallmentCount || 0} টি`} />
           </>
         )}
         {type === "FLEXIBLE" && (
           <>
-            <MiniStat label="জমা" value={formatMoney(summary.Deposited || 0, currency)} />
-            <MiniStat label="উত্তোলন" value={formatMoney(summary.Withdrawn || 0, currency)} />
-            <MiniStat label="ব্যালেন্স" value={formatMoney(summary.Balance || 0, currency)} strong />
+            <MiniStat truncate label="জমা" value={formatMoney(summary.Deposited || 0, currency)} />
+            <MiniStat truncate label="উত্তোলন" value={formatMoney(summary.Withdrawn || 0, currency)} />
+            <MiniStat truncate label="ব্যালেন্স" value={formatMoney(summary.Balance || 0, currency)} strong />
           </>
         )}
       </div>
@@ -145,46 +123,33 @@ function PlanCard({ plan, onOpen, creatorName }) {
 
 export default function SavingsDashboardView({ currentUser, onOpenDetails, canCreate, onAdd, users }) {
   const [plans, setPlans] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("active");
   const [tab, setTab] = useState("ALL");
-  const [updating, setUpdating] = useState(false);
-  const [refreshKey, setRefreshKey] = useState(0);
-
-  useEffect(() => {
-    if (!currentUser) return;
-    let active = true;
-    let hasCache = false;
-    setLoading(true);
-    setError("");
-    api.getSavingsPlansCached(currentUser.username, "ALL", { includeClosed: true })
-      .then((cached) => {
-        if (!active || !cached) return;
-        hasCache = true;
-        setPlans(cached.plans || []);
-        setLoading(false);
-        setUpdating(true);
-      }).catch(() => {});
-    api
-      .getSavingsPlans(currentUser.username, "ALL", { includeClosed: true })
-      .then((res) => {
-        if (!active) return;
-        if (res.status === "ERROR") {
-          if (!hasCache) { setError(res.message || "Failed to load savings"); setPlans([]); }
-        } else {
-          setPlans(res.plans || []);
-        }
-      })
-      .catch((err) => {
-        if (!active || hasCache) return;
-        setError(String(err));
-        setPlans([]);
-      })
-      .finally(() => { if (active) { setLoading(false); setUpdating(false); } });
-    return () => { active = false; };
-  }, [currentUser, refreshKey]);
+  const { loading, updating, error } = useCacheFirst({
+    deps: [currentUser],
+    enabled: Boolean(currentUser),
+    initialLoading: false,
+    initialError: "",
+    settleInFinally: true,
+    loadCached: () => api.getSavingsPlansCached(currentUser.username, "ALL", { includeClosed: true }),
+    hasCached: (cached) => Boolean(cached),
+    applyCached: (cached) => setPlans(cached.plans || []),
+    loadFresh: () => api
+      .getSavingsPlans(currentUser.username, "ALL", { includeClosed: true }),
+    applyFresh: (res, { hasCache, setError }) => {
+      if (res.status === "ERROR") {
+        if (!hasCache) { setError(res.message || "Failed to load savings"); setPlans([]); }
+      } else {
+        setPlans(res.plans || []);
+      }
+    },
+    onFreshError: (err, { hasCache, setError }) => {
+      if (hasCache) return;
+      setError(String(err));
+      setPlans([]);
+    },
+  });
 
   const userMap = useMemo(() => {
     const map = {};
@@ -262,16 +227,12 @@ export default function SavingsDashboardView({ currentUser, onOpenDetails, canCr
       <Segmented className="segment-shop" options={tabOptions} value={tab} onChange={setTab} />
 
       <div className="space-y-2">
-        <div className="relative">
-          <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3 text-xs" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="সঞ্চয় খুঁজুন..."
-            className="input pl-9"
-          />
-        </div>
+        <SearchBox
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="সঞ্চয় খুঁজুন..."
+        />
         <div className="flex gap-1.5">
           {FILTERS.map((f) => (
             <Chip key={f.value} active={filter === f.value} onClick={() => setFilter(f.value)}>

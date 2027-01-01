@@ -1,6 +1,6 @@
 import { Icon } from "../ui/Icon.jsx";
 import { useMemo, useState } from "react";
-import Select from "./Select.jsx";
+import WalletSelect from "./WalletSelect.jsx";
 import AccountSelect from "./AccountSelect.jsx";
 import Popup from "./Popup.jsx";
 import {
@@ -8,10 +8,14 @@ import {
 } from "../utils/loan.js";
 import { todayStr } from "../utils/dates.js";
 import { createClientId } from "../utils/ids.js";
-import { formatMoney, amountInputProps } from "../utils/currency.js";
+import { formatMoney } from "../utils/currency.js";
 import LoanAddForm from "./LoanAddForm.jsx";
-import { AppDateField, Field } from "../ui/index.jsx";
+import { AmountInput, AppDateField, Avatar, Field, SubmitButton, Input, Textarea } from "../ui/index.jsx";
 import { accountName } from "../utils/accounts.js";
+import {
+  DATE_REQUIRED_MESSAGE, WALLET_ACCOUNT_REQUIRED_MESSAGE, WALLET_REQUIRED_MESSAGE,
+  applyError, dateBeforeError, requiredTextError, setPositiveAmountError, setRequiredError,
+} from "../utils/validation.js";
 
 function StepIndicator({ step }) {
   const steps = ["তথ্য দিন", "বিস্তারিত দিন", "নিশ্চিত করুন"];
@@ -73,7 +77,6 @@ export default function LoanForm({ can, wallets, loans, loan, currentUser, onSav
 
   const selectedWallet = wallets.find(w => w.WalletID === walletId);
   const currency = selectedWallet?.Currency || loan?.currency || "";
-  const amountProps = amountInputProps(currency);
 
   const people = useMemo(() => knownPeople(loans), [loans]);
   const suggestions = useMemo(() => {
@@ -103,8 +106,7 @@ export default function LoanForm({ can, wallets, loans, loan, currentUser, onSav
 
   const validateStep1 = () => {
     const e = { ...errors };
-    if (!personName.trim()) e.personName = "ব্যক্তির নাম লিখুন।";
-    else delete e.personName;
+    applyError(e, "personName", requiredTextError(personName, "ব্যক্তির নাম লিখুন।"));
     const phoneDigits = String(phone || "").replace(/\D/g, "");
     if (!phone) e.phone = "ফোন নম্বর আবশ্যক।";
     else if (!isValidPhone(phone)) e.phone = "সঠিক ফোন নম্বর দিন। (দেশের কোড সহ "+" ব্যবহার করা যাবে)";
@@ -116,20 +118,12 @@ export default function LoanForm({ can, wallets, loans, loan, currentUser, onSav
 
   const validateStep2 = () => {
     const e = { ...errors };
-    const num = Number(amount);
-    if (!amount || amount === "") e.amount = "টাকার পরিমাণ লিখুন।";
-    else if (!Number.isFinite(num) || num <= 0) e.amount = "টাকার পরিমাণ ০-এর বেশি হতে হবে।";
-    else delete e.amount;
-    if (!loanDate) e.loanDate = "তারিখ নির্বাচন করুন।";
-    else delete e.loanDate;
-    if (!walletId) e.wallet = "Wallet নির্বাচন করুন।";
-    else delete e.wallet;
-    if (!account) e.account = "Wallet Account নির্বাচন করুন।";
-    else delete e.account;
-    if (dueDate && dueDate < loanDate) e.dueDate = "ডিউ তারিখ হাওলাতের তারিখের আগে হতে পারবে না।";
-    else delete e.dueDate;
-    if (reminderDate && reminderDate < loanDate) e.reminderDate = "রিমাইন্ডার তারিখ হাওলাতের তারিখের আগে হতে পারবে না।";
-    else delete e.reminderDate;
+    setPositiveAmountError(e, "amount", amount);
+    setRequiredError(e, "loanDate", loanDate, DATE_REQUIRED_MESSAGE);
+    setRequiredError(e, "wallet", walletId, WALLET_REQUIRED_MESSAGE);
+    setRequiredError(e, "account", account, WALLET_ACCOUNT_REQUIRED_MESSAGE);
+    applyError(e, "dueDate", dateBeforeError(dueDate, loanDate, "ডিউ তারিখ হাওলাতের তারিখের আগে হতে পারবে না।"));
+    applyError(e, "reminderDate", dateBeforeError(reminderDate, loanDate, "রিমাইন্ডার তারিখ হাওলাতের তারিখের আগে হতে পারবে না।"));
     setErrors(e);
     return !e.amount && !e.loanDate && !e.wallet && !e.account && !e.dueDate && !e.reminderDate;
   };
@@ -259,16 +253,16 @@ export default function LoanForm({ can, wallets, loans, loan, currentUser, onSav
     return (
       <Popup open title="আরও টাকা যোগ" onClose={onCancel}>
         <div className="text-center">
-          <div className="w-16 h-16 mx-auto rounded-full bg-[var(--ah-success-soft)] flex items-center justify-center text-[var(--ah-success)] text-3xl">
+          <Avatar size="w-16 h-16" className="mx-auto bg-[var(--ah-success-soft)] text-[var(--ah-success)] text-3xl">
             <Icon name="circle-check" />
-          </div>
+          </Avatar>
           <h3 className="font-bold text-ink text-base mt-3">হাওলাতে টাকা যোগ হয়েছে!</h3>
           <p className="text-xs text-ink-3 mt-1">সক্রিয় লোনের হিসাব আপডেট হয়েছে।</p>
         </div>
 
         <div className="bg-[var(--ah-surface-inset)] border border-[var(--ah-border)] rounded-xl p-3 text-xs text-ink">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-full bg-[var(--ah-brand)] text-white flex items-center justify-center text-base font-bold">{String(l?.personName || "?").charAt(0).toUpperCase()}</div>
+            <Avatar className="bg-[var(--ah-brand)] text-white text-base font-bold">{String(l?.personName || "?").charAt(0).toUpperCase()}</Avatar>
             <div>
               <div className="font-bold text-ink">{l?.personName}</div>
               <div className="text-[12px] text-ink-3"><Icon name="phone" className="me-1" />{l?.phone}</div>
@@ -302,16 +296,16 @@ export default function LoanForm({ can, wallets, loans, loan, currentUser, onSav
     return (
       <Popup open title="নতুন হাওলাত" onClose={onCancel}>
         <div className="text-center">
-          <div className="w-16 h-16 mx-auto rounded-full bg-[var(--ah-success-soft)] flex items-center justify-center text-[var(--ah-success)] text-3xl">
+          <Avatar size="w-16 h-16" className="mx-auto bg-[var(--ah-success-soft)] text-[var(--ah-success)] text-3xl">
             <Icon name="circle-check" />
-          </div>
+          </Avatar>
           <h3 className="font-bold text-ink text-base mt-3">হাওলাত সফলভাবে যোগ হয়েছে!</h3>
           <p className="text-xs text-ink-3 mt-1">আপনার হিসাব আপডেট করা হয়েছে।</p>
         </div>
 
         <div className="bg-[var(--ah-surface-inset)] border border-[var(--ah-border)] rounded-xl p-3 text-xs text-ink">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-full bg-[var(--ah-brand)] text-white flex items-center justify-center text-base font-bold">{String(l?.personName || "?").charAt(0).toUpperCase()}</div>
+            <Avatar className="bg-[var(--ah-brand)] text-white text-base font-bold">{String(l?.personName || "?").charAt(0).toUpperCase()}</Avatar>
             <div>
               <div className="font-bold text-ink">{l?.personName}</div>
               <div className="text-[12px] text-ink-3"><Icon name="phone" className="me-1" />{l?.phone}</div>
@@ -349,16 +343,14 @@ export default function LoanForm({ can, wallets, loans, loan, currentUser, onSav
         {step === 1 && (
           <>
             {isEdit ? (
-              <div>
-                <label className="label.5">হাওলাতের ধরন</label>
+              <Field label="হাওলাতের ধরন" labelClassName="label.5">
                 <div className="rounded-xl border border-[var(--ah-border)] bg-[var(--ah-surface-2)] px-3 py-2.5 text-xs text-ink">
                   <Icon name={type === "given" ? "hand-coins" : "badge-dollar-sign"} className={`${type === "given" ? "text-[var(--ah-danger)]" : "text-[var(--ah-success)]"} me-2`} />
                   {meta.action} <span className="text-[12px] text-ink-3">(এডিটে পরিবর্তন করা যাবে না)</span>
                 </div>
-              </div>
+              </Field>
             ) : (
-            <div>
-              <label className="label.5">হাওলাতের ধরন</label>
+            <Field label="হাওলাতের ধরন" labelClassName="label.5">
               <div className="grid grid-cols-2 gap-2">
                 <button type="button" onClick={() => setType("given")} className={`rounded-xl border p-3 text-left transition-all ${type === "given" ? "border-emerald-500 bg-[var(--ah-success-soft)] ring-2 ring-emerald-500/30" : "border-[var(--ah-border)] bg-[var(--ah-surface)]"}`}>
                   <div className="w-8 h-8 rounded-lg bg-[var(--ah-danger-soft)] text-[var(--ah-danger)] flex items-center justify-center text-sm"><Icon name="hand-coins" /></div>
@@ -371,11 +363,11 @@ export default function LoanForm({ can, wallets, loans, loan, currentUser, onSav
                   <div className="text-[12px] text-ink-3 mt-0.5">অন্য কাছ থেকে টাকা নিয়েছি</div>
                 </button>
               </div>
-            </div>
+            </Field>
             )}
 
             <Field label="ব্যক্তির নাম" error={errors.personName}>
-              <input type="text" value={personName} onChange={(e) => { setPersonName(e.target.value); setPersonId(""); }} placeholder="যেমন: রাহিম ভাই" className="input" />
+              <Input type="text" value={personName} onChange={(e) => { setPersonName(e.target.value); setPersonId(""); }} placeholder="যেমন: রাহিম ভাই" />
             </Field>
 
             {suggestions.length > 0 && (
@@ -390,7 +382,7 @@ export default function LoanForm({ can, wallets, loans, loan, currentUser, onSav
             )}
 
             <Field label="ফোন নম্বর (আবশ্যক)" error={errors.phone}>
-              <input type="tel" value={phone} onChange={(e) => { setPhone(e.target.value); setPersonId(""); }} placeholder="যেমন: 01712345678" className="input" />
+              <Input type="tel" value={phone} onChange={(e) => { setPhone(e.target.value); setPersonId(""); }} placeholder="যেমন: 01712345678" />
             </Field>
           </>
         )}
@@ -399,10 +391,7 @@ export default function LoanForm({ can, wallets, loans, loan, currentUser, onSav
           <>
             <div className="grid grid-cols-2 gap-2">
               <Field label="Wallet" error={errors.wallet}>
-                <Select value={walletId} onChange={changeWallet}>
-                  <option value="">Select wallet</option>
-                  {wallets.map(w => <option key={w.WalletID} value={w.WalletID}>{w.WalletName} ({w.Currency})</option>)}
-                </Select>
+                <WalletSelect wallets={wallets} value={walletId} onChange={changeWallet} placeholder="Select wallet" />
               </Field>
 
               <Field label="Wallet Account" error={errors.account}>
@@ -411,7 +400,7 @@ export default function LoanForm({ can, wallets, loans, loan, currentUser, onSav
             </div>
 
             <Field label={`পরিমাণ (${currency || "..."})`} error={errors.amount}>
-              <input type="number" step={amountProps.step} min={amountProps.step === "any" ? "0.01" : amountProps.step} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={amountProps.placeholder} className="w-full border border-[var(--ah-border-strong)] rounded-xl px-3 py-2 text-sm font-semibold focus:ring-[var(--ah-brand-ring)] bg-[var(--ah-surface)] text-ink" />
+              <AmountInput currency={currency} minStep value={amount} onChange={(e) => setAmount(e.target.value)} className="w-full border border-[var(--ah-border-strong)] rounded-xl px-3 py-2 text-sm font-semibold focus:ring-[var(--ah-brand-ring)] bg-[var(--ah-surface)] text-ink" />
             </Field>
 
             <Field label="তারিখ" error={errors.loanDate}>
@@ -432,7 +421,7 @@ export default function LoanForm({ can, wallets, loans, loan, currentUser, onSav
             </Field>
 
             <Field label="নোট (ঐচ্ছিক)">
-              <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="নোট লিখুন..." rows="2" className="textarea"></textarea>
+              <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="নোট লিখুন..." rows="2" />
             </Field>
           </>
         )}
@@ -441,7 +430,7 @@ export default function LoanForm({ can, wallets, loans, loan, currentUser, onSav
           <div className="bg-[var(--ah-surface-inset)] border border-[var(--ah-border)] rounded-xl p-3.5 text-xs space-y-2 text-ink">
             <div className="font-bold text-sm text-ink mb-1">বিস্তারিত নিশ্চিত করুন</div>
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-full bg-[var(--ah-brand)] text-white flex items-center justify-center text-sm font-bold">{String(personName || "?").charAt(0).toUpperCase()}</div>
+              <Avatar size="w-9 h-9" className="bg-[var(--ah-brand)] text-white text-sm font-bold">{String(personName || "?").charAt(0).toUpperCase()}</Avatar>
               <div>
                 <div className="font-bold text-ink">{personName}</div>
                 <div className="text-[12px] text-ink-3"><Icon name="phone" className="me-1" />{phone}</div>
@@ -467,9 +456,7 @@ export default function LoanForm({ can, wallets, loans, loan, currentUser, onSav
           {step < 3 ? (
             <button type="button" onClick={goNext} className="flex-1 bg-[var(--ah-brand)] hover:bg-[var(--ah-brand-strong)] text-white font-bold py-3 rounded-xl shadow-md text-sm"><Icon name="arrow-right" className="me-1" />পরবর্তী</button>
           ) : (
-            <button type="button" onClick={handleFinalSubmit} disabled={submitting || activeCheck === "checking"} className="flex-1 bg-[var(--ah-brand)] hover:bg-[var(--ah-brand-strong)] disabled:opacity-50 text-white font-bold py-3 rounded-xl shadow-md text-sm flex items-center justify-center gap-2">
-              <Icon name={activeCheck === "checking" ? "loader-circle" : "save"} /> {activeCheck === "checking" ? "রেকর্ড যাচাই হচ্ছে..." : (submitting ? "সাবমিট হচ্ছে..." : (isEdit ? "আপডেট করুন" : "হাওলাত যোগ করুন"))}
-            </button>
+            <SubmitButton type="button" onClick={handleFinalSubmit} busy={activeCheck === "checking"} busyLabel="রেকর্ড যাচাই হচ্ছে..." disabled={submitting || activeCheck === "checking"} className="flex-1 bg-[var(--ah-brand)] hover:bg-[var(--ah-brand-strong)] disabled:opacity-50 text-white font-bold py-3 rounded-xl shadow-md text-sm flex items-center justify-center gap-2">{submitting ? "সাবমিট হচ্ছে..." : (isEdit ? "আপডেট করুন" : "হাওলাত যোগ করুন")}</SubmitButton>
           )}
         </div>
       </form>
@@ -479,9 +466,9 @@ export default function LoanForm({ can, wallets, loans, loan, currentUser, onSav
           <div className="absolute inset-0 bg-black/50"></div>
           <div className="relative bg-[var(--ah-surface)] w-full max-w-[480px] rounded-t-2xl p-4 pb-8 shadow-2xl max-h-[92vh] overflow-y-auto">
             <div className="text-center mb-4">
-              <div className="w-14 h-14 mx-auto rounded-full bg-[var(--ah-warning-soft)] flex items-center justify-center text-[var(--ah-warning)] text-2xl">
+              <Avatar size="w-14 h-14" className="mx-auto bg-[var(--ah-warning-soft)] text-[var(--ah-warning)] text-2xl">
                 <Icon name="triangle-alert" />
-              </div>
+              </Avatar>
               <h4 className="font-bold text-sm text-ink mt-3">সক্রিয় হাওলাত পাওয়া গেছে</h4>
               <p className="text-xs text-ink-3 mt-1">
                 <span className="font-semibold text-ink">{personName}</span>{" "}
@@ -528,9 +515,9 @@ export default function LoanForm({ can, wallets, loans, loan, currentUser, onSav
           <div className="absolute inset-0 bg-black/50"></div>
           <div className="relative bg-[var(--ah-surface)] w-full max-w-[480px] rounded-t-2xl p-4 pb-8 shadow-2xl max-h-[92vh] overflow-y-auto">
             <div className="text-center mb-4">
-              <div className="w-14 h-14 mx-auto rounded-full bg-[var(--ah-warning-soft)] flex items-center justify-center text-[var(--ah-warning)] text-2xl">
+              <Avatar size="w-14 h-14" className="mx-auto bg-[var(--ah-warning-soft)] text-[var(--ah-warning)] text-2xl">
                 <Icon name="triangle-alert" />
-              </div>
+              </Avatar>
               <h4 className="font-bold text-sm text-ink mt-3">রেকর্ড যাচাই করা যায়নি</h4>
 <p className="text-xs text-ink-3 mt-1">
   {activeCheckError ? activeCheckError : "লোনের আগের রেকর্ড যাচাই করা যায়নি। আবার চেষ্টা করুন।"}

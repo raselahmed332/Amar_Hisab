@@ -111,7 +111,7 @@ test("amountInputProps follows registry precision 0/2/3", async () => {
   assert.equal(currency.currencyDecimals("KWD"), 3);
 });
 
-test("amount forms use amountInputProps; no hardcoded any/0.01 amount step remains", () => {
+test("amount forms use AmountInput/amountInputProps; no hardcoded any/0.01 amount step remains", () => {
   const files = [
     ["src", "ui", "index.jsx"], // AmountField: entry form + savings amount
     ["src", "components", "LoanForm.jsx"],
@@ -128,7 +128,13 @@ test("amount forms use amountInputProps; no hardcoded any/0.01 amount step remai
   ];
   for (const file of files) {
     const src = read(...file);
-    assert.match(src, /amountInputProps\(/, `${file.join("/")} must derive step/placeholder`);
+    // ui/index.jsx is where AmountInput/AmountField derive step/placeholder
+    // via amountInputProps; every form passes its currency to AmountInput.
+    if (file[1] === "ui") {
+      assert.match(src, /amountInputProps\(currency\)/, "ui must derive step/placeholder");
+    } else {
+      assert.match(src, /<AmountInput[^>]*currency=/, `${file.join("/")} must derive step/placeholder`);
+    }
     assert.doesNotMatch(src, /step="0\.01"/, `${file.join("/")} hardcodes 2dp step`);
   }
   // Entry form passes the selected wallet currency into AmountField.

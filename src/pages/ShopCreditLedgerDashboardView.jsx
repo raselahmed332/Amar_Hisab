@@ -1,18 +1,19 @@
 import { Icon } from "../ui/Icon.jsx";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { api } from "../api.js";
 import Popup from "../components/Popup.jsx";
 import ShopLedgerShopForm from "../components/ShopLedgerShopForm.jsx";
 import { useConfirm } from "../components/ConfirmDialog.jsx";
 import {
+  Avatar,
   Badge,
   Button,
   Card,
   EmptyState,
   ErrorState,
-  Input,
   LoadingState,
   PageHeader,
+  SearchBox,
   Segmented,
   UpdatingIndicator,
   toneStyle,
@@ -21,6 +22,7 @@ import { createClientId } from "../utils/ids.js";
 import { money, formatShopDate } from "../utils/shopLedger.js";
 import { runOrQueueOffline } from "../utils/offlineWrites.js";
 import Select from "../components/Select.jsx";
+import { useCacheFirst } from "../hooks/useCacheFirst.js";
 
 const pendingRequestIds = new Map();
 
@@ -41,9 +43,9 @@ function ShopCard({ shop, onEdit, onToggle, canManage, canAddPayment, onOpen, on
     <Card className="p-3 space-y-2.5 hover:border-[var(--ah-brand)] transition-colors">
       <div className="w-full text-left">
         <div className="flex items-center gap-3">
-          <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${shop.Status === "Active" ? "bg-[var(--ah-info-soft)] text-[var(--ah-info)]" : "bg-[var(--ah-warning-soft)] text-[var(--ah-warning)]"}`}>
+          <Avatar className={`shrink-0 ${shop.Status === "Active" ? "bg-[var(--ah-info-soft)] text-[var(--ah-info)]" : "bg-[var(--ah-warning-soft)] text-[var(--ah-warning)]"}`}>
             <Icon name="store" className="text-base" />
-          </div>
+          </Avatar>
           <div className="flex-1 min-w-0">
             <div className="font-bold text-sm text-ink truncate">{shop.Name}</div>
             <div className="flex items-center gap-1.5 text-[12px] text-ink-3 mt-0.5 min-w-0">
@@ -161,14 +163,11 @@ export default function ShopCreditLedgerDashboardView({ wallets, can, showAlert,
   const confirm = useConfirm();
   const [shops, setShops] = useState([]);
   const [reconciliationRequired, setReconciliationRequired] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState("");
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [sortBy, setSortBy] = useState("outstanding-desc");
   const [modal, setModal] = useState(null);
   const [busy, setBusy] = useState(false);
-  const [updating, setUpdating] = useState(false);
   const closeModal = () => { if (!busy) setModal(null); };
 
   const canView = can("VIEW_SHOP_LEDGER");
@@ -178,34 +177,30 @@ export default function ShopCreditLedgerDashboardView({ wallets, can, showAlert,
   const activeCount = shops.filter((shop) => shop.Status === "Active").length;
   const inactiveCount = shops.length - activeCount;
 
-  const loadShops = async () => {
-    setLoading(true);
-    setLoadError("");
-    let hasCache = false;
-    try {
-      const cached = await api.getShopLedgersCached();
-      if (cached && cached.status === "SUCCESS") {
-        hasCache = true;
-        setShops(cached.shops || []);
-        setReconciliationRequired(cached.reconciliationRequired || []);
-        setLoading(false);
-        setUpdating(true);
-      }
-    } catch { /* cache is best-effort */ }
-    try {
-      const response = await api.getShopLedgers();
+  // Sequential and unguarded, as before: the cache is awaited before the
+  // fetch, and reload (submit/retry) calls the loader again directly.
+  const { loading, updating, error: loadError, reload: loadShops } = useCacheFirst({
+    initialLoading: true,
+    initialError: "",
+    sequential: true,
+    guarded: false,
+    settleInFinally: true,
+    loadCached: () => api.getShopLedgersCached(),
+    hasCached: (cached) => Boolean(cached && cached.status === "SUCCESS"),
+    applyCached: (cached) => {
+      setShops(cached.shops || []);
+      setReconciliationRequired(cached.reconciliationRequired || []);
+    },
+    loadFresh: () => api.getShopLedgers(),
+    applyFresh: (response) => {
       if (response.status !== "SUCCESS") throw new Error(response.message || "দোকানের খাতা লোড হয়নি।");
       setShops(response.shops || []);
       setReconciliationRequired(response.reconciliationRequired || []);
-    } catch (error) {
-      if (!hasCache) setLoadError(error.message || "দোকানের খাতা লোড হয়নি।");
-    } finally {
-      setLoading(false);
-      setUpdating(false);
-    }
-  };
-
-  useEffect(() => { void loadShops(); }, []);
+    },
+    onFreshError: (error, { hasCache, setError }) => {
+      if (!hasCache) setError(error.message || "দোকানের খাতা লোড হয়নি।");
+    },
+  });
 
   const filteredShops = useMemo(() => shops
     .filter((shop) => statusFilter === "All" || shop.Status === statusFilter)
@@ -325,15 +320,12 @@ export default function ShopCreditLedgerDashboardView({ wallets, can, showAlert,
           <b>Reconciliation needed:</b> {visibleReconciliation.length} ledger operation(s) need Admin review. Do not resubmit those operations. এই সতর্কতা সব ওয়ালেটের জন্য দেখানো হচ্ছে।
         </Card>
       ) : null}
-      <div className="relative">
-        <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3 text-xs" />
-        <Input
-          placeholder="দোকানের নাম বা মোবাইল নম্বর দিয়ে খুঁজুন..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="pl-8"
-        />
-      </div>
+      <SearchBox
+        className="input  pl-8"
+        placeholder="দোকানের নাম বা মোবাইল নম্বর দিয়ে খুঁজুন..."
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1 overflow-x-auto">
           <Segmented

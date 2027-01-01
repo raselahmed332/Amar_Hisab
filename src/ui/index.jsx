@@ -17,6 +17,22 @@ function Spinner({ className = "" }) {
   return <div className={`spinner ${className}`} />;
 }
 
+// Circular tile holding an initial or an icon. `size` is the width/height
+// utility pair and `className` carries everything else the screen already
+// had (background, text size/weight, shrink, border...), so migrating a
+// hand-rolled circle keeps its exact class set. `as` preserves span vs div.
+export function Avatar({ as: Tag = "div", size = "w-10 h-10", className = "", style, children, ...rest }) {
+  return (
+    <Tag
+      className={`${size} rounded-full flex items-center justify-center${className ? ` ${className}` : ""}`}
+      style={style}
+      {...rest}
+    >
+      {children}
+    </Tag>
+  );
+}
+
 export function LoadingState({ label = "লোড হচ্ছে..." }) {
   return (
     <div role="status" aria-label={label}>
@@ -70,12 +86,12 @@ export function EmptyState({ icon = "inbox", title, text, action }) {
 export function InlineEmptyState({ icon = "inbox", children }) {
   return (
     <div className="flex flex-col items-center gap-1.5 py-4 text-center">
-      <div
-        className="w-8 h-8 rounded-full flex items-center justify-center"
+      <Avatar
+        size="w-8 h-8"
         style={{ background: "var(--ah-surface-3)", color: "var(--ah-text-3)" }}
       >
         <Icon name={icon} className="text-[12px]" />
-      </div>
+      </Avatar>
       <p className="text-[13px] text-ink-3">{children}</p>
     </div>
   );
@@ -237,12 +253,45 @@ export function IconButton({
   );
 }
 
+// The primary action of a form. While `busy` the idle icon is replaced by the
+// spinner and, when `busyLabel` is given, the label swaps to it; a static
+// label is just children with no busyLabel. `icon={null}` means no idle icon
+// (the spinner still shows while busy). `type` and `className` are passed
+// through verbatim with no defaults invented here beyond the common
+// btn-primary block look, so each form keeps the exact button it had.
+export function SubmitButton({
+  busy,
+  busyLabel,
+  icon = "save",
+  className = "btn btn-primary btn-block",
+  type,
+  children,
+  ...rest
+}) {
+  const shownIcon = busy ? "loader-circle" : icon;
+  return (
+    <button type={type} className={className} {...rest}>
+      {shownIcon ? <Icon name={shownIcon} /> : null}
+      {busy && busyLabel !== undefined ? busyLabel : children}
+    </button>
+  );
+}
+
 // --- Form fields ------------------------------------------------------------
 
-export function Field({ label, error, hint, children, className = "" }) {
+// `htmlFor`/`labelClassName` carry the label attributes a hand-rolled field
+// already had (a linked label, the "label.5" type heading, the profile
+// sheet's small bold label) verbatim, and an empty wrapper className omits
+// the attribute entirely, so migrating `<div><label className="label">…`
+// keeps the exact DOM. `as`/`labelAs` likewise carry the wrapping
+// <label className="block"><span className="label">… fields and the
+// span-labelled fields verbatim. Error/hint markup is unchanged; callers
+// whose error was a div.err keep rendering <ErrorText> as a child instead
+// of `error`.
+export function Field({ label, error, hint, children, className = "", htmlFor, labelClassName = "label", as: Tag = "div", labelAs: LabelTag = "label" }) {
   return (
-    <div className={className}>
-      {label ? <label className="label">{label}</label> : null}
+    <Tag className={className || undefined}>
+      {label ? <LabelTag className={labelClassName} htmlFor={htmlFor}>{label}</LabelTag> : null}
       {children}
       {error ? (
         <p className="err">
@@ -252,16 +301,55 @@ export function Field({ label, error, hint, children, className = "" }) {
       ) : hint ? (
         <p className="hint">{hint}</p>
       ) : null}
-    </div>
+    </Tag>
   );
 }
 
+// className is the suffix after the shared "input" class, joined with single
+// spaces: no suffix renders exactly class="input", so a hand-rolled
+// <input className="input …"> migrates without changing its class list.
 export function Input({ className = "", invalid, ...rest }) {
   return (
     <input
-      className={`input ${invalid ? "input-invalid" : ""} ${className}`}
+      className={["input", invalid ? "input-invalid" : "", className].filter(Boolean).join(" ")}
       {...rest}
     />
+  );
+}
+
+// Textarea counterpart of Input. `className` is the full class string,
+// verbatim (default "textarea"): one form's note field deliberately uses
+// class="input" and must keep it.
+export function Textarea({ className = "textarea", ...rest }) {
+  return <textarea className={className} {...rest} />;
+}
+
+// Search field with the magnifier pinned inside the left edge. `className`
+// is the input's full class string and `wrapperClassName` the positioning
+// wrapper's, both verbatim: screens differ (pl-8 vs pl-9, a flex-1 wrapper
+// beside a filter button) and those differences are kept, not normalized.
+// `type` is likewise only rendered when the caller passes it.
+export function SearchBox({
+  value,
+  onChange,
+  placeholder,
+  className = "input pl-9",
+  wrapperClassName = "relative",
+  type,
+  ...rest
+}) {
+  return (
+    <div className={wrapperClassName}>
+      <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3 text-xs" />
+      <input
+        type={type}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        className={className}
+        {...rest}
+      />
+    </div>
   );
 }
 
@@ -715,6 +803,31 @@ export function FormHeader({ title, subtitle, icon, tone = "brand", onCancel }) 
   );
 }
 
+// Plain amount input: the small/quiet counterpart of AmountField below, for
+// the many forms where the amount is one field among several and must keep
+// its existing look. `className` is the full class string, verbatim — this
+// component never adds the big AmountField styling or a currency suffix.
+// Passing `currency` (even when it may still be undefined, e.g. no wallet
+// chosen yet) derives step/placeholder from that currency's precision,
+// exactly as amountInputProps(currency) did inline; an explicit step or
+// placeholder still wins. `minStep` sets min to the smallest positive step
+// (0.01 while step is "any"), the rule the loan/savings forms already used.
+export function AmountInput(props) {
+  const { currency, className = "input", step, min, minStep, placeholder, ...rest } = props;
+  const derived = "currency" in props ? amountInputProps(currency) : null;
+  const resolvedStep = step ?? derived?.step;
+  return (
+    <input
+      type="number"
+      step={resolvedStep}
+      min={minStep ? (resolvedStep === "any" ? "0.01" : resolvedStep) : min}
+      placeholder={placeholder ?? derived?.placeholder}
+      className={className}
+      {...rest}
+    />
+  );
+}
+
 // The amount row. Money is the most important field on every form, so it gets
 // the biggest type and its own emphasis.
 export function AmountField({ value, onChange, currency, tone = "brand", placeholder, id }) {
@@ -774,6 +887,39 @@ export function Stat({ label, icon, value, tone, className = "", children }) {
         {value}
       </div>
       {children}
+    </div>
+  );
+}
+
+// Compact label/value cell for the three-column summary inside a loan or
+// savings plan card. Two treatments exist because the two cards legitimately
+// differ: the loan card always bolds the value, while the savings card
+// truncates it (with the min-w-0 that lets truncation work in the grid) and
+// only bolds the `strong` figure. `truncate` selects the savings treatment;
+// without it the loan treatment renders. `tone` tints background, border and
+// value the same way on both.
+export function MiniStat({ label, value, strong, tone, truncate }) {
+  const style = tone ? toneStyle(tone) : null;
+  return (
+    <div
+      className={`${truncate ? "min-w-0 " : ""}rounded-xl p-2 text-center border`}
+      style={
+        style
+          ? { background: style.background, borderColor: `var(--ah-${tone}-border)` }
+          : { background: "var(--ah-surface-inset)", borderColor: "var(--ah-border)" }
+      }
+    >
+      <div className="text-[11px] font-medium text-ink-2">{label}</div>
+      <div
+        className={
+          truncate
+            ? `text-[13px] tnum mt-0.5 truncate ${strong ? "font-bold text-ink" : "font-semibold text-ink-2"}`
+            : "text-[13px] font-bold tnum mt-0.5"
+        }
+        style={style ? { color: style.color } : undefined}
+      >
+        {value}
+      </div>
     </div>
   );
 }

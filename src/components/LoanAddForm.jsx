@@ -1,4 +1,3 @@
-import { Icon } from "../ui/Icon.jsx";
 import { useState } from "react";
 import AccountSelect from "./AccountSelect.jsx";
 import Popup from "./Popup.jsx";
@@ -6,8 +5,12 @@ import { useToast } from "./Toast.jsx";
 import { loanTypeMeta, remainingOf, totalAmountOf } from "../utils/loan.js";
 import { todayStr } from "../utils/dates.js";
 import { createClientId } from "../utils/ids.js";
-import { formatMoney, amountInputProps } from "../utils/currency.js";
-import { AppDateField, ErrorText } from "../ui/index.jsx";
+import { formatMoney } from "../utils/currency.js";
+import { AmountInput, AppDateField, ErrorText, SubmitButton, Field, Input } from "../ui/index.jsx";
+import {
+  DATE_REQUIRED_MESSAGE, WALLET_ACCOUNT_REQUIRED_MESSAGE, WALLET_REQUIRED_MESSAGE,
+  applyError, dateBeforeError, requiredError, setPositiveAmountError, setRequiredError,
+} from "../utils/validation.js";
 
 export default function LoanAddForm({ loan, addition, wallets, onSave, onCancel, prefill, person }) {
   const isEdit = !!addition;
@@ -24,7 +27,6 @@ export default function LoanAddForm({ loan, addition, wallets, onSave, onCancel,
   const walletId = String(loan?.walletId || "");
   const selectedWallet = (wallets || []).find((w) => String(w.WalletID) === walletId);
   const currency = selectedWallet?.Currency || loan?.currency || "";
-  const amountProps = amountInputProps(currency);
 
   const [account, setAccount] = useState(isEdit ? addition.account : "");
   const [amount, setAmount] = useState(isEdit ? String(addition.amount) : prefill?.amount ?? "");
@@ -37,13 +39,11 @@ export default function LoanAddForm({ loan, addition, wallets, onSave, onCancel,
 
   const validate = () => {
     const e = {};
-    const num = Number(amount);
-    if (!amount || amount === "") e.amount = "টাকার পরিমাণ লিখুন।";
-    else if (!Number.isFinite(num) || num <= 0) e.amount = "টাকার পরিমাণ ০-এর বেশি হতে হবে।";
-    if (!date) e.date = "তারিখ নির্বাচন করুন।";
-    else if (loan?.loanDate && date < String(loan.loanDate)) e.date = "তারিখ হাওলাতের তারিখের আগে হতে পারবে না।";
-    if (!walletId) e.wallet = "Wallet নির্বাচন করুন।";
-    if (!account) e.account = "Wallet Account নির্বাচন করুন।";
+    setPositiveAmountError(e, "amount", amount);
+    applyError(e, "date", requiredError(date, DATE_REQUIRED_MESSAGE)
+      || dateBeforeError(date, loan?.loanDate && String(loan.loanDate), "তারিখ হাওলাতের তারিখের আগে হতে পারবে না।"));
+    setRequiredError(e, "wallet", walletId, WALLET_REQUIRED_MESSAGE);
+    setRequiredError(e, "account", account, WALLET_ACCOUNT_REQUIRED_MESSAGE);
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -114,27 +114,24 @@ export default function LoanAddForm({ loan, addition, wallets, onSave, onCancel,
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="label">Wallet</label>
+            <Field label="Wallet">
               <div className="w-full flex items-center justify-between border border-[var(--ah-border)] rounded-xl px-3 py-2 text-xs bg-[var(--ah-surface-2)] text-ink-3">
                 <span className="truncate">{selectedWallet ? `${selectedWallet.WalletName} (${selectedWallet.Currency})` : (loan?.walletName || walletId || "—")}</span>
                 <span className="ml-2 shrink-0 text-[11px] font-semibold uppercase tracking-wide">লক করা আছে</span>
               </div>
               <ErrorText msg={errors.wallet} />
-            </div>
+            </Field>
 
-            <div>
-              <label className="label">Wallet Account</label>
+            <Field label="Wallet Account">
               <AccountSelect walletId={walletId} value={account} onChange={setAccount} />
               <ErrorText msg={errors.account} />
-            </div>
+            </Field>
           </div>
 
-          <div>
-            <label className="label">যোগ করার পরিমাণ ({currency})</label>
-            <input type="number" step={amountProps.step} min={amountProps.step === "any" ? "0.01" : amountProps.step} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={amountProps.placeholder} className="w-full border border-[var(--ah-border-strong)] rounded-xl px-3 py-2 text-sm font-semibold focus:ring-[var(--ah-brand-ring)] bg-[var(--ah-surface)] text-ink" />
+          <Field label={<>যোগ করার পরিমাণ ({currency})</>}>
+            <AmountInput currency={currency} minStep value={amount} onChange={(e) => setAmount(e.target.value)} className="w-full border border-[var(--ah-border-strong)] rounded-xl px-3 py-2 text-sm font-semibold focus:ring-[var(--ah-brand-ring)] bg-[var(--ah-surface)] text-ink" />
             <ErrorText msg={errors.amount} />
-          </div>
+          </Field>
 
           <div>
             <AppDateField label="তারিখ" value={date} onChange={setDate} />
@@ -146,10 +143,9 @@ export default function LoanAddForm({ loan, addition, wallets, onSave, onCancel,
             <span className="text-xs font-bold text-ink">{currency} <span className="text-[12px] font-medium text-ink-3">(Auto)</span></span>
           </div>
 
-          <div>
-            <label className="label">নোট (ঐচ্ছিক)</label>
-            <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="নোট লিখুন..." className="input" />
-          </div>
+          <Field label="নোট (ঐচ্ছিক)">
+            <Input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="নোট লিখুন..." />
+          </Field>
 
           {entered > 0 && (
             <div className="bg-[var(--ah-success-soft)] border border-[var(--ah-success-soft)] dark:border-[var(--ah-success-soft)] rounded-xl px-3 py-2.5 text-[13px] space-y-1">
@@ -168,10 +164,7 @@ export default function LoanAddForm({ loan, addition, wallets, onSave, onCancel,
             </div>
           )}
 
-          <button type="submit" disabled={submitting}
-            className="btn btn-primary btn-block mt-1">
-            <Icon name={submitting ? "loader-circle" : "save"} /> {submitting ? "সাবমিট হচ্ছে..." : (isEdit ? "আপডেট করুন" : "টাকা যোগ করুন")}
-          </button>
+          <SubmitButton type="submit" busy={submitting} busyLabel="সাবমিট হচ্ছে..." disabled={submitting} className="btn btn-primary btn-block mt-1">{isEdit ? "আপডেট করুন" : "টাকা যোগ করুন"}</SubmitButton>
         </form>
     </Popup>
   );

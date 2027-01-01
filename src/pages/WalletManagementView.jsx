@@ -1,10 +1,11 @@
 import { Icon } from "../ui/Icon.jsx";
+import { alertResult } from "../utils/alertResult.js";
 import { useState, useEffect, useMemo } from "react";
 import { api } from "../api.js";
 import Select from "../components/Select.jsx";
 import Popup from "../components/Popup.jsx";
 import { useConfirm } from "../components/ConfirmDialog.jsx";
-import { getActiveCurrencies, formatMoney, amountInputProps } from "../utils/currency.js";
+import { getActiveCurrencies, formatMoney } from "../utils/currency.js";
 import { fmtUpdated } from "../utils/dates.js";
 import { useBalanceReveal, BalanceRevealToggle, MASK } from "../utils/balanceReveal.jsx";
 import { getWalletAccounts, onAccountsChange } from "../utils/accounts.js";
@@ -12,7 +13,8 @@ import { parseOpeningBalanceCents } from "../utils/money.js";
 import { queueOfflineMutation } from "../utils/syncEngine.js";
 import { runOrQueueOffline } from "../utils/offlineWrites.js";
 import {
-  Badge, Button, Card, DetailCell, EmptyState, ErrorState, Input, LoadingState, PageHeader,
+  AmountInput, Avatar, Badge, Button, Card, DetailCell, EmptyState, ErrorState, Input, LoadingState, PageHeader, SubmitButton,
+  Field,
 } from "../ui/index.jsx";
 
 // The currency dropdown now reads the backend Currencies sheet through the
@@ -97,7 +99,7 @@ function EditWalletRow({ wallet, walletSummaries, currentUser, can, onRefresh, s
     }
 
     runUpdate().then((res) => {
-      showAlert(res.message, res.status === 'ERROR' ? 'error' : 'success');
+      alertResult(showAlert, res);
       if (res.status === 'SUCCESS') { onRefresh(); setEditing(false); }
     }).catch((err) => {
       if (String(err && err.message || err).toLowerCase().includes('fetch') || String(err && err.name || '').toLowerCase() === 'aborterror') {
@@ -129,7 +131,7 @@ function EditWalletRow({ wallet, walletSummaries, currentUser, can, onRefresh, s
     setSaving(true);
     api.retryWalletProvisioning(wallet.WalletID, currentUser.username)
       .then((res) => {
-        showAlert(res.message, res.status === 'ERROR' ? 'error' : 'success');
+        alertResult(showAlert, res);
         if (res.status === 'SUCCESS') onRefresh();
       })
       .catch(() => showAlert('Network error. Please try again.', 'error'))
@@ -151,7 +153,7 @@ function EditWalletRow({ wallet, walletSummaries, currentUser, can, onRefresh, s
     setSaving(true);
     api.updateWallet(wallet.WalletID, '', next, currentUser.username)
       .then((res) => {
-        showAlert(res.message, res.status === 'ERROR' ? 'error' : 'success');
+        alertResult(showAlert, res);
         if (res.status === 'SUCCESS') onRefresh();
       })
       .catch(() => showAlert('Network error. Please try again.', 'error'))
@@ -180,7 +182,7 @@ function EditWalletRow({ wallet, walletSummaries, currentUser, can, onRefresh, s
       }
 
       runDelete().then((r) => {
-        showAlert(r.message, r.status === 'ERROR' ? 'error' : 'success');
+        alertResult(showAlert, r);
         if (r.status === 'SUCCESS') onRefresh();
       }).catch((err) => {
         if (String(err && err.message || err).toLowerCase().includes('fetch') || String(err && err.name || '').toLowerCase() === 'aborterror') {
@@ -248,12 +250,13 @@ function EditWalletRow({ wallet, walletSummaries, currentUser, can, onRefresh, s
     >
       <div className="flex justify-between items-center gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div
-            className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+          <Avatar
+            size="w-8 h-8"
+            className="shrink-0"
             style={{ background: "var(--ah-success-soft)", color: "var(--ah-success)" }}
           >
             <Icon name="vault" className="text-xs" />
-          </div>
+          </Avatar>
           <div className="min-w-0">
             <div className="font-bold text-ink truncate">
               {wallet.WalletName}{" "}
@@ -304,12 +307,12 @@ function EditWalletRow({ wallet, walletSummaries, currentUser, can, onRefresh, s
 
       <Popup open={detailsOpen} title="Wallet Details" onClose={() => setDetailsOpen(false)}>
         <div className="flex items-center gap-3">
-          <div
-            className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
+          <Avatar
+            className="shrink-0"
             style={{ background: "var(--ah-success-soft)", color: "var(--ah-success)" }}
           >
             <Icon name="vault" />
-          </div>
+          </Avatar>
           <div className="min-w-0 flex-1">
             <div className="font-bold text-sm text-ink truncate">{wallet.WalletName}</div>
             <div className="text-[13px] text-ink-3">{wallet.WalletID}</div>
@@ -417,9 +420,7 @@ function EditWalletRow({ wallet, walletSummaries, currentUser, can, onRefresh, s
           </Select>
         )}
         <div className="text-[12px] text-ink-3 px-1">Currency: {wallet.Currency} (তৈরির সময় নির্ধারিত, পরিবর্তনযোগ্য নয়)</div>
-        <Button block onClick={handleSave} disabled={saving}>
-          {saving ? <><Icon name="loader-circle" />Saving...</> : 'Save'}
-        </Button>
+        <SubmitButton type="button" busy={saving} busyLabel="Saving..." icon={null} onClick={handleSave} disabled={saving}>Save</SubmitButton>
       </Popup>
     </div>
   );
@@ -534,7 +535,7 @@ function AddWalletForm({ currentUser, showAlert, onRefresh, onWalletCreated, onC
       online: navigator.onLine !== false,
       execute: () => api.addWallet(name.trim(), currency, initialAccounts),
     }).then((res) => {
-      showAlert(res.message, res.status === 'ERROR' ? 'error' : 'success');
+      alertResult(showAlert, res);
       if (res.status === 'SUCCESS') {
         setName('');
         onRefresh();
@@ -599,17 +600,15 @@ function AddWalletForm({ currentUser, showAlert, onRefresh, onWalletCreated, onC
                 </button>
               ) : null}
             </div>
-            <div>
-              <label className="label">Account name</label>
+            <Field label="Account name">
               <Input
                 value={account.name}
                 onChange={(e) => updateAccount(account.key, 'name', e.target.value)}
                 placeholder="Account name"
                 maxLength={60}
               />
-            </div>
-            <div>
-              <label className="label">Account type</label>
+            </Field>
+            <Field label="Account type">
               <Select
                 value={account.accountTypeId}
                 onChange={(value) => updateAccount(account.key, 'accountTypeId', value)}
@@ -621,18 +620,16 @@ function AddWalletForm({ currentUser, showAlert, onRefresh, onWalletCreated, onC
               {eligibleTypes.length === 0 ? (
                 <div className="text-[12px] text-[var(--ah-danger)] mt-1">এই কারেন্সির জন্য কোনো সক্রিয় Account Type নেই।</div>
               ) : null}
-            </div>
-            <div>
-              <label className="label">Opening balance ({currency})</label>
-              <Input
-                type="number"
-                step={amountInputProps(currency).step}
+            </Field>
+            <Field label={<>Opening balance ({currency})</>}>
+              <AmountInput
+                currency={currency}
                 min="0"
+                className="input  "
                 value={account.openingBalance}
                 onChange={(e) => updateAccount(account.key, 'openingBalance', e.target.value)}
-                placeholder={amountInputProps(currency).placeholder}
               />
-            </div>
+            </Field>
           </div>
         ))}
         <div className="flex items-center justify-between gap-2 text-sm font-bold text-ink px-1">
@@ -645,9 +642,7 @@ function AddWalletForm({ currentUser, showAlert, onRefresh, onWalletCreated, onC
       </section>
       <div className="grid grid-cols-2 gap-2">
         <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
-        <Button type="submit" disabled={adding}>
-          {adding ? <><Icon name="loader-circle" />Creating...</> : <><Icon name="plus" /> Create Wallet</>}
-        </Button>
+        <SubmitButton type="submit" busy={adding} busyLabel="Creating..." icon="plus" disabled={adding} className="btn btn-primary">Create Wallet</SubmitButton>
       </div>
     </form>
   );

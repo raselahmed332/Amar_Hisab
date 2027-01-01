@@ -6,8 +6,12 @@ import { useToast } from "./Toast.jsx";
 import { loanTypeMeta, remainingOf, totalAmountOf } from "../utils/loan.js";
 import { todayStr } from "../utils/dates.js";
 import { createClientId } from "../utils/ids.js";
-import { formatMoney, amountInputProps } from "../utils/currency.js";
-import { AppDateField, ErrorText } from "../ui/index.jsx";
+import { formatMoney } from "../utils/currency.js";
+import { AmountInput, AppDateField, ErrorText, SubmitButton, Field, Input } from "../ui/index.jsx";
+import {
+  DATE_REQUIRED_MESSAGE, WALLET_ACCOUNT_REQUIRED_MESSAGE, WALLET_REQUIRED_MESSAGE,
+  applyError, dateBeforeError, requiredError, setPositiveAmountError, setRequiredError,
+} from "../utils/validation.js";
 
 export default function LoanRepaymentForm({ loan, payment, wallets, currentUser, onSave, onCancel }) {
   const meta = loanTypeMeta(loan?.type);
@@ -22,7 +26,6 @@ export default function LoanRepaymentForm({ loan, payment, wallets, currentUser,
   const walletId = String(loan?.walletId || "");
   const selectedWallet = (wallets || []).find((w) => String(w.WalletID) === walletId);
   const currency = selectedWallet?.Currency || loan?.currency || "";
-  const amountProps = amountInputProps(currency);
   const [account, setAccount] = useState((isEdit && payment.account) || "");
   const [amount, setAmount] = useState(isEdit ? String(payment.amount ?? "") : "");
   const [date, setDate] = useState(isEdit ? (payment.paymentDate || payment.date || todayStr()) : todayStr());
@@ -34,14 +37,13 @@ export default function LoanRepaymentForm({ loan, payment, wallets, currentUser,
 
   const validate = () => {
     const e = {};
-    const num = Number(amount);
-    if (!amount || amount === "") e.amount = "টাকার পরিমাণ লিখুন।";
-    else if (!Number.isFinite(num) || num <= 0) e.amount = "টাকার পরিমাণ ০-এর বেশি হতে হবে।";
-    else if (num > maxAmount) e.amount = "ফেরতের পরিমাণ বাকি টাকার চেয়ে বেশি হতে পারবে না।";
-    if (!date) e.date = "তারিখ নির্বাচন করুন।";
-    else if (loan?.loanDate && date < String(loan.loanDate)) e.date = "ফেরতের তারিখ হাওলাতের তারিখের আগে হতে পারবে না।";
-    if (!walletId) e.wallet = "Wallet নির্বাচন করুন।";
-    if (!account) e.account = "Wallet Account নির্বাচন করুন।";
+    setPositiveAmountError(e, "amount", amount, {
+      max: maxAmount, maxMessage: "ফেরতের পরিমাণ বাকি টাকার চেয়ে বেশি হতে পারবে না।",
+    });
+    applyError(e, "date", requiredError(date, DATE_REQUIRED_MESSAGE)
+      || dateBeforeError(date, loan?.loanDate && String(loan.loanDate), "ফেরতের তারিখ হাওলাতের তারিখের আগে হতে পারবে না।"));
+    setRequiredError(e, "wallet", walletId, WALLET_REQUIRED_MESSAGE);
+    setRequiredError(e, "account", account, WALLET_ACCOUNT_REQUIRED_MESSAGE);
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -93,25 +95,22 @@ export default function LoanRepaymentForm({ loan, payment, wallets, currentUser,
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="label">Wallet</label>
+            <Field label="Wallet">
               <div className="w-full flex items-center justify-between border border-[var(--ah-border)] rounded-xl px-3 py-2 text-xs bg-[var(--ah-surface-2)] text-ink-3">
                 <span className="truncate">{selectedWallet ? `${selectedWallet.WalletName} (${selectedWallet.Currency})` : (loan?.walletName || walletId || "—")}</span>
                 <span className="ml-2 shrink-0 text-[11px] font-semibold uppercase tracking-wide">লক করা আছে</span>
               </div>
               <ErrorText msg={errors.wallet} />
-            </div>
+            </Field>
 
-            <div>
-              <label className="label">Wallet Account</label>
+            <Field label="Wallet Account">
               <AccountSelect walletId={walletId} value={account} onChange={setAccount} />
               <ErrorText msg={errors.account} />
-            </div>
+            </Field>
           </div>
 
-          <div>
-            <label className="label">ফেরতের পরিমাণ ({currency})</label>
-            <input type="number" step={amountProps.step} min={amountProps.step === "any" ? "0.01" : amountProps.step} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={amountProps.placeholder} className="w-full border border-[var(--ah-border-strong)] rounded-xl px-3 py-2 text-sm font-semibold focus:ring-[var(--ah-brand-ring)] bg-[var(--ah-surface)] text-ink" />
+          <Field label={<>ফেরতের পরিমাণ ({currency})</>}>
+            <AmountInput currency={currency} minStep value={amount} onChange={(e) => setAmount(e.target.value)} className="w-full border border-[var(--ah-border-strong)] rounded-xl px-3 py-2 text-sm font-semibold focus:ring-[var(--ah-brand-ring)] bg-[var(--ah-surface)] text-ink" />
             <ErrorText msg={errors.amount} />
             {Number(amount) > 0 && Number(amount) <= maxAmount && (
               <div className={`mt-1.5 flex justify-between text-[12px] font-semibold ${maxAmount - Number(amount) > 0 ? "text-ink-3" : "text-[var(--ah-success)]"}`}>
@@ -119,7 +118,7 @@ export default function LoanRepaymentForm({ loan, payment, wallets, currentUser,
                 {maxAmount - Number(amount) <= 0 && <span><Icon name="circle-check" className="me-0.5" />সম্পূর্ণ পরিশোধ হবে</span>}
               </div>
             )}
-          </div>
+          </Field>
 
           <div>
             <AppDateField label="তারিখ" value={date} onChange={setDate} />
@@ -131,15 +130,11 @@ export default function LoanRepaymentForm({ loan, payment, wallets, currentUser,
             <span className="text-xs font-bold text-ink">{currency} <span className="text-[12px] font-medium text-ink-3">(Auto)</span></span>
           </div>
 
-          <div>
-            <label className="label">নোট (ঐচ্ছিক)</label>
-            <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="নোট লিখুন..." className="input" />
-          </div>
+          <Field label="নোট (ঐচ্ছিক)">
+            <Input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="নোট লিখুন..." />
+          </Field>
 
-          <button type="submit" disabled={submitting || (amount && Number(amount) > maxAmount)}
-            className="btn btn-primary btn-block mt-1">
-            <Icon name={submitting ? "loader-circle" : "save"} /> {submitting ? "সাবমিট হচ্ছে..." : isEdit ? "পরিবর্তন সংরক্ষণ করুন" : "ফেরত যোগ করুন"}
-          </button>
+          <SubmitButton type="submit" busy={submitting} busyLabel="সাবমিট হচ্ছে..." disabled={submitting || (amount && Number(amount) > maxAmount)} className="btn btn-primary btn-block mt-1">{isEdit ? "পরিবর্তন সংরক্ষণ করুন" : "ফেরত যোগ করুন"}</SubmitButton>
         </form>
     </Popup>
   );

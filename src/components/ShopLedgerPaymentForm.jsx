@@ -1,13 +1,18 @@
 import { Icon } from "../ui/Icon.jsx";
 import { useState } from "react";
 import ShopLedgerAllocationEditor from "./ShopLedgerAllocationEditor.jsx";
-import { AppDateField, Button, Field, Input } from "../ui/index.jsx";
+import { AppDateField, Button, Field, SubmitButton } from "../ui/index.jsx";
 import { todayStr } from "../utils/dates.js";
 import {
   money,
   operationRequestId,
   releaseOperationRequestId,
 } from "../utils/shopLedger.js";
+import {
+  ALLOCATION_AMOUNT_MESSAGE, DUPLICATE_ACCOUNT_MESSAGE, PAYMENT_ACCOUNT_REQUIRED_MESSAGE,
+  PAYMENT_AMOUNT_REQUIRED_MESSAGE, PAYMENT_DATE_REQUIRED_MESSAGE,
+  isDateFieldValue, isPositiveDecimalText,
+} from "../utils/validation.js";
 
 function accountsForPayment(accounts, payment) {
   const list = [...(accounts || [])];
@@ -48,24 +53,24 @@ export default function ShopLedgerPaymentForm({ shop, payment, accounts, onCance
   const total = allocations.reduce((sum, allocation) => sum + (Number(allocation.amount) || 0), 0);
 
   const validate = () => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return "পেমেন্টের তারিখ নির্বাচন করুন।";
+    if (!isDateFieldValue(date)) return PAYMENT_DATE_REQUIRED_MESSAGE;
     if (!allocations.length) return "অন্তত একটি Account নির্বাচন করুন।";
     if (maxPayment <= 0) return "বর্তমান বাকি শূন্য, তাই নতুন পেমেন্ট যোগ করা যাবে না।";
     const seen = new Set();
     for (const allocation of allocations) {
-      if (!allocation.accountId) return "পেমেন্টের Account নির্বাচন করুন।";
-      if (seen.has(String(allocation.accountId))) return "একই Account একাধিকবার ব্যবহার করা যাবে না।";
+      if (!allocation.accountId) return PAYMENT_ACCOUNT_REQUIRED_MESSAGE;
+      if (seen.has(String(allocation.accountId))) return DUPLICATE_ACCOUNT_MESSAGE;
       seen.add(String(allocation.accountId));
       const account = options.find((item) => String(item.AccountID) === String(allocation.accountId));
       if (!account) return "নির্বাচিত Account পাওয়া যায়নি। অন্য Account নির্বাচন করুন।";
       if (account.Status && account.Status !== "Active") {
         return "নিষ্ক্রিয় Account-এ পেমেন্ট করা যাবে না। সক্রিয় Account নির্বাচন করুন।";
       }
-      if (!/^\d+(?:\.\d{1,3})?$/.test(String(allocation.amount).trim()) || Number(allocation.amount) <= 0) {
-        return "প্রতিটি Account-এর পেমেন্ট শূন্যের বেশি বৈধ পরিমাণ হতে হবে।";
+      if (!isPositiveDecimalText(allocation.amount)) {
+        return ALLOCATION_AMOUNT_MESSAGE;
       }
     }
-    if (total <= 0) return "পেমেন্টের পরিমাণ লিখুন।";
+    if (total <= 0) return PAYMENT_AMOUNT_REQUIRED_MESSAGE;
     if (total > maxPayment + 0.000001) return "পেমেন্ট বর্তমান বাকির চেয়ে বেশি হতে পারে না।";
     return "";
   };
@@ -129,8 +134,7 @@ export default function ShopLedgerPaymentForm({ shop, payment, accounts, onCance
         </div>
       ) : null}
 
-      <div>
-        <span className="label">কোন কোন Account থেকে</span>
+      <Field label="কোন কোন Account থেকে" labelAs="span">
         <ShopLedgerAllocationEditor
           accounts={options}
           allocations={allocations}
@@ -139,15 +143,13 @@ export default function ShopLedgerPaymentForm({ shop, payment, accounts, onCance
           maxAmount={maxPayment}
           disabled={submitting}
         />
-      </div>
+      </Field>
 
       {error ? <div className="err">{error}</div> : null}
 
       <div className="grid grid-cols-2 gap-2">
         <Button type="button" variant="secondary" onClick={onCancel} disabled={submitting}>বাতিল</Button>
-        <Button type="submit" disabled={submitting}>
-          {submitting ? "সংরক্ষণ হচ্ছে..." : "সংরক্ষণ"}
-        </Button>
+        <SubmitButton type="submit" busy={submitting} busyLabel="সংরক্ষণ হচ্ছে..." icon={null} disabled={submitting} className="btn btn-primary">সংরক্ষণ</SubmitButton>
       </div>
     </form>
   );

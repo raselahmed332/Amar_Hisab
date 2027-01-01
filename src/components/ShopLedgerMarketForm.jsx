@@ -2,15 +2,19 @@ import { Icon } from "../ui/Icon.jsx";
 import { useState } from "react";
 import Select from "./Select.jsx";
 import ShopLedgerAllocationEditor from "./ShopLedgerAllocationEditor.jsx";
-import { AppDateField, Button, Field, Input } from "../ui/index.jsx";
+import { AmountInput, AppDateField, Avatar, Button, Field, Input, SubmitButton } from "../ui/index.jsx";
 import { todayStr } from "../utils/dates.js";
-import { amountInputProps } from "../utils/currency.js";
 import {
   SHOP_LEDGER_UNITS,
   money,
   operationRequestId,
   releaseOperationRequestId,
 } from "../utils/shopLedger.js";
+import {
+  ALLOCATION_AMOUNT_MESSAGE, DUPLICATE_ACCOUNT_MESSAGE, PAYMENT_ACCOUNT_REQUIRED_MESSAGE,
+  PAYMENT_AMOUNT_REQUIRED_MESSAGE, PAYMENT_DATE_REQUIRED_MESSAGE,
+  isDateFieldValue, isPositiveDecimalText,
+} from "../utils/validation.js";
 
 function blankProduct() {
   return { name: "", quantity: "1", unit: "kg", total: "" };
@@ -60,7 +64,6 @@ export default function ShopLedgerMarketForm({
   const editing = !!market;
   const outstanding = Number(shop?.OutstandingBalance) || 0;
   const currency = shop?.Currency || "";
-  const amountProps = amountInputProps(currency);
   const activeAccounts = (accounts || []).filter((account) => account.Status === "Active");
   const marketTotal = products.reduce((sum, product) => sum + (amountOf(product.total) || 0), 0);
   const paymentTotal = paymentAllocations.reduce((sum, allocation) => sum + (Number(allocation.amount) || 0), 0);
@@ -84,12 +87,12 @@ export default function ShopLedgerMarketForm({
   };
 
   const validate = () => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return "বাজারের তারিখ নির্বাচন করুন।";
+    if (!isDateFieldValue(date)) return "বাজারের তারিখ নির্বাচন করুন।";
     if (!products.length) return "অন্তত একটি পণ্য যোগ করুন।";
     for (let index = 0; index < products.length; index += 1) {
       const product = products[index];
       if (!product.name.trim()) return `${index + 1} নম্বর পণ্যের নাম লিখুন।`;
-      if (!/^\d+(?:\.\d{1,3})?$/.test(String(product.quantity).trim()) || Number(product.quantity) <= 0) {
+      if (!isPositiveDecimalText(product.quantity)) {
         return `${index + 1} নম্বর পণ্যের পরিমাণ শূন্যের বেশি হতে হবে (সর্বোচ্চ ৩ দশমিক)।`;
       }
       if (!product.unit) return `${index + 1} নম্বর পণ্যের একক নির্বাচন করুন।`;
@@ -97,17 +100,17 @@ export default function ShopLedgerMarketForm({
     }
     if (marketTotal <= 0) return "বাজারের মোট দাম শূন্যের বেশি হতে হবে।";
     if (includePayment && showPayment) {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(paymentDate)) return "পেমেন্টের তারিখ নির্বাচন করুন।";
+      if (!isDateFieldValue(paymentDate)) return PAYMENT_DATE_REQUIRED_MESSAGE;
       const seen = new Set();
       for (const allocation of paymentAllocations) {
-        if (!allocation.accountId) return "পেমেন্টের Account নির্বাচন করুন।";
-        if (seen.has(String(allocation.accountId))) return "একই Account একাধিকবার ব্যবহার করা যাবে না।";
+        if (!allocation.accountId) return PAYMENT_ACCOUNT_REQUIRED_MESSAGE;
+        if (seen.has(String(allocation.accountId))) return DUPLICATE_ACCOUNT_MESSAGE;
         seen.add(String(allocation.accountId));
-        if (!/^\d+(?:\.\d{1,3})?$/.test(String(allocation.amount).trim()) || Number(allocation.amount) <= 0) {
-          return "প্রতিটি Account-এর পেমেন্ট শূন্যের বেশি বৈধ পরিমাণ হতে হবে।";
+        if (!isPositiveDecimalText(allocation.amount)) {
+          return ALLOCATION_AMOUNT_MESSAGE;
         }
       }
-      if (paymentTotal <= 0) return "পেমেন্টের পরিমাণ লিখুন।";
+      if (paymentTotal <= 0) return PAYMENT_AMOUNT_REQUIRED_MESSAGE;
       if (paymentTotal > maxPayment + 0.000001) return "পেমেন্ট বর্তমান বাকির চেয়ে বেশি হতে পারে না।";
     }
     return "";
@@ -180,9 +183,9 @@ export default function ShopLedgerMarketForm({
           {products.map((product, index) => (
             <div key={index} className="card-inset p-2">
               <div className="grid grid-cols-[18px_minmax(0,1fr)_42px_60px_66px_22px] items-center gap-1">
-                <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[var(--ah-brand-soft)] text-[10px] font-bold text-[var(--ah-brand)]">
+                <Avatar as="span" size="h-[18px] w-[18px]" className="bg-[var(--ah-brand-soft)] text-[10px] font-bold text-[var(--ah-brand)]">
                   {index + 1}
-                </span>
+                </Avatar>
                 <Input
                   value={product.name}
                   onChange={(event) => updateProduct(index, { name: event.target.value })}
@@ -216,16 +219,14 @@ export default function ShopLedgerMarketForm({
                   ))}
                 </Select>
                 <div className="relative min-w-0">
-                  <Input
-                    type="number"
+                  <AmountInput
+                    currency={currency}
                     inputMode="decimal"
                     min="0"
-                    step={amountProps.step}
                     value={product.total}
                     onChange={(event) => updateProduct(index, { total: event.target.value })}
-                    placeholder={amountProps.placeholder}
                     aria-label="মোট দাম"
-                    className="min-w-0 pl-1 pr-5 text-center text-[13px]"
+                    className="input  min-w-0 pl-1 pr-5 text-center text-[13px]"
                     required
                   />
                   <span className="absolute right-1 text-[10px] font-bold text-ink-3 pointer-events-none">{currency}</span>
@@ -289,9 +290,7 @@ export default function ShopLedgerMarketForm({
 
       <div className="grid grid-cols-2 gap-2">
         <Button type="button" variant="secondary" onClick={onCancel} disabled={submitting}>বাতিল</Button>
-        <Button type="submit" disabled={submitting}>
-          {submitting ? "সংরক্ষণ হচ্ছে..." : "সংরক্ষণ"}
-        </Button>
+        <SubmitButton type="submit" busy={submitting} busyLabel="সংরক্ষণ হচ্ছে..." icon={null} disabled={submitting} className="btn btn-primary">সংরক্ষণ</SubmitButton>
       </div>
     </form>
   );

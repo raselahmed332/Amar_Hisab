@@ -6,13 +6,14 @@ import Chart from "chart.js/auto";
 import { downloadCsv } from "../utils/csvExport.js";
 import { downloadBlob, shareOrDownloadPdf } from "../utils/files.js";
 import Select from "../components/Select.jsx";
+import WalletSelect from "../components/WalletSelect.jsx";
 import Popup from "../components/Popup.jsx";
 import { formatMoney } from "../utils/currency.js";
 import { todayStr } from "../utils/dates.js";
 import { accountName } from "../utils/accounts.js";
 import { transactionBalanceDeltaCents } from "../utils/transactionBalance.js";
 import { amountToCentsOrZero } from "../utils/money.js";
-import { AppDateField, AppMonthField, EmptyState, ErrorState, LoadingState, PageHeader, Segmented, Stat } from "../ui/index.jsx";
+import { AppDateField, AppMonthField, EmptyState, ErrorState, LoadingState, PageHeader, Segmented, Stat, Field, Input } from "../ui/index.jsx";
 import PdfPagePreview from "../components/PdfPagePreview.jsx";
 
 // V2 is web-only: PDFs preview in an iframe and never need native WebView image previews.
@@ -472,24 +473,18 @@ export default function ReportsView({ wallets, currentUser, users, showAlert }) 
       <PageHeader title="Reports" subtitle="রিপোর্ট ও স্টেটমেন্ট" icon="chart-pie" />
 
       <div className="grid grid-cols-2 gap-2">
-        <div>
-          <label className="label">Wallet</label>
-          <Select value={walletId} onChange={setWalletId}>
-            {wallets.length === 0 && <option value="">কোনো Wallet এক্সেস নেই</option>}
-            {wallets.map(w => <option key={w.WalletID} value={w.WalletID}>{w.WalletName} ({w.Currency})</option>)}
-          </Select>
-        </div>
-        <div>
-          <label className="label">Account</label>
+        <Field label="Wallet">
+          <WalletSelect wallets={wallets} value={walletId} onChange={setWalletId} emptyPlaceholder="কোনো Wallet এক্সেস নেই" />
+        </Field>
+        <Field label="Account">
           <Select value={account} onChange={setAccount}>
             <option value="All">সব Account</option>
             {reportAccounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
           </Select>
-        </div>
+        </Field>
       </div>
 
-      <div>
-        <label className="label">Period</label>
+      <Field label="Period">
         <Segmented
           className="segment-shop segment-compact"
           value={period}
@@ -502,10 +497,9 @@ export default function ReportsView({ wallets, currentUser, users, showAlert }) 
             { value: 'custom', label: 'Custom' },
           ]}
         />
-      </div>
+      </Field>
 
-      <div>
-        <label className="label">Select {period === 'daily' ? 'Date' : period === 'weekly' ? 'Any date in the week' : period === 'yearly' ? 'Year' : period === 'custom' ? 'Date Range' : 'Month'}</label>
+      <Field label={<>Select {period === 'daily' ? 'Date' : period === 'weekly' ? 'Any date in the week' : period === 'yearly' ? 'Year' : period === 'custom' ? 'Date Range' : 'Month'}</>}>
         {period === 'custom' ? (
           <button
             onClick={openCustom}
@@ -517,13 +511,13 @@ export default function ReportsView({ wallets, currentUser, users, showAlert }) 
             </span>
           </button>
         ) : period === 'yearly' ? (
-          <input type="number" value={periodValue} onChange={(e) => setPeriodValue(e.target.value)} className="input font-semibold" />
+          <Input type="number" value={periodValue} onChange={(e) => setPeriodValue(e.target.value)} className="font-semibold" />
         ) : period === 'monthly' ? (
           <AppMonthField value={periodValue} onChange={setPeriodValue} className="font-semibold" />
         ) : (
           <AppDateField value={periodValue} onChange={setPeriodValue} className="font-semibold" />
         )}
-      </div>
+      </Field>
 
       {loading && <div className="card"><LoadingState label="রিপোর্ট লোড হচ্ছে..." /></div>}
 

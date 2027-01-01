@@ -13,7 +13,7 @@ import LoanAddForm from "../components/LoanAddForm.jsx";
 import { useConfirm } from "../components/ConfirmDialog.jsx";
 import { accountName } from "../utils/accounts.js";
 import {
-  Badge, Button, Card, EmptyState, ErrorState, IconButton, KV, LoadingState, PageHeader, SectionCard, toneStyle,
+  Avatar, Badge, Button, Card, EmptyState, ErrorState, IconButton, KV, LoadingState, PageHeader, SectionCard, toneStyle,
 } from "../ui/index.jsx";
 
 function TotalTile({ label, value, tone }) {
@@ -207,9 +207,9 @@ export default function LoanDetailsView({ loan: initialLoan, wallets, currentUse
 
       <Card className="p-4">
         <div className="flex items-center gap-3">
-          <div className={`w-14 h-14 rounded-full ${avatarClass(loan.personName)} text-white flex items-center justify-center text-xl font-bold flex-shrink-0`}>
+          <Avatar size="w-14 h-14" className={`${avatarClass(loan.personName)} text-white text-xl font-bold flex-shrink-0`}>
             {initialOf(loan.personName)}
-          </div>
+          </Avatar>
           <div className="flex-1 min-w-0">
             <div className="font-bold text-base text-ink truncate">{loan.personName}</div>
             <div className="text-xs text-ink-3 mt-0.5 flex items-center gap-1.5 min-w-0">

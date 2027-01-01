@@ -1,12 +1,13 @@
-import { Icon } from "../ui/Icon.jsx";
 import { useEffect, useState } from "react";
 import Select from "./Select.jsx";
+import WalletSelect from "./WalletSelect.jsx";
 import AccountSelect from "./AccountSelect.jsx";
 import { useToast } from "./Toast.jsx";
-import { FormHeader, AmountField, AppDateField } from "../ui/index.jsx";
+import { FormHeader, AmountField, AppDateField, SubmitButton, Field, Input, Textarea } from "../ui/index.jsx";
 import { todayStr } from "../utils/dates.js";
 import { createClientId } from "../utils/ids.js";
 import { buildTransactionEntryPayload } from "../utils/transactionEntry.js";
+import { AMOUNT_TOAST_MESSAGE, isMissingOrNonPositiveAmount } from "../utils/validation.js";
 
 // Income and expense entry are the same form with different copy, colour and
 // one extra "where" field on the expense side. The two used to be separate
@@ -103,7 +104,7 @@ export default function TransactionEntryForm({
     if (!categoryNames.includes(category)) {
       return toast.error("একটি বৈধ ক্যাটাগরি নির্বাচন করুন!");
     }
-    if (!amount || amount <= 0) return toast.error("সঠিক পরিমাণ লিখুন!");
+    if (isMissingOrNonPositiveAmount(amount)) return toast.error(AMOUNT_TOAST_MESSAGE);
     setSubmitting(true);
     const payload = buildTransactionEntryPayload(variant, {
       walletId,
@@ -136,26 +137,16 @@ export default function TransactionEntryForm({
 
       <form onSubmit={handleSubmit} className={meta.formClass}>
         <div className="grid grid-cols-2 gap-2">
-          <div>
-            <label className="label">Wallet (কোন হিসাবে)</label>
-            <Select value={walletId} onChange={changeWallet} required>
-              <option value="">Select wallet</option>
-              {wallets.map((w) => (
-                <option key={w.WalletID} value={w.WalletID}>
-                  {w.WalletName} ({w.Currency})
-                </option>
-              ))}
-            </Select>
-          </div>
+          <Field label="Wallet (কোন হিসাবে)">
+            <WalletSelect wallets={wallets} value={walletId} onChange={changeWallet} placeholder="Select wallet" required />
+          </Field>
 
-          <div>
-            <label className="label">Account (অ্যাকাউন্ট)</label>
+          <Field label="Account (অ্যাকাউন্ট)">
             <AccountSelect walletId={walletId} value={account} onChange={setAccount} />
-          </div>
+          </Field>
         </div>
 
-        <div>
-          <label className="label">{meta.categoryLabel}</label>
+        <Field label={meta.categoryLabel}>
           <Select value={category} onChange={setCategory} required={listedCategories.length > 0}>
             {listedCategories.length > 0 ? (
               listedCategories.map((c) => (
@@ -169,61 +160,51 @@ export default function TransactionEntryForm({
               </option>
             )}
           </Select>
-        </div>
+        </Field>
 
-        <div>
-          <label className="label">Amount</label>
+        <Field label="Amount">
           <AmountField
             value={amount}
             onChange={setAmount}
             currency={selectedWallet?.Currency}
             tone={meta.tone}
           />
-        </div>
+        </Field>
 
         {meta.hasVendor && (
-          <div>
-            <label className="label">Where (কোথায় খরচ হয়েছে)</label>
-            <input
+          <Field label="Where (কোথায় খরচ হয়েছে)">
+            <Input
               type="text"
               value={whereVendor}
               onChange={(e) => setWhereVendor(e.target.value)}
               placeholder="যেমন: Restaurant, Supermarket"
-              className="input"
             />
-          </div>
+          </Field>
         )}
 
-        <div>
-          <label className="label">Description (বিবরণ)</label>
-          <input
+        <Field label="Description (বিবরণ)">
+          <Input
             type="text"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder={meta.descriptionPlaceholder}
-            className="input"
           />
-        </div>
+        </Field>
 
         <div>
           <AppDateField label="Date" value={date} onChange={setDate} />
         </div>
 
-        <div>
-          <label className="label">Note (নোট)</label>
-          <textarea
+        <Field label="Note (নোট)">
+          <Textarea
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="নোট লিখুন..."
             rows="2"
-            className="textarea"
-          ></textarea>
-        </div>
+          />
+        </Field>
 
-        <button type="submit" disabled={submitting} className={meta.buttonClass}>
-          <Icon name={submitting ? "loader-circle" : "save"} />{" "}
-          {submitting ? "Saving..." : meta.buttonLabel}
-        </button>
+        <SubmitButton type="submit" busy={submitting} busyLabel="Saving..." disabled={submitting} className={meta.buttonClass}>{meta.buttonLabel}</SubmitButton>
       </form>
     </div>
   );

@@ -1,17 +1,16 @@
 import { Icon } from "../ui/Icon.jsx";
+import { alertResult } from "../utils/alertResult.js";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { api } from "../api.js";
 import Select from "../components/Select.jsx";
+import WalletSelect from "../components/WalletSelect.jsx";
 import Popup from "../components/Popup.jsx";
 import { useToast } from "../components/Toast.jsx";
 import { useConfirm } from "../components/ConfirmDialog.jsx";
-import { getAllCurrencies, getActiveCurrencies, refreshCurrencies, onCurrenciesChange, formatMoney, amountInputProps, currencyDecimals } from "../utils/currency.js";
+import { getAllCurrencies, getActiveCurrencies, refreshCurrencies, onCurrenciesChange, formatMoney, currencyDecimals } from "../utils/currency.js";
 import { loadAccounts } from "../utils/accounts.js";
 import { parseOpeningBalanceCents, normalizeCurrencyDecimals } from "../utils/money.js";
-import { SectionCard, InlineEmptyState, InlineLoading, EmptyState, ErrorState } from "../ui/index.jsx";
-
-const INPUT_CLS = "input";
-const LABEL_CLS = "label";
+import { AmountInput, Avatar, SectionCard, InlineEmptyState, InlineLoading, EmptyState, ErrorState, SubmitButton, Field, Input } from "../ui/index.jsx";
 
 function CategoriesManager({ currentUser, can, showAlert }) {
   const [categories, setCategories] = useState(null);
@@ -55,7 +54,7 @@ function CategoriesManager({ currentUser, can, showAlert }) {
     const ok = await confirm({ message: 'Delete this category? Existing history will remain unchanged.' });
     if (!ok) return;
     api.deleteCategory(categoryId, currentUser.username).then((res) => {
-      showAlert(res.message, res.status === 'ERROR' ? 'error' : 'success');
+      alertResult(showAlert, res);
       if (res.status === 'SUCCESS') load();
     }).catch(() => showAlert('Network error. Please try again.', 'error'));
   };
@@ -67,7 +66,7 @@ function CategoriesManager({ currentUser, can, showAlert }) {
     if (trimmed === editingCategory.Name) { setEditingCategory(null); return; }
     setSavingEdit(true);
     api.updateCategory(editingCategory.CategoryID, { name: trimmed }, currentUser.username).then((res) => {
-      showAlert(res.message, res.status === 'ERROR' ? 'error' : 'success');
+      alertResult(showAlert, res);
       if (res.status === 'SUCCESS') { setEditingCategory(null); load(); }
     }).catch(() => showAlert('Network error. Please try again.', 'error')).finally(() => setSavingEdit(false));
   };
@@ -108,18 +107,18 @@ function CategoriesManager({ currentUser, can, showAlert }) {
 
       <Popup open={addOpen} onClose={() => { if (!adding) setAddOpen(false); }} title="Add category" maxWidth="max-w-xs">
         <form onSubmit={handleAdd} className="space-y-3">
-          <div><label className={LABEL_CLS} htmlFor="cat-name">Category name</label><input id="cat-name" autoFocus maxLength={60} value={name} onChange={(e) => { setName(e.target.value); if (addError) setAddError(''); }} placeholder="Category name" className={INPUT_CLS} /></div>
-          <div><label className={LABEL_CLS} htmlFor="cat-type">Type</label><Select value={type} onChange={setType}><option value="Expense">Expense</option><option value="Income">Income</option></Select></div>
+          <Field label="Category name" htmlFor="cat-name"><Input id="cat-name" autoFocus maxLength={60} value={name} onChange={(e) => { setName(e.target.value); if (addError) setAddError(''); }} placeholder="Category name" /></Field>
+          <Field label="Type" htmlFor="cat-type"><Select value={type} onChange={setType}><option value="Expense">Expense</option><option value="Income">Income</option></Select></Field>
           {addError ? <div className="err"><Icon name="circle-alert" />{addError}</div> : null}
-          <div className="grid grid-cols-2 gap-2"><button type="button" className="btn btn-secondary" disabled={adding} onClick={() => setAddOpen(false)}>Cancel</button><button type="submit" className="btn btn-primary" disabled={adding}>{adding ? <Icon name="loader-circle" /> : <Icon name="plus" />} Add</button></div>
+          <div className="grid grid-cols-2 gap-2"><button type="button" className="btn btn-secondary" disabled={adding} onClick={() => setAddOpen(false)}>Cancel</button><SubmitButton type="submit" busy={adding} icon="plus" disabled={adding} className="btn btn-primary">Add</SubmitButton></div>
         </form>
       </Popup>
 
       <Popup open={editingCategory !== null} onClose={() => { if (!savingEdit) setEditingCategory(null); }} title={editingCategory ? `Edit ${editingCategory.Name}` : ''} maxWidth="max-w-xs">
         <div className="space-y-3">
-          <div><label className={LABEL_CLS} htmlFor="edit-cat-name">Category name</label><input id="edit-cat-name" value={editName} onChange={(e) => setEditName(e.target.value)} maxLength={60} className={INPUT_CLS} /></div>
+          <Field label="Category name" htmlFor="edit-cat-name"><Input id="edit-cat-name" value={editName} onChange={(e) => setEditName(e.target.value)} maxLength={60} /></Field>
           <div className="rounded-xl bg-[var(--ah-surface-2)] border border-[var(--ah-border)] px-3 py-2.5 flex items-center justify-between gap-3"><span className="text-[13px] text-ink-2">Type</span><span className={`text-[12px] font-bold px-2 py-0.5 rounded-md ${editingCategory?.Type === 'Expense' ? 'bg-[var(--ah-danger-soft)] text-[var(--ah-danger)]' : 'bg-[var(--ah-success-soft)] text-[var(--ah-success)]'}`}>{editingCategory?.Type || ''}</span></div>
-          <button onClick={handleSaveEdit} disabled={savingEdit} className="btn btn-primary w-full">{savingEdit ? <Icon name="loader-circle" /> : <Icon name="check" />} Save</button>
+          <SubmitButton onClick={handleSaveEdit} busy={savingEdit} icon="check" disabled={savingEdit} className="btn btn-primary w-full">Save</SubmitButton>
         </div>
       </Popup>
     </SectionCard>
@@ -181,7 +180,7 @@ function CurrenciesManager({ currentUser, can, showAlert }) {
     const ok = await confirm({ message: `Delete ${currencyCode}? Existing wallets/transactions will remain unchanged.` });
     if (!ok) return;
     api.deleteCurrency(currencyCode, currentUser.username).then((res) => {
-      showAlert(res.message, res.status === 'ERROR' ? 'error' : 'success');
+      alertResult(showAlert, res);
       if (res.status === 'SUCCESS') refreshCurrencies(currentUser.username);
     }).catch(() => showAlert('Network error. Please try again.', 'error'));
   };
@@ -216,7 +215,7 @@ function CurrenciesManager({ currentUser, can, showAlert }) {
     }
     setSavingEdit(true);
     api.updateCurrency(editingCode, payload, currentUser.username).then((res) => {
-      showAlert(res.message, res.status === 'ERROR' ? 'error' : 'success');
+      alertResult(showAlert, res);
       if (res.status === 'SUCCESS') { setEditingCode(null); refreshCurrencies(currentUser.username); }
     }).catch(() => showAlert('Network error. Please try again.', 'error')).finally(() => setSavingEdit(false));
   };
@@ -226,7 +225,7 @@ function CurrenciesManager({ currentUser, can, showAlert }) {
     toggleBusyRef.current = true;
     setPendingToggle(c.code);
     api.updateCurrency(c.code, { status: c.status === 'Active' ? 'Inactive' : 'Active' }, currentUser.username).then((res) => {
-      showAlert(res.message, res.status === 'ERROR' ? 'error' : 'success');
+      alertResult(showAlert, res);
       if (res.status === 'SUCCESS') refreshCurrencies(currentUser.username);
     }).catch(() => showAlert('Network error. Please try again.', 'error')).finally(() => { toggleBusyRef.current = false; setPendingToggle(''); });
   };
@@ -238,12 +237,12 @@ function CurrenciesManager({ currentUser, can, showAlert }) {
       <Popup open={addOpen} onClose={() => { if (!adding) setAddOpen(false); }} title="Add currency" maxWidth="max-w-sm">
         <form onSubmit={handleAdd} className="space-y-3">
           <div className="grid grid-cols-[1fr_72px] gap-2">
-            <div><label className={LABEL_CLS} htmlFor="cur-code">Code</label><input id="cur-code" autoFocus value={code} onChange={(e) => { setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3)); if (addError) setAddError(''); }} placeholder="USD" maxLength={3} className={`${INPUT_CLS} uppercase tracking-wider`} /></div>
-            <div><label className={LABEL_CLS} htmlFor="cur-symbol">Symbol</label><input id="cur-symbol" value={symbol} onChange={(e) => setSymbol(e.target.value.slice(0, 6))} placeholder="$" maxLength={6} className={`${INPUT_CLS} text-center text-base`} /></div>
-            <div><label className={LABEL_CLS} htmlFor="cur-flag">Flag (optional)</label><input id="cur-flag" value={flag} onChange={(e) => setFlag(e.target.value.slice(0, 8))} placeholder="🏳️" maxLength={8} className={`${INPUT_CLS} text-center text-[28px] leading-none`} /></div>
+            <Field label="Code" htmlFor="cur-code"><Input id="cur-code" autoFocus value={code} onChange={(e) => { setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3)); if (addError) setAddError(''); }} placeholder="USD" maxLength={3} className="uppercase tracking-wider" /></Field>
+            <Field label="Symbol" htmlFor="cur-symbol"><Input id="cur-symbol" value={symbol} onChange={(e) => setSymbol(e.target.value.slice(0, 6))} placeholder="$" maxLength={6} className="text-center text-base" /></Field>
+            <Field label="Flag (optional)" htmlFor="cur-flag"><Input id="cur-flag" value={flag} onChange={(e) => setFlag(e.target.value.slice(0, 8))} placeholder="🏳️" maxLength={8} className="text-center text-[28px] leading-none" /></Field>
           </div>
           <div className="grid grid-cols-[96px_1fr] items-center gap-2">
-            <div><label className={LABEL_CLS} htmlFor="cur-decimals">Decimals</label><input id="cur-decimals" type="number" min="0" max="3" step="1" value={decimals} onChange={(e) => { setDecimals(e.target.value); if (addError) setAddError(''); }} className={`${INPUT_CLS} text-center`} /></div>
+            <Field label="Decimals" htmlFor="cur-decimals"><Input id="cur-decimals" type="number" min="0" max="3" step="1" value={decimals} onChange={(e) => { setDecimals(e.target.value); if (addError) setAddError(''); }} className="text-center" /></Field>
             <div className="text-[12px] text-ink-3 leading-tight pt-3">Decimals: 0, 2 or 3 (JPY 0, BDT 2, KWD 3).</div>
           </div>
           <label className="flex items-center justify-between gap-3 rounded-xl bg-[var(--ah-surface-2)] border border-[var(--ah-border)] px-3 py-2.5 cursor-pointer">
@@ -251,7 +250,7 @@ function CurrenciesManager({ currentUser, can, showAlert }) {
             <button type="button" role="switch" aria-checked={loanEnabled} onClick={() => setLoanEnabled((v) => !v)} className={`w-9 h-5 rounded-full p-0.5 transition-colors shrink-0 ${loanEnabled ? 'bg-[var(--ah-warning)]' : 'bg-[var(--ah-border-strong)]'}`}><span className={`block w-4 h-4 rounded-full bg-[var(--ah-surface)] shadow transition-transform ${loanEnabled ? 'translate-x-4' : ''}`}></span></button>
           </label>
           {addError ? <div className="err"><Icon name="circle-alert" />{addError}</div> : null}
-          <div className="grid grid-cols-2 gap-2"><button type="button" className="btn btn-secondary" disabled={adding} onClick={() => setAddOpen(false)}>Cancel</button><button type="submit" className="btn btn-primary" disabled={adding}>{adding ? <Icon name="loader-circle" /> : <Icon name="plus" />} Add</button></div>
+          <div className="grid grid-cols-2 gap-2"><button type="button" className="btn btn-secondary" disabled={adding} onClick={() => setAddOpen(false)}>Cancel</button><SubmitButton type="submit" busy={adding} icon="plus" disabled={adding} className="btn btn-primary">Add</SubmitButton></div>
         </form>
       </Popup>
       {currencies === null && <InlineLoading />}
@@ -261,7 +260,7 @@ function CurrenciesManager({ currentUser, can, showAlert }) {
             const active = c.status !== 'Inactive';
             return (
               <li key={c.code} className="flex items-center gap-2 px-3 py-1.5 bg-[var(--ah-surface)]">
-                <span className={`w-8 h-8 rounded-full flex items-center justify-center text-[13px] font-black shrink-0 ${active ? 'bg-[var(--ah-success-soft)] text-[var(--ah-success)]' : 'bg-[var(--ah-surface-3)] text-ink-3'}`}>{(c.symbol || c.code).slice(0, 3)}</span>
+                <Avatar as="span" size="w-8 h-8" className={`text-[13px] font-black shrink-0 ${active ? 'bg-[var(--ah-success-soft)] text-[var(--ah-success)]' : 'bg-[var(--ah-surface-3)] text-ink-3'}`}>{(c.symbol || c.code).slice(0, 3)}</Avatar>
                 <div className="min-w-0 flex-1"><div className="text-xs font-bold text-ink leading-tight truncate">{c.code}</div><div className="text-[12px] text-ink-3 truncate">{c.decimals} decimals{c.loanEnabled ? ' • loan' : ''}</div></div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button type="button" disabled={pendingToggle === c.code} aria-pressed={active} onClick={() => toggleStatus(c)} className={`inline-flex items-center justify-center min-w-[46px] text-[12px] font-bold px-1.5 py-0.5 rounded-md transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-60 ${active ? 'bg-[var(--ah-success-soft)] text-[var(--ah-success)]' : 'bg-[var(--ah-surface-3)] text-ink-3'}`}>{pendingToggle === c.code ? <Icon name="loader-circle" className="text-[12px]" /> : (active ? 'Active' : 'Inactive')}</button>
@@ -276,15 +275,15 @@ function CurrenciesManager({ currentUser, can, showAlert }) {
       <Popup open={editingCode !== null} onClose={() => { if (!savingEdit) setEditingCode(null); }} title={editingCode ? `${editingCode} settings` : ''} maxWidth="max-w-xs">
         <div className="space-y-3">
           <div className="grid grid-cols-[1fr_88px] gap-2">
-            <div><label className={LABEL_CLS} htmlFor="edit-cur-symbol">Symbol</label><input id="edit-cur-symbol" value={editSymbol} onChange={(e) => setEditSymbol(e.target.value.slice(0, 6))} maxLength={6} placeholder="৳" className={`${INPUT_CLS} text-center text-base`} /></div>
-            <div><label className={LABEL_CLS} htmlFor="edit-cur-flag">Flag (optional)</label><input id="edit-cur-flag" value={editFlag} onChange={(e) => setEditFlag(e.target.value.slice(0, 8))} placeholder="🏳️" maxLength={8} className={`${INPUT_CLS} text-center text-[28px] leading-none`} /></div>
-            <div><label className={LABEL_CLS} htmlFor="edit-cur-decimals">Decimals</label><input id="edit-cur-decimals" type="number" min="0" max="3" step="1" value={editDecimals} onChange={(e) => setEditDecimals(e.target.value)} className={`${INPUT_CLS} text-center`} /></div>
+            <Field label="Symbol" htmlFor="edit-cur-symbol"><Input id="edit-cur-symbol" value={editSymbol} onChange={(e) => setEditSymbol(e.target.value.slice(0, 6))} maxLength={6} placeholder="৳" className="text-center text-base" /></Field>
+            <Field label="Flag (optional)" htmlFor="edit-cur-flag"><Input id="edit-cur-flag" value={editFlag} onChange={(e) => setEditFlag(e.target.value.slice(0, 8))} placeholder="🏳️" maxLength={8} className="text-center text-[28px] leading-none" /></Field>
+            <Field label="Decimals" htmlFor="edit-cur-decimals"><Input id="edit-cur-decimals" type="number" min="0" max="3" step="1" value={editDecimals} onChange={(e) => setEditDecimals(e.target.value)} className="text-center" /></Field>
           </div>
           <div className="rounded-xl bg-[var(--ah-surface-2)] border border-[var(--ah-border)] p-3 space-y-2.5">
             <div className="flex items-center justify-between gap-3"><span className="text-[13px] text-ink-2">Active</span><button onClick={() => setEditActive(!editActive)} role="switch" aria-checked={editActive} className={`w-9 h-5 rounded-full p-0.5 transition-colors shrink-0 ${editActive ? 'bg-[var(--ah-success)]' : 'bg-[var(--ah-border-strong)]'}`}><span className={`block w-4 h-4 rounded-full bg-[var(--ah-surface)] shadow transition-transform ${editActive ? 'translate-x-4' : ''}`}></span></button></div>
             <div className="flex items-center justify-between gap-3"><span className="text-[13px] text-ink-2">Loan enabled</span><button onClick={() => setEditLoan(!editLoan)} role="switch" aria-checked={editLoan} className={`w-9 h-5 rounded-full p-0.5 transition-colors shrink-0 ${editLoan ? 'bg-[var(--ah-warning)]' : 'bg-[var(--ah-border-strong)]'}`}><span className={`block w-4 h-4 rounded-full bg-[var(--ah-surface)] shadow transition-transform ${editLoan ? 'translate-x-4' : ''}`}></span></button></div>
           </div>
-          <button onClick={handleSaveEdit} disabled={savingEdit} className="w-full btn btn-primary">{savingEdit ? <Icon name="loader-circle" /> : <Icon name="check" />} Save</button>
+          <SubmitButton onClick={handleSaveEdit} busy={savingEdit} icon="check" disabled={savingEdit} className="w-full btn btn-primary">Save</SubmitButton>
         </div>
       </Popup>
     </SectionCard>
@@ -361,7 +360,7 @@ function AccountTypesManager({ currentUser, can, showAlert }) {
     const ok = await confirm({ message: `Delete account type "${t.Name}"? Existing accounts keep their saved type name.` });
     if (!ok) return;
     api.deleteAccountType(t.AccountTypeID, currentUser.username).then((res) => {
-      showAlert(res.message, res.status === 'ERROR' ? 'error' : 'success');
+      alertResult(showAlert, res);
       if (res.status === 'SUCCESS') load();
     }).catch(() => showAlert('Network error. Please try again.', 'error'));
   };
@@ -375,7 +374,7 @@ function AccountTypesManager({ currentUser, can, showAlert }) {
     if (c && !/^[A-Z0-9_]{2,20}$/.test(c)) return toast.error('Code must be 2-20 chars (A-Z, 0-9, _).');
     setSavingEdit(true);
     api.updateAccountType(editing.AccountTypeID, { name: n, code: c, icon: (editDraft.icon || '').trim(), applicableCurrencies: editDraft.applicable || [] }, currentUser.username).then((res) => {
-      showAlert(res.message, res.status === 'ERROR' ? 'error' : 'success');
+      alertResult(showAlert, res);
       if (res.status === 'SUCCESS') { setEditing(null); setEditDraft(null); load(); }
     }).catch(() => showAlert('Network error. Please try again.', 'error')).finally(() => setSavingEdit(false));
   };
@@ -385,7 +384,7 @@ function AccountTypesManager({ currentUser, can, showAlert }) {
     toggleBusyRef.current = true;
     setPendingToggle(t.AccountTypeID);
     api.updateAccountType(t.AccountTypeID, { status: t.Status === 'Active' ? 'Inactive' : 'Active' }, currentUser.username).then((res) => {
-      showAlert(res.message, res.status === 'ERROR' ? 'error' : 'success');
+      alertResult(showAlert, res);
       if (res.status === 'SUCCESS') load();
     }).catch(() => showAlert('Network error. Please try again.', 'error')).finally(() => { toggleBusyRef.current = false; setPendingToggle(''); });
   };
@@ -396,14 +395,14 @@ function AccountTypesManager({ currentUser, can, showAlert }) {
       <button type="button" onClick={() => { setAddError(''); setAddOpen(true); }} className="btn btn-secondary btn-sm w-full"><Icon name="plus" /> Add account type</button>
       <Popup open={addOpen} onClose={() => { if (!adding) setAddOpen(false); }} title="Add account type" maxWidth="max-w-sm">
         <form onSubmit={handleAdd} className="space-y-3">
-          <div><label className={LABEL_CLS} htmlFor="at-name">Name</label><input id="at-name" autoFocus value={name} onChange={(e) => { setName(e.target.value); if (addError) setAddError(''); }} placeholder="e.g. Mobile Wallet" className={INPUT_CLS} /></div>
+          <Field label="Name" htmlFor="at-name"><Input id="at-name" autoFocus value={name} onChange={(e) => { setName(e.target.value); if (addError) setAddError(''); }} placeholder="e.g. Mobile Wallet" /></Field>
           <div className="grid grid-cols-2 gap-2">
-            <div><label className={LABEL_CLS} htmlFor="at-code">Code</label><input id="at-code" value={code} onChange={(e) => { setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, '').slice(0, 20)); if (addError) setAddError(''); }} placeholder="WALLET" className={`${INPUT_CLS} uppercase`} /></div>
-            <div><label className={LABEL_CLS} htmlFor="at-icon">Icon</label><input id="at-icon" value={icon} onChange={(e) => setIcon(e.target.value.slice(0, 40))} placeholder="wallet" className={INPUT_CLS} /></div>
+            <Field label="Code" htmlFor="at-code"><Input id="at-code" value={code} onChange={(e) => { setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, '').slice(0, 20)); if (addError) setAddError(''); }} placeholder="WALLET" className="uppercase" /></Field>
+            <Field label="Icon" htmlFor="at-icon"><Input id="at-icon" value={icon} onChange={(e) => setIcon(e.target.value.slice(0, 40))} placeholder="wallet" /></Field>
           </div>
-          <div><span className={LABEL_CLS}>Applicable currencies (empty = all)</span><CurrencyToggles selected={applicable} onChange={setApplicable} disabled={adding} /></div>
+          <Field label="Applicable currencies (empty = all)" labelAs="span"><CurrencyToggles selected={applicable} onChange={setApplicable} disabled={adding} /></Field>
           {addError ? <div className="err"><Icon name="circle-alert" />{addError}</div> : null}
-          <div className="grid grid-cols-2 gap-2"><button type="button" className="btn btn-secondary" disabled={adding} onClick={() => setAddOpen(false)}>Cancel</button><button type="submit" className="btn btn-primary" disabled={adding}>{adding ? <Icon name="loader-circle" /> : <Icon name="plus" />} Add</button></div>
+          <div className="grid grid-cols-2 gap-2"><button type="button" className="btn btn-secondary" disabled={adding} onClick={() => setAddOpen(false)}>Cancel</button><SubmitButton type="submit" busy={adding} icon="plus" disabled={adding} className="btn btn-primary">Add</SubmitButton></div>
         </form>
       </Popup>
       {types === null && <InlineLoading />}
@@ -414,7 +413,7 @@ function AccountTypesManager({ currentUser, can, showAlert }) {
             const active = t.Status === 'Active';
             return (
               <li key={t.AccountTypeID} className="flex items-center gap-2 px-3 py-1.5 bg-[var(--ah-surface)]">
-                <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${active ? 'bg-[var(--ah-brand-soft)] text-[var(--ah-brand)]' : 'bg-[var(--ah-surface-3)] text-ink-3'}`}><Icon name={t.Icon || 'wallet'} className="text-[13px]" /></span>
+                <Avatar as="span" size="w-7 h-7" className={`shrink-0 ${active ? 'bg-[var(--ah-brand-soft)] text-[var(--ah-brand)]' : 'bg-[var(--ah-surface-3)] text-ink-3'}`}><Icon name={t.Icon || 'wallet'} className="text-[13px]" /></Avatar>
                 <div className="min-w-0 flex-1"><div className="text-xs font-bold text-ink truncate">{t.Name}</div><div className="text-[12px] text-ink-3 truncate">{t.Code}{(t.ApplicableCurrencies || []).length ? ` • ${t.ApplicableCurrencies.join(', ')}` : ' • all currencies'}</div></div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button type="button" disabled={pendingToggle === t.AccountTypeID} aria-pressed={active} onClick={() => toggleStatus(t)} className={`inline-flex items-center justify-center min-w-[46px] text-[12px] font-bold px-1.5 py-0.5 rounded-md transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-60 ${active ? 'bg-[var(--ah-success-soft)] text-[var(--ah-success)]' : 'bg-[var(--ah-surface-3)] text-ink-3'}`}>{pendingToggle === t.AccountTypeID ? <Icon name="loader-circle" className="text-[12px]" /> : (active ? 'Active' : 'Inactive')}</button>
@@ -429,13 +428,13 @@ function AccountTypesManager({ currentUser, can, showAlert }) {
       <Popup open={editing !== null} onClose={() => { if (!savingEdit) { setEditing(null); setEditDraft(null); } }} title={editing ? `Edit ${editing.Name}` : ''} maxWidth="max-w-sm">
         {editDraft && (
           <div className="space-y-3">
-            <div><label className={LABEL_CLS}>Name</label><input value={editDraft.name} onChange={(e) => setEditDraft({ ...editDraft, name: e.target.value })} className={INPUT_CLS} /></div>
+            <Field label="Name"><Input value={editDraft.name} onChange={(e) => setEditDraft({ ...editDraft, name: e.target.value })} /></Field>
             <div className="grid grid-cols-2 gap-2">
-              <div><label className={LABEL_CLS}>Code</label><input value={editDraft.code} onChange={(e) => setEditDraft({ ...editDraft, code: e.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, '').slice(0, 20) })} className={`${INPUT_CLS} uppercase`} /></div>
-              <div><label className={LABEL_CLS}>Icon</label><input value={editDraft.icon} onChange={(e) => setEditDraft({ ...editDraft, icon: e.target.value.slice(0, 40) })} className={INPUT_CLS} /></div>
+              <Field label="Code"><Input value={editDraft.code} onChange={(e) => setEditDraft({ ...editDraft, code: e.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, '').slice(0, 20) })} className="uppercase" /></Field>
+              <Field label="Icon"><Input value={editDraft.icon} onChange={(e) => setEditDraft({ ...editDraft, icon: e.target.value.slice(0, 40) })} /></Field>
             </div>
-            <div><span className={LABEL_CLS}>Applicable currencies (empty = all)</span><CurrencyToggles selected={editDraft.applicable || []} onChange={(v) => setEditDraft({ ...editDraft, applicable: v })} disabled={savingEdit} /></div>
-            <button onClick={handleSaveEdit} disabled={savingEdit} className="btn btn-primary w-full">{savingEdit ? <Icon name="loader-circle" /> : <Icon name="check" />} Save</button>
+            <Field label="Applicable currencies (empty = all)" labelAs="span"><CurrencyToggles selected={editDraft.applicable || []} onChange={(v) => setEditDraft({ ...editDraft, applicable: v })} disabled={savingEdit} /></Field>
+            <SubmitButton onClick={handleSaveEdit} busy={savingEdit} icon="check" disabled={savingEdit} className="btn btn-primary w-full">Save</SubmitButton>
           </div>
         )}
       </Popup>
@@ -526,7 +525,7 @@ function FinancialAccountsManager({ currentUser, can, showAlert, wallets }) {
     if (!accountName) return toast.error('Account name is required.');
     setSavingEdit(true);
     api.updateFinancialAccount(editing.AccountID, { walletId: selectedWalletId, name: accountName, status: editDraft.status }, currentUser.username).then((res) => {
-      showAlert(res.message, res.status === 'ERROR' ? 'error' : 'success');
+      alertResult(showAlert, res);
       if (res.status === 'SUCCESS') { setEditing(null); setEditDraft(null); refreshBoth(); }
     }).catch(() => showAlert('Network error. Please try again.', 'error')).finally(() => setSavingEdit(false));
   };
@@ -535,7 +534,7 @@ function FinancialAccountsManager({ currentUser, can, showAlert, wallets }) {
     const ok = await confirm({ message: `Delete account "${a.Name}"? Existing transactions/loans remain unchanged.` });
     if (!ok) return;
     api.deleteFinancialAccount(a.AccountID, { walletId: selectedWalletId }, currentUser.username).then((res) => {
-      showAlert(res.message, res.status === 'ERROR' ? 'error' : 'success');
+      alertResult(showAlert, res);
       if (res.status === 'SUCCESS') refreshBoth();
     }).catch(() => showAlert('Network error. Please try again.', 'error'));
   };
@@ -545,7 +544,7 @@ function FinancialAccountsManager({ currentUser, can, showAlert, wallets }) {
     toggleBusyRef.current = true;
     setPendingToggle(a.AccountID);
     api.updateFinancialAccount(a.AccountID, { walletId: selectedWalletId, status: a.Status === 'Active' ? 'Inactive' : 'Active' }, currentUser.username).then((res) => {
-      showAlert(res.message, res.status === 'ERROR' ? 'error' : 'success');
+      alertResult(showAlert, res);
       if (res.status === 'SUCCESS') refreshBoth();
     }).catch(() => showAlert('Network error. Please try again.', 'error')).finally(() => { toggleBusyRef.current = false; setPendingToggle(''); });
   };
@@ -553,26 +552,22 @@ function FinancialAccountsManager({ currentUser, can, showAlert, wallets }) {
   if (!can('ADD_WALLET') && !can('EDIT_WALLET') && !can('MANAGE_WALLET_STATUS')) return null;
   return (
     <SectionCard icon="landmark" tone="info" title="Wallet Accounts" subtitle="Accounts in each wallet" count={accounts ? accounts.length : undefined}>
-      <div>
-        <label className={LABEL_CLS} htmlFor="wallet">Wallet</label>
+      <Field label="Wallet" htmlFor="wallet">
         {walletList.length === 0 ? <div className="text-[13px] text-ink-3 py-1">No wallets available.</div> : (
-          <Select value={selectedWalletId} onChange={setSelectedWalletId}>
-            <option value="">Select wallet</option>
-            {walletList.map((w) => <option key={w.WalletID} value={String(w.WalletID)}>{w.WalletName} ({w.Currency})</option>)}
-          </Select>
+          <WalletSelect wallets={walletList} value={selectedWalletId} onChange={setSelectedWalletId} placeholder="Select wallet" stringValue />
         )}
-      </div>
+      </Field>
 
       {canAdd && walletList.length > 0 && (
         <>
           <button type="button" onClick={() => { setAddError(''); setAddOpen(true); }} className="btn btn-secondary btn-sm w-full"><Icon name="plus" /> Add account</button>
           <Popup open={addOpen} onClose={() => { if (!adding) setAddOpen(false); }} title="Add account" maxWidth="max-w-sm">
             <form onSubmit={handleAdd} className="space-y-3">
-              <div><label className={LABEL_CLS}>Account type</label><Select value={typeId} onChange={setTypeId} disabled={!selectedWalletId}><option value="">{selectedWalletId ? 'Select type' : 'Select a wallet first'}</option>{eligibleTypes.map((t) => <option key={t.AccountTypeID} value={t.AccountTypeID}>{t.Name}</option>)}</Select></div>
-              <div><label className={LABEL_CLS} htmlFor="fa-name">Name</label><input id="fa-name" value={name} onChange={(e) => { setName(e.target.value); if (addError) setAddError(''); }} placeholder="e.g. Islami Bank" className={INPUT_CLS} /></div>
-              <div><label className={LABEL_CLS} htmlFor="fa-open">Opening balance</label><input id="fa-open" type="number" step={amountInputProps(selectedWallet?.Currency).step} min="0" inputMode="decimal" value={opening} onChange={(e) => { setOpening(e.target.value); if (addError) setAddError(''); }} placeholder="0.00" className={INPUT_CLS} /></div>
+              <Field label="Account type"><Select value={typeId} onChange={setTypeId} disabled={!selectedWalletId}><option value="">{selectedWalletId ? 'Select type' : 'Select a wallet first'}</option>{eligibleTypes.map((t) => <option key={t.AccountTypeID} value={t.AccountTypeID}>{t.Name}</option>)}</Select></Field>
+              <Field label="Name" htmlFor="fa-name"><Input id="fa-name" value={name} onChange={(e) => { setName(e.target.value); if (addError) setAddError(''); }} placeholder="e.g. Islami Bank" /></Field>
+              <Field label="Opening balance" htmlFor="fa-open"><AmountInput id="fa-open" currency={selectedWallet?.Currency} min="0" inputMode="decimal" value={opening} onChange={(e) => { setOpening(e.target.value); if (addError) setAddError(''); }} placeholder="0.00" className="input" /></Field>
               {addError ? <div className="err"><Icon name="circle-alert" />{addError}</div> : null}
-              <div className="grid grid-cols-2 gap-2"><button type="button" className="btn btn-secondary" disabled={adding} onClick={() => setAddOpen(false)}>Cancel</button><button type="submit" className="btn btn-primary" disabled={adding}>{adding ? <Icon name="loader-circle" /> : <Icon name="plus" />} Add</button></div>
+              <div className="grid grid-cols-2 gap-2"><button type="button" className="btn btn-secondary" disabled={adding} onClick={() => setAddOpen(false)}>Cancel</button><SubmitButton type="submit" busy={adding} icon="plus" disabled={adding} className="btn btn-primary">Add</SubmitButton></div>
             </form>
           </Popup>
         </>
@@ -586,7 +581,7 @@ function FinancialAccountsManager({ currentUser, can, showAlert, wallets }) {
             const active = a.Status === 'Active';
             return (
               <li key={a.AccountID} className="flex items-center gap-2 px-3 py-1.5 bg-[var(--ah-surface)]">
-                <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${active ? 'bg-[var(--ah-info-soft)] text-[var(--ah-info)]' : 'bg-[var(--ah-surface-3)] text-ink-3'}`}><Icon name={a.Icon || 'landmark'} className="text-[13px]" /></span>
+                <Avatar as="span" size="w-7 h-7" className={`shrink-0 ${active ? 'bg-[var(--ah-info-soft)] text-[var(--ah-info)]' : 'bg-[var(--ah-surface-3)] text-ink-3'}`}><Icon name={a.Icon || 'landmark'} className="text-[13px]" /></Avatar>
                 <div className="min-w-0 flex-1"><div className="text-xs font-bold text-ink truncate">{a.Name}</div><div className="text-[12px] text-ink-3 truncate">{a.AccountTypeName || a.AccountTypeID}{a.OpeningBalance ? ` • opening ${formatMoney(a.OpeningBalance, a.Currency || selectedWallet?.Currency || '')}` : ''}</div></div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   {canEdit && <button type="button" disabled={pendingToggle === a.AccountID} aria-pressed={active} onClick={() => toggleStatus(a)} className={`inline-flex items-center justify-center min-w-[46px] text-[12px] font-bold px-1.5 py-0.5 rounded-md transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-60 ${active ? 'bg-[var(--ah-success-soft)] text-[var(--ah-success)]' : 'bg-[var(--ah-surface-3)] text-ink-3'}`}>{pendingToggle === a.AccountID ? <Icon name="loader-circle" className="text-[12px]" /> : (active ? 'Active' : 'Inactive')}</button>}
@@ -602,10 +597,10 @@ function FinancialAccountsManager({ currentUser, can, showAlert, wallets }) {
       <Popup open={editing !== null} onClose={() => { if (!savingEdit) { setEditing(null); setEditDraft(null); } }} title={editing ? `Edit ${editing.Name}` : ''} maxWidth="max-w-xs">
         {editDraft && (
           <div className="space-y-3">
-            <div><label className={LABEL_CLS}>Name</label><input value={editDraft.name} onChange={(e) => setEditDraft({ ...editDraft, name: e.target.value })} className={INPUT_CLS} /></div>
+            <Field label="Name"><Input value={editDraft.name} onChange={(e) => setEditDraft({ ...editDraft, name: e.target.value })} /></Field>
             <div className="rounded-xl bg-[var(--ah-surface-2)] border border-[var(--ah-border)] px-3 py-2.5 flex items-center justify-between gap-3"><span className="text-[13px] text-ink-2">Active</span><button onClick={() => setEditDraft({ ...editDraft, status: editDraft.status === 'Active' ? 'Inactive' : 'Active' })} role="switch" aria-checked={editDraft.status === 'Active'} className={`w-9 h-5 rounded-full p-0.5 transition-colors shrink-0 ${editDraft.status === 'Active' ? 'bg-[var(--ah-success)]' : 'bg-[var(--ah-border-strong)]'}`}><span className={`block w-4 h-4 rounded-full bg-[var(--ah-surface)] shadow transition-transform ${editDraft.status === 'Active' ? 'translate-x-4' : ''}`}></span></button></div>
             <div className="text-[12px] text-ink-3">Opening balance is fixed at creation; edit name/status only.</div>
-            <button onClick={handleSaveEdit} disabled={savingEdit} className="btn btn-primary w-full">{savingEdit ? <Icon name="loader-circle" /> : <Icon name="check" />} Save</button>
+            <SubmitButton onClick={handleSaveEdit} busy={savingEdit} icon="check" disabled={savingEdit} className="btn btn-primary w-full">Save</SubmitButton>
           </div>
         )}
       </Popup>

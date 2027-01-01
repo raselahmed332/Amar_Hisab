@@ -7,14 +7,16 @@ import AccountSelect from "../components/AccountSelect.jsx";
 import { useConfirm } from "../components/ConfirmDialog.jsx";
 import { fmtDate, todayStr } from "../utils/dates.js";
 import { createClientId } from "../utils/ids.js";
-import { formatMoney, amountInputProps } from "../utils/currency.js";
+import { formatMoney } from "../utils/currency.js";
 import { accountName } from "../utils/accounts.js";
 import { compareSavingsTransactionsNewestFirst } from "../utils/savingsTransactions.js";
 import { groupCycle, groupRoundRows } from "../utils/savingsGroup.js";
 import { runOrQueueOffline } from "../utils/offlineWrites.js";
 import {
   AmountField,
+  AmountInput,
   AppDateField,
+  Avatar,
   Badge,
   Button,
   EmptyState,
@@ -23,6 +25,8 @@ import {
   IconButton,
   LoadingState,
   PageHeader,
+  SubmitButton,
+  Input,
 } from "../ui/index.jsx";
 
 const TYPE_META = {
@@ -642,9 +646,9 @@ function GroupSection({ plan, details, money, canManage, canTxn, canAddMember, c
                 {orderedMembers.map((m, idx) => (
                   <li key={m.MemberID} className="py-2 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="w-6 h-6 rounded-full bg-[var(--ah-surface-3)] text-ink-2 text-[12px] font-bold flex items-center justify-center shrink-0">
+                      <Avatar as="span" size="w-6 h-6" className="bg-[var(--ah-surface-3)] text-ink-2 text-[12px] font-bold shrink-0">
                         {idx + 1}
-                      </span>
+                      </Avatar>
                       <span className="text-xs font-semibold text-ink truncate">
                         {m.MemberName}
                         {m.IsSelf && <Badge tone="info" className="ms-1.5">আমি</Badge>}
@@ -954,15 +958,17 @@ function FlexSection({ plan, details, money, canTxn, canManage, canManageTxn, cl
             {txns.map((t) => (
               <div key={t._kind + t._id} className="flex items-center justify-between gap-2 text-[13px] py-1.5 border-b border-[var(--ah-border)] last:border-0">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span
-                    className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
+                  <Avatar
+                    as="span"
+                    size="w-6 h-6"
+                    className={`shrink-0 ${
                       t._kind === "deposit"
                         ? "bg-[var(--ah-success-soft)] text-[var(--ah-success)]"
                         : "bg-[var(--ah-warning-soft)] text-[var(--ah-warning)]"
                     }`}
                   >
                     <Icon name={t._kind === "deposit" ? "arrow-down" : "arrow-up"} className="text-[11px]" />
-                  </span>
+                  </Avatar>
                   <div className="min-w-0">
                     <div className="font-semibold text-ink">{t._kind === "deposit" ? "জমা" : "উত্তোলন"}</div>
                     <div className="text-ink-3 truncate">
@@ -1001,7 +1007,6 @@ function FlexSection({ plan, details, money, canTxn, canManage, canManageTxn, cl
 /* ---------------- MODAL ---------------- */
 
 function ModalPopup({ modal, form, set, busy, currency, walletId, plan, members, openRounds, money, alreadyReceived, onClose, onSubmit }) {
-  const amountProps = amountInputProps(currency);
   if (!modal) return null;
   const kind = modal.kind;
 
@@ -1033,12 +1038,12 @@ function ModalPopup({ modal, form, set, busy, currency, walletId, plan, members,
         {kind === "edit-plan" && (
           <>
             <Field label="পরিকল্পনার নাম">
-              <input type="text" value={form.planName || ""} onChange={(e) => set({ planName: e.target.value })} className="input" />
+              <Input type="text" value={form.planName || ""} onChange={(e) => set({ planName: e.target.value })} />
             </Field>
             {String(plan?.Type).toUpperCase() === "GROUP" && (
               <>
                 <Field label="কিস্তির পরিমাণ (লেনদেন শুরুর আগে পরিবর্তনযোগ্য)">
-                  <input type="number" step={amountProps.step} min="0" value={form.contribution || ""} onChange={(e) => set({ contribution: e.target.value })} placeholder={amountProps.placeholder} className="input" />
+                  <AmountInput currency={currency} min="0" value={form.contribution || ""} onChange={(e) => set({ contribution: e.target.value })} />
                 </Field>
                 <Field label="ফ্রিকোয়েন্সি">
                   <Select value={form.frequency} onChange={(v) => set({ frequency: v })}>
@@ -1052,15 +1057,15 @@ function ModalPopup({ modal, form, set, busy, currency, walletId, plan, members,
             {String(plan?.Type).toUpperCase() === "FIXED" && (
               <>
                 <Field label="কিস্তির পরিমাণ (লেনদেন শুরুর আগে পরিবর্তনযোগ্য)">
-                  <input type="number" step={amountProps.step} min="0" value={form.amount || ""} onChange={(e) => set({ amount: e.target.value })} placeholder={amountProps.placeholder} className="input" />
+                  <AmountInput currency={currency} min="0" value={form.amount || ""} onChange={(e) => set({ amount: e.target.value })} />
                 </Field>
                 <Field label="মেয়াদ (মাস)">
-                  <input type="number" min="1" max="600" value={form.durationMonths || ""} onChange={(e) => set({ durationMonths: e.target.value })} className="input" />
+                  <Input type="number" min="1" max="600" value={form.durationMonths || ""} onChange={(e) => set({ durationMonths: e.target.value })} />
                 </Field>
               </>
             )}
             <Field label="নোট (ঐচ্ছিক)">
-              <input type="text" value={form.planNote || ""} onChange={(e) => set({ planNote: e.target.value })} className="input" />
+              <Input type="text" value={form.planNote || ""} onChange={(e) => set({ planNote: e.target.value })} />
             </Field>
             <div className="text-[12px] text-ink-3">লেনদেন শুরু হয়ে গেলে কাঠামোগত ক্ষেত্র (পরিমাণ/মেয়াদ) সার্ভার পরিবর্তন করবে না; নাম ও নোট সবসময় সম্পাদনা করা যায়।</div>
           </>
@@ -1068,12 +1073,11 @@ function ModalPopup({ modal, form, set, busy, currency, walletId, plan, members,
 
         {(kind === "add-member" || kind === "edit-member") && (
           <Field label="সদস্যের নাম">
-            <input
+            <Input
               type="text"
               value={form.memberName || ""}
               onChange={(e) => set({ memberName: e.target.value })}
               placeholder="নাম লিখুন"
-              className="input"
             />
           </Field>
         )}
@@ -1089,11 +1093,11 @@ function ModalPopup({ modal, form, set, busy, currency, walletId, plan, members,
               {/* The modal is only opened from the running round, so the round
                   is fixed: locking it keeps contributions sequential even
                   though the backend only range-checks the number. */}
-              <input
+              <Input
                 type="number"
                 value={form.round || ""}
                 readOnly
-                className="input bg-[var(--ah-surface-2)] text-ink-3"
+                className="bg-[var(--ah-surface-2)] text-ink-3"
               />
             </Field>
             <div className={`text-[12px] rounded-xl p-2 ${selectedMember?.IsSelf ? "bg-[var(--ah-danger-soft)] text-[var(--ah-danger)]" : "bg-[var(--ah-surface-inset)] text-ink-2"}`}>
@@ -1127,11 +1131,11 @@ function ModalPopup({ modal, form, set, busy, currency, walletId, plan, members,
 
         {isAmount && kind === "payout" && (
           <Field label="পরিমাণ (রাউন্ডে জমা হওয়া মোট — পরিবর্তনযোগ্য নয়)">
-            <input
+            <Input
               type="text"
               value={money(form.amount || 0)}
               readOnly
-              className="input bg-[var(--ah-surface-2)] text-ink-3 font-bold"
+              className="bg-[var(--ah-surface-2)] text-ink-3 font-bold"
             />
           </Field>
         )}
@@ -1159,13 +1163,13 @@ function ModalPopup({ modal, form, set, busy, currency, walletId, plan, members,
 
         {kind === "contribution" && (
           <Field label="নোট (ঐচ্ছিক)">
-            <input type="text" value={form.note || ""} onChange={(e) => set({ note: e.target.value })} className="input" />
+            <Input type="text" value={form.note || ""} onChange={(e) => set({ note: e.target.value })} />
           </Field>
         )}
 
         {(kind === "deposit" || kind === "withdraw") && (
           <Field label="বিবরণ (ঐচ্ছিক)">
-            <input type="text" value={form.description || ""} onChange={(e) => set({ description: e.target.value })} className="input" />
+            <Input type="text" value={form.description || ""} onChange={(e) => set({ description: e.target.value })} />
           </Field>
         )}
 
@@ -1175,10 +1179,10 @@ function ModalPopup({ modal, form, set, busy, currency, walletId, plan, members,
               <AppDateField value={form.closureDate || ""} onChange={(value) => set({ closureDate: value })} />
             </Field>
             <Field label="ফেরত পরিমাণ (ঐচ্ছিক)">
-              <input type="number" step={amountProps.step} min="0" value={form.closureAmount || ""} onChange={(e) => set({ closureAmount: e.target.value })} placeholder={amountProps.placeholder} className="input" />
+              <AmountInput currency={currency} min="0" value={form.closureAmount || ""} onChange={(e) => set({ closureAmount: e.target.value })} />
             </Field>
             <Field label="নোট (ঐচ্ছিক)">
-              <input type="text" value={form.closureNote || ""} onChange={(e) => set({ closureNote: e.target.value })} className="input" />
+              <Input type="text" value={form.closureNote || ""} onChange={(e) => set({ closureNote: e.target.value })} />
             </Field>
           </>
         )}
@@ -1192,10 +1196,10 @@ function ModalPopup({ modal, form, set, busy, currency, walletId, plan, members,
               <AppDateField value={form.closureDate || ""} onChange={(value) => set({ closureDate: value })} />
             </Field>
             <Field label="ফেরত পরিমাণ">
-              <input type="number" step="any" min="0" value={form.closureAmount || ""} readOnly className="input bg-[var(--ah-surface-2)] text-ink-3" />
+              <AmountInput step="any" min="0" value={form.closureAmount || ""} readOnly className="input bg-[var(--ah-surface-2)] text-ink-3" />
             </Field>
             <Field label="নোট (ঐচ্ছিক)">
-              <input type="text" value={form.closureNote || ""} onChange={(e) => set({ closureNote: e.target.value })} className="input" />
+              <Input type="text" value={form.closureNote || ""} onChange={(e) => set({ closureNote: e.target.value })} />
             </Field>
           </>
         )}
@@ -1204,9 +1208,9 @@ function ModalPopup({ modal, form, set, busy, currency, walletId, plan, members,
           <Button variant="secondary" className="flex-1" onClick={onClose} disabled={busy}>
             বাতিল
           </Button>
-          <Button className="flex-1" onClick={onSubmit} disabled={busy} icon={busy ? "loader-circle animate-spin" : null}>
+          <SubmitButton type="button" className="btn btn-primary flex-1" onClick={onSubmit} disabled={busy} busy={busy} icon={null}>
             নিশ্চিত করুন
-          </Button>
+          </SubmitButton>
         </div>
       </div>
     </Popup>

@@ -12,8 +12,9 @@ import { LOAN_ADD_PERMISSIONS } from "../utils/permissions.js";
 import { parseServerTimestamp } from "../utils/timestamps.js";
 import Popup from "../components/Popup.jsx";
 import {
-  AppDateField, Badge, Button, Card, Chip, EmptyState, ErrorState, Input, LoadingState, PageHeader, Segmented, UpdatingIndicator, toneStyle,
+  AppDateField, Avatar, Badge, Button, Card, Chip, EmptyState, ErrorState, Field, LoadingState, MiniStat, PageHeader, SearchBox, Segmented, UpdatingIndicator, toneStyle,
 } from "../ui/index.jsx";
+import { useCacheFirst } from "../hooks/useCacheFirst.js";
 
 // Same quick status filter as the savings page: active / closed / all. A loan
 // is "closed" once it is fully repaid (statusOf === "paid"); everything else
@@ -87,30 +88,6 @@ function SummaryCard({ meta, total, remaining }) {
   );
 }
 
-function MiniStat({ label, value, tone }) {
-  return (
-    <div
-      className="rounded-xl p-2 text-center border"
-      style={
-        tone
-          ? {
-              background: toneStyle(tone).background,
-              borderColor: `var(--ah-${tone}-border)`,
-            }
-          : { background: "var(--ah-surface-inset)", borderColor: "var(--ah-border)" }
-      }
-    >
-      <div className="text-[11px] font-medium text-ink-2">{label}</div>
-      <div
-        className="text-[13px] font-bold tnum mt-0.5"
-        style={tone ? { color: toneStyle(tone).color } : undefined}
-      >
-        {value}
-      </div>
-    </div>
-  );
-}
-
 function LoanCard({ loan, onSelect, creatorName }) {
   const meta = loanTypeMeta(loan.type);
   const status = statusOf(loan);
@@ -125,11 +102,12 @@ function LoanCard({ loan, onSelect, creatorName }) {
       className="w-full text-left card p-3.5 hover:border-[var(--ah-brand)] transition-colors"
     >
       <div className="flex items-center gap-3">
-        <div
-          className={`w-11 h-11 rounded-full ${avatarClass(loan.personName)} text-white flex items-center justify-center text-lg font-bold flex-shrink-0`}
+        <Avatar
+          size="w-11 h-11"
+          className={`${avatarClass(loan.personName)} text-white text-lg font-bold flex-shrink-0`}
         >
           {initialOf(loan.personName)}
-        </div>
+        </Avatar>
         <div className="flex-1 min-w-0">
           <div className="font-bold text-sm text-ink truncate">{loan.personName}</div>
           <div className="text-[13px] text-ink-3 mt-0.5 flex items-center gap-1 min-w-0">
@@ -233,14 +211,12 @@ function FilterSheet({ open, onClose, onApply, onReset, currencies }) {
 
       {dateOption === "custom" ? (
         <div className="grid grid-cols-1 gap-2">
-          <label className="block">
-            <span className="label">তারিখ (থেকে)</span>
+          <Field as="label" className="block" labelAs="span" label="তারিখ (থেকে)">
             <AppDateField value={from} onChange={setFrom} />
-          </label>
-          <label className="block">
-            <span className="label">তারিখ (পর্যন্ত)</span>
+          </Field>
+          <Field as="label" className="block" labelAs="span" label="তারিখ (পর্যন্ত)">
             <AppDateField value={to} onChange={setTo} />
-          </label>
+          </Field>
         </div>
       ) : null}
 
@@ -284,35 +260,25 @@ export default function LoanDashboardView({ currentUser, loans, onLoansChange, c
   const [listFilter, setListFilter] = useState("active");
   const [filters, setFilters] = useState(null);
   const [showFilter, setShowFilter] = useState(false);
-  const [loading, setLoading] = useState(true);
   // A failed load must never be rendered as "no loans". getLoans answers a
   // permission/session failure with status:"ERROR", and swallowing that here
   // reported outstanding commitments as zero on every summary card.
-  const [loadError, setLoadError] = useState(null);
-  const [refreshKey, setRefreshKey] = useState(0);
-  const [updating, setUpdating] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    let hasCache = false;
-    setLoading(true);
-    setLoadError(null);
-    // Cache-first: show encrypted cached loans instantly, refresh behind it.
-    Promise.all([
+  // Cache-first: show encrypted cached loans instantly, refresh behind it.
+  const { loading, updating, error: loadError, reload } = useCacheFirst({
+    deps: [currentUser.username],
+    initialLoading: true,
+    initialError: null,
+    loadCached: () => Promise.all([
       api.getLoansCached(currentUser.username, "given", {}),
       api.getLoansCached(currentUser.username, "taken", {}),
-    ]).then(([g, t]) => {
-      if (!active || !g || !t) return;
-      hasCache = true;
-      onLoansChange([...(g.loans || []), ...(t.loans || [])]);
-      setLoading(false);
-      setUpdating(true);
-    }).catch(() => {});
-    Promise.all([
+    ]),
+    hasCached: ([g, t]) => Boolean(g && t),
+    applyCached: ([g, t]) => onLoansChange([...(g.loans || []), ...(t.loans || [])]),
+    loadFresh: () => Promise.all([
       api.getLoans(currentUser.username, "given", {}),
       api.getLoans(currentUser.username, "taken", {}),
-    ]).then(([givenRes, takenRes]) => {
-      if (!active) return;
+    ]),
+    applyFresh: ([givenRes, takenRes], { hasCache, setError }) => {
       const givenOk = givenRes && (givenRes.status === "SUCCESS" || Array.isArray(givenRes.loans));
       const takenOk = takenRes && (takenRes.status === "SUCCESS" || Array.isArray(takenRes.loans));
       if (givenOk && takenOk) {
@@ -321,19 +287,13 @@ export default function LoanDashboardView({ currentUser, loans, onLoansChange, c
         const msg = (givenRes && givenRes.status === "ERROR" && givenRes.message)
           || (takenRes && takenRes.status === "ERROR" && takenRes.message)
           || "";
-        setLoadError(msg || "হাওলাত লোড করা যায়নি।");
+        setError(msg || "হাওলাত লোড করা যায়নি।");
       }
-      setLoading(false);
-      setUpdating(false);
-    }).catch((err) => {
-      if (!active) return;
-      if (!hasCache) setLoadError(String((err && err.message) || err || "হাওলাত লোড করা যায়নি।"));
-      setLoading(false);
-      setUpdating(false);
-    });
-    return () => { active = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentUser.username, refreshKey]);
+    },
+    onFreshError: (err, { hasCache, setError }) => {
+      if (!hasCache) setError(String((err && err.message) || err || "হাওলাত লোড করা যায়নি।"));
+    },
+  });
 
   const allLoans = useMemo(() => Array.isArray(loans) ? loans : [], [loans]);
 
@@ -442,16 +402,14 @@ export default function LoanDashboardView({ currentUser, loans, onLoansChange, c
       />
 
       <div className="flex gap-2">
-        <div className="relative flex-1">
-          <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3 text-xs" />
-          <Input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="ব্যক্তির নাম দিয়ে খুঁজুন..."
-            className="pl-8"
-          />
-        </div>
+        <SearchBox
+          wrapperClassName="relative flex-1"
+          className="input  pl-8"
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="ব্যক্তির নাম দিয়ে খুঁজুন..."
+        />
         <Button
           variant="secondary"
           onClick={() => setShowFilter(true)}
@@ -491,7 +449,7 @@ export default function LoanDashboardView({ currentUser, loans, onLoansChange, c
         <ErrorState
           title="হাওলাত লোড করা যায়নি"
           text={`${loadError} দেখানো তথ্য পুরোনো হতে পারে — অনুগ্রহ করে আবার চেষ্টা করুন।`}
-          onRetry={() => setRefreshKey((k) => k + 1)}
+          onRetry={reload}
         />
       ) : null}
 

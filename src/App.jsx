@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { alertResult } from "./utils/alertResult.js";
 import {
   readThemeMode,
   saveThemeMode,
@@ -1068,7 +1069,7 @@ export default function App() {
     }
     try {
       const res = await api.addTransaction(payload);
-      showAlert(res.message, res.status === "ERROR" ? "error" : "success");
+      alertResult(showAlert, res);
       if (res.status === "SUCCESS") {
         const newTxns =
           res.transactions || (res.transaction ? [res.transaction] : []);
@@ -1134,7 +1135,7 @@ export default function App() {
     api
       .deleteTransaction(id, walletId, currentUser.username)
       .then((res) => {
-        showAlert(res.message, res.status === "ERROR" ? "error" : "success");
+        alertResult(showAlert, res);
         if (res.status === "SUCCESS") {
           const removedIds = res.deletedIds || [id];
           setTransactions((prev) =>
@@ -1188,7 +1189,7 @@ export default function App() {
     }
     try {
       const res = await api.updateTransaction(data, currentUser.username);
-      showAlert(res.message, res.status === "ERROR" ? "error" : "success");
+      alertResult(showAlert, res);
       if (res.status === "SUCCESS") {
         const updated =
           res.transactions || (res.transaction ? [res.transaction] : []);
@@ -1215,7 +1216,7 @@ export default function App() {
   const handleUserAction = (action, username, value) => {
     setLoading(true);
     const done = (res) => {
-      showAlert(res.message, res.status === "ERROR" ? "error" : "success");
+      alertResult(showAlert, res);
       if (res.status === "SUCCESS") loadData();
       else setLoading(false);
     };
@@ -1278,7 +1279,7 @@ export default function App() {
     return api
       .addLoan(payload)
       .then((res) => {
-        showAlert(res.message, res.status === "ERROR" ? "error" : "success");
+        alertResult(showAlert, res);
         if (res.status === "SUCCESS") {
           if (res.loan) setLoans((prev) => upsertLoans(prev, [res.loan]));
           if (res.transactions?.length)
@@ -1327,7 +1328,7 @@ export default function App() {
     return api
       .createSavingsPlan(payload)
       .then((res) => {
-        showAlert(res.message, res.status === "ERROR" ? "error" : "success");
+        alertResult(showAlert, res);
         setLoading(false);
         return res;
       })
@@ -1364,7 +1365,7 @@ export default function App() {
     return api
       .updateLoan(payload, currentUser.username)
       .then((res) => {
-        showAlert(res.message, res.status === "ERROR" ? "error" : "success");
+        alertResult(showAlert, res);
         if (res.status === "SUCCESS") {
           if (res.loan) setLoans((prev) => upsertLoans(prev, [res.loan]));
         }
@@ -1404,7 +1405,7 @@ export default function App() {
     return api
       .addLoanRepayment(payload)
       .then((res) => {
-        showAlert(res.message, res.status === "ERROR" ? "error" : "success");
+        alertResult(showAlert, res);
         if (res.status === "SUCCESS") {
           if (res.loan) setLoans((prev) => upsertLoans(prev, [res.loan]));
           if (res.transactions?.length)
@@ -1448,7 +1449,7 @@ export default function App() {
     return api
       .deleteLoan(loanId, currentUser.username)
       .then((res) => {
-        showAlert(res.message, res.status === "ERROR" ? "error" : "success");
+        alertResult(showAlert, res);
         if (res.status === "SUCCESS") {
           if (res.loan) setLoans((prev) => upsertLoans(prev, [res.loan]));
           loadData();
@@ -1481,7 +1482,7 @@ export default function App() {
       offlineMessage: "এই আপডেটটি শুধু ইন্টারনেট সংযোগ থাকলে করা যাবে।",
     })
       .then((res) => {
-        showAlert(res.message, res.status === "ERROR" ? "error" : "success");
+        alertResult(showAlert, res);
         if (res.status === "SUCCESS") {
           if (res.loan) setLoans((prev) => upsertLoans(prev, [res.loan]));
           if (res.transactions?.length)
@@ -1510,7 +1511,7 @@ export default function App() {
       offlineMessage: "এই মুছে ফেলার কাজটি শুধু ইন্টারনেট সংযোগ থাকলে করা যাবে।",
     })
       .then((res) => {
-        showAlert(res.message, res.status === "ERROR" ? "error" : "success");
+        alertResult(showAlert, res);
         if (res.status === "SUCCESS") {
           if (res.loan) setLoans((prev) => upsertLoans(prev, [res.loan]));
           if (res.transactions?.length)
@@ -1544,7 +1545,7 @@ export default function App() {
           setLoading(false);
           return res;
         }
-        showAlert(res.message, res.status === "ERROR" ? "error" : "success");
+        alertResult(showAlert, res);
         if (res.status === "SUCCESS") {
           if (res.loan) setLoans((prev) => upsertLoans(prev, [res.loan]));
           if (res.transactions?.length)
@@ -1572,7 +1573,7 @@ export default function App() {
       offlineMessage: "এই সম্পাদনা শুধু ইন্টারনেট সংযোগ থাকলে করা যাবে।",
     })
       .then((res) => {
-        showAlert(res.message, res.status === "ERROR" ? "error" : "success");
+        alertResult(showAlert, res);
         if (res.status === "SUCCESS") {
           if (res.loan) setLoans((prev) => upsertLoans(prev, [res.loan]));
           if (res.transactions?.length)
@@ -1604,7 +1605,7 @@ export default function App() {
       offlineMessage: "এই মুছে ফেলার কাজটি শুধু ইন্টারনেট সংযোগ থাকলে করা যাবে।",
     })
       .then((res) => {
-        showAlert(res.message, res.status === "ERROR" ? "error" : "success");
+        alertResult(showAlert, res);
         if (res.status === "SUCCESS") {
           if (res.loan) setLoans((prev) => upsertLoans(prev, [res.loan]));
           if (res.transactions?.length)
@@ -1629,7 +1630,7 @@ export default function App() {
     api
       .importBackup(backup, currentUser.username)
       .then((res) => {
-        showAlert(res.message, res.status === "ERROR" ? "error" : "success");
+        alertResult(showAlert, res);
         // Backup restore rewrites transaction data across multiple wallets at
         // once, so a full reload here is the reliable option, unlike the
         // single-transaction mutations above.
@@ -1647,7 +1648,7 @@ export default function App() {
     api
       .updateUserProfile({ ...data, username: currentUser.username })
       .then((res) => {
-        showAlert(res.message, res.status === "ERROR" ? "error" : "success");
+        alertResult(showAlert, res);
         if (res.status === "SUCCESS") {
           // Changing your own PIN invalidates every session for the account on
           // the server, including this one. Sign out locally right away instead
